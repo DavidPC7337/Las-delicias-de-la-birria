@@ -1,0 +1,101 @@
+---
+import '../styles/global.css'
+import Bars3Icons from 'heroicons/16/solid/bars-3.svg'
+import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
+import ShoppingBagIcon from 'heroicons/16/solid/shopping-bag.svg'
+import { cartCount } from './CartSection/cartData'
+---
+
+<header class="sticky top-0 z-50">
+    <div class="flex items-center justify-between bg-[#f5f5f0]/90 backdrop-blur-md px-6 md:px-10 py-5 shadow-sm border-b border-gray-200/60">
+        <a href="/" class="decoration-0 group flex items-center gap-3">
+          <div class="w-10 h-10 md:w-12 md:h-12 rounded-full shrink-0 shadow-md overflow-hidden ring-2 ring-brand-red/20">
+            <img src="/logo.jpeg" alt="Las Delicias de la Birria" class="w-full h-full object-contain bg-red-500">
+          </div>
+          <div class="flex flex-col">
+            <h1 class="uppercase font-black text-sm md:text-lg text-black leading-none tracking-tight">
+              LAS DELICIAS DE
+            </h1>
+            <span class="text-xl md:text-2xl font-black text-brand-red tracking-tight leading-none">
+              LA BIRRIA
+            </span>
+          </div>
+        </a>
+
+
+        <nav class="hidden md:flex items-center gap-8">
+            <a 
+                class="uppercase font-bold text-xs text-gray-600 hover:text-brand-red tracking-widest transition-colors duration-200"  
+                href="/menu"
+            > Menú </a>
+            <a 
+                class="uppercase font-bold text-xs text-gray-600 hover:text-brand-red tracking-widest transition-colors duration-200"
+                href="/about"
+            > Nosotros </a>
+            <div class="h-6 w-px bg-gray-200" />
+            <a 
+                class="uppercase font-black text-xs text-white bg-brand-red px-5 py-2.5 rounded-full tracking-widest hover:bg-black transition-all duration-200 hover:scale-[1.02]"
+                href="/login"
+            > Iniciar Sesion </a>
+            <button
+                data-cart-toggle
+                aria-label="Abrir carrito de compras"
+                class="relative text-gray-600 hover:text-brand-red transition-colors duration-200 cursor-pointer"
+            >
+                <ShoppingBagIcon class="w-6" />
+                <span class="absolute -top-1.5 -right-1.5 bg-brand-red text-white text-[9px] font-black w-4.5 h-4.5 rounded-full flex items-center justify-center shadow-sm">
+                    {cartCount}
+                </span>
+            </button>
+        </nav>
+
+
+        <div class="flex items-center gap-4 md:hidden">
+            <button
+                data-cart-toggle
+                aria-label="Abrir carrito de compras"
+                class="relative text-gray-600 hover:text-brand-red transition-colors cursor-pointer"
+            >
+                <ShoppingBagIcon class="w-6" />
+                <span class="absolute -top-1.5 -right-1.5 bg-brand-red text-white text-[9px] font-black w-4.5 h-4.5 rounded-full flex items-center justify-center shadow-sm">
+                    {cartCount}
+                </span>
+            </button>
+            <button 
+                class="menu-button w-8 text-gray-600 hover:text-brand-red transition-colors"
+                aria-label="Abrir Menu"
+                aria-expanded="false"
+            >
+                <Bars3Icons class="open-menu w-7"/>
+                <XMarkIcon class="hidden close-menu w-7"/>            
+            </button>
+        </div>
+    </div>
+    <div class="menu-links hidden bg-[#f5f5f0] mx-auto flex flex-col justify-center items-center w-full md:hidden border-b border-gray-200/60 shadow-sm">
+      <div class="w-full divide-y divide-gray-100">
+        <a class="uppercase font-bold text-xs text-gray-600 hover:text-brand-red block px-6 py-4 tracking-widest transition-colors" href="/menu">Menú</a>
+        <a class="uppercase font-bold text-xs text-gray-600 hover:text-brand-red block px-6 py-4 tracking-widest transition-colors" href="/about">Nosotros</a>
+        <a class="uppercase font-black text-xs text-white bg-brand-red block px-6 py-4 tracking-widest text-center hover:bg-black transition-colors" href="/login">Iniciar Sesion</a>
+      </div>
+    </div>
+</header>
+
+<script>
+
+    document.addEventListener('astro:page-load', () => {
+        const menuButton = document.querySelector('.menu-button')
+        const menuLinks = document.querySelector('.menu-links')
+        const openMenu = document.querySelector('.open-menu')
+        const closeMenu = document.querySelector('.close-menu')
+
+        menuButton?.addEventListener('click', () => {
+            const isExpandedButton = menuButton.getAttribute('aria-expanded') === 'true'
+
+            menuButton.setAttribute('aria-expanded', !isExpandedButton ? 'true' : 'false')
+            menuButton.setAttribute('aria-label', !isExpandedButton ? 'Cerrar Menu' : 'Abrir Menu')
+            menuLinks?.classList.toggle('hidden')
+            openMenu?.classList.toggle('hidden')
+            closeMenu?.classList.toggle('hidden')
+        })
+    })
+</script>

@@ -1,0 +1,19 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro"
+import { IndexHero } from "../components/IndexPage/Hero";
+import AboutSection from "../components/IndexPage/AboutSection.astro";
+import MenuSection from "../components/IndexPage/MenuSection.astro";
+import GallerySection from "../components/IndexPage/GallerySection.astro"
+---
+
+<BaseLayout 
+	title="Home" 
+	description="Main page of 'Las Delicias de la Birria'. You can scroll down and see what's new."
+>
+	<IndexHero 
+		client:load
+	/>
+	<AboutSection/>
+	<MenuSection/>
+	<GallerySection/>
+</BaseLayout>

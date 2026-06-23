@@ -1,0 +1,78 @@
+import type { APIRoute } from "astro";
+import { getUserById, updateUserData } from "../../../services/usersServices";
+import { updateUserSchema } from "../../../schemas/userSchema";
+import { authMiddleware } from "../../../middlewares/authMiddleware";
+import { roleMiddleware } from "../../../middlewares/rolMiddleware";
+import { errorResponse, successResponse } from "../../../lib/safeResponse";
+import { toUserDTO } from "../../../mappers/user.mapper";
+
+export const GET: APIRoute = async ({ params }) => {
+  const id = Number(params.id);
+
+  if (isNaN(id)) {
+    return new Response(JSON.stringify(errorResponse("INVALID_ID")), {
+      status: 400,
+    });
+  }
+
+  const user = await getUserById(id);
+
+  if (!user) {
+    return new Response(JSON.stringify(errorResponse("USER_NOT_FOUND")), {
+      status: 404,
+    });
+  }
+
+  const dto = toUserDTO(user);
+
+  return new Response(JSON.stringify(successResponse(dto)), {
+    status: 200,
+  });
+};
+
+export const PATCH: APIRoute = async ({ request, params }) => {
+  const auth = authMiddleware(request);
+
+  if (!auth.valid) {
+    return new Response(JSON.stringify(errorResponse(auth.error)), {
+      status: 401,
+    });
+  }
+
+  const userAuth = auth.user;
+
+  if (!roleMiddleware(userAuth, ["Administrador"])) {
+    return new Response(JSON.stringify(errorResponse("UNAUTHORIZED")), {
+      status: 403,
+    });
+  }
+
+  const id = Number(params.id);
+
+  if (isNaN(id)) {
+    return new Response(JSON.stringify(errorResponse("INVALID_ID")), {
+      status: 400,
+    });
+  }
+
+  const body = await request.json();
+  const result = updateUserSchema.safeParse(body);
+
+  if (!result.success) {
+    return new Response(JSON.stringify(errorResponse("VALIDATION_ERROR")), {
+      status: 400,
+    });
+  }
+
+  const updated = await updateUserData(id, result.data);
+
+  if (!updated.success) {
+    return new Response(JSON.stringify(errorResponse(updated.error)), {
+      status: 404,
+    });
+  }
+
+  const dto = toUserDTO(updated.data);
+
+  return new Response(JSON.stringify(successResponse(dto)), { status: 200 });
+};

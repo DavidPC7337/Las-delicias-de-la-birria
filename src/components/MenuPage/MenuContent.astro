@@ -1,0 +1,110 @@
+---
+import MenuCategory from "./MenuCategory.astro";
+
+const categories = [
+  {
+    name: "BIRRIA",
+    items: [
+      { name: "TACO DE BIRRIA", description: "Taco de birria con consomé", price: "$39", image: "/1-Taco de birria.jpg" },
+      { name: "QUESABIRRIA", description: "Tortilla de queso con birria", price: "$149", image: "/2-QuesaBirria.jpg" },
+      { name: "VOLCÁN", description: "Volcán de birria con queso fundido", price: "$139", image: "/3-Volcan.jpg" },
+      { name: "BIRRIFLAUTAS", description: "Flautas de birria bañadas en crema", price: "$129", image: "/4-Birriaflautas.jpg" },
+      { name: "BURROTE", description: "Burrito de birria estilo mexicano", price: "$119", image: "/5-Burrito.jpg" },
+      { name: "BIRRIA CON CHILAQUILES", description: "Birria sobre cama de chilaquiles", price: "$159", image: "/6-Birriakiles.png" },
+      { name: "GRINGA DE BIRRIA", description: "Quesadilla de birria con tortilla de harina", price: "$149", image: "/7-BirriaGringa.jpg" },
+      { name: "BIRRIA RAMEN CHICO", description: "Ramen en consomé de birria", price: "$129", image: "/8-RammenChica.jpg" },
+      { name: "BIRRIA RAMEN GRANDE", description: "Ramen en consomé de birria porción grande", price: "$159", image: "/9-RammenGrande.jpg" },
+      { name: "PLATO DE BIRRIA", description: "Plato con birria, arroz y frijoles", price: "$179", image: "/10-PlatoBirria.jpg" },
+      { name: "TORTA DE BIRRIA", description: "Torta de birria con todos los estilos", price: "$139", image: "/11-BirriaTorta.jpg" },
+      { name: "CONSUMÉ", description: "Consomé de birria con cebolla y cilantro", price: "$49", image: "/12-ConsoméBirria.jpg" },
+      { name: "BIRRIA X KILO", description: "Birria por kilogramo con consomé", price: "$499", image: "/13-Birria x Kilo.jpg" },
+      { name: "BIRRIA X KILO", description: "Birria por kilogramo para llevar", price: "$499", image: "/14-Birria x Kilo.jpg" },
+    ]
+  },
+  {
+    name: "TACOS",
+    items: [
+      { name: "TACO AL PASTOR", description: "Taco al pastor con piña y cebolla", price: "$35", image: "/15-Taco al Pastor.jpg" },
+      { name: "TACO DE CARNE ENCHILADA", description: "Taco de carne enchilada", price: "$35", image: "/16-Taco Carne Enchilada.jpg" },
+      { name: "TACO DE SUADERO", description: "Taco de suadero bien dorado", price: "$38", image: "/17-Taco Suadero.jpg" },
+      { name: "TACO DE CHISTORRA", description: "Taco de chistorra norteña", price: "$38", image: "/21-Taco de Chistorra.jpg" },
+      { name: "TACO DE ARRACHERA", description: "Taco de arrachera con nopales", price: "$45", image: "/22-Taco de Arrachera.jpeg" },
+      { name: "TACO DE CHORIZO ARGENTINO", description: "Taco de chorizo argentino", price: "$38", image: "/23-Taco de Chorizo Argentino.jpg" },
+    ]
+  },
+  {
+    name: "TORTAS",
+    items: [
+      { name: "TORTA AL PASTOR CON QUESO", description: "Torta al pastor con queso fundido", price: "$79", image: "/18-Torta al pastor con queso.jpg" },
+      { name: "TORTA DE CARNE ENCHILADA", description: "Torta de carne enchilada", price: "$79", image: "/19-Torta de carne enchilada.png" },
+      { name: "TORTA DE SUADERO", description: "Torta de suadero", price: "$79", image: "/20-Torta suadero.jpeg" },
+      { name: "TORTA DE CHISTORRA", description: "Torta de chistorra", price: "$85", image: "/24-Torta de Chistorra.jpg" },
+      { name: "TORTA DE ARRACHERA", description: "Torta de arrachera", price: "$95", image: "/25-Torta de Arrachera.jpg" },
+    ]
+  }
+];
+---
+
+<section class="relative min-h-[60vh] flex items-center justify-center bg-[#e8e8e3] overflow-hidden">
+  <div class="absolute inset-0 opacity-15">
+    <img
+      src="/10-PlatoBirria.jpg"
+      alt="Plato de birria"
+      class="w-full h-full object-cover scale-[1.2] blur-[8px] brightness-[0.5]"
+    />
+    <div class="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#e8e8e3]" />
+  </div>
+
+  <div class="absolute top-0 right-0 w-80 h-80 bg-brand-red/[0.06] rounded-full -translate-y-1/2 translate-x-1/3 animate-fade-in-scale"></div>
+  <div class="absolute bottom-0 left-0 w-64 h-64 bg-brand-red/[0.06] rounded-full translate-y-1/2 -translate-x-1/3 animate-fade-in-scale-delayed"></div>
+
+  <div class="relative z-10 text-center max-w-3xl px-6">
+    <div class="inline-block bg-white/70 backdrop-blur-sm text-brand-red text-[0.65rem] font-black px-4 py-1.5 rounded-full tracking-[0.35em] uppercase shadow-sm border border-white/50 mb-6 animate-fade-in-up">
+      ESPECIALIDADES
+    </div>
+    <h1 class="text-[clamp(2.5rem,10vw,6rem)] font-black text-black leading-[0.85] tracking-tighter animate-fade-in-up-delayed">
+      NUESTRO MENÚ
+    </h1>
+    <div class="w-16 h-1 bg-brand-red rounded-full mx-auto mt-4 animate-fade-in-up" />
+    <p class="text-[0.75rem] text-gray-500 font-semibold mt-6 tracking-[0.3em] animate-fade-in-up-delayed">
+      TRADICIÓN EN CADA BOCADO
+    </p>
+  </div>
+</section>
+
+{categories.map((category, catIndex) => (
+  <MenuCategory 
+    name={category.name} 
+    items={category.items} 
+    catIndex={catIndex} 
+  />
+))}
+
+<style is:global>
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeInScale {
+    from { opacity: 0; transform: scale(0.5) translateY(-50%) translateX(33%); }
+    to { opacity: 1; transform: scale(1) translateY(-50%) translateX(33%); }
+  }
+
+  .animate-fade-in-up { animation: fadeInUp 0.5s ease-out forwards; }
+  .animate-fade-in-up-delayed { animation: fadeInUp 0.5s ease-out 0.2s forwards; opacity: 0; animation-fill-mode: forwards; }
+  .animate-fade-in-scale { animation: fadeInScale 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.2s forwards; opacity: 0; animation-fill-mode: forwards; }
+  
+  @keyframes reveal {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal-effect {
+    view-timeline-name: --item;
+    view-timeline-axis: block;
+    animation-name: reveal;
+    animation-fill-mode: both;
+    animation-timeline: --item;
+    animation-range: entry 10% cover 30%;
+  }
+</style>

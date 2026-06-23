@@ -1,0 +1,36 @@
+---
+const cards = [
+  { letter: "M", title: "Misión", text: "Ofrecer la experiencia más auténtica de birria mexicana, combinando recetas tradicionales con ingredientes frescos y un servicio excepcional." },
+  { letter: "V", title: "Visión", text: "Ser el referente internacional de la cocina tradicional mexicana, llevando el sabor de nuestra birria a cada rincón del mundo." },
+  { letter: "V", title: "Valores", text: "Tradición, calidad, pasión por el servicio, respeto por nuestras raíces y compromiso con la satisfacción de cada comensal." }
+];
+---
+<section class="relative py-24 bg-[#e8e8e3] overflow-hidden">
+  <div class="absolute top-10 right-10 w-72 h-72 bg-brand-red/[0.05] rounded-full reveal-scale"></div>
+  <div class="absolute bottom-10 left-10 w-48 h-48 bg-brand-red/[0.05] rounded-full reveal-scale-delayed"></div>
+
+  <div class="relative z-10 max-w-6xl mx-auto px-6">
+    <div class="text-center mb-16 reveal-up">
+      <span class="inline-block bg-white/70 backdrop-blur-sm text-brand-red text-[0.65rem] font-black px-4 py-1.5 rounded-full tracking-[0.35em] uppercase shadow-sm border border-white/50 mb-5">
+        Nuestra Filosofía
+      </span>
+      <h2 class="text-[clamp(2rem,5vw,3.5rem)] font-black text-black leading-[0.9] tracking-tight">
+        MISIÓN, VISIÓN <br />
+        <span class="text-brand-red">Y VALORES</span>
+      </h2>
+      <div class="w-16 h-1 bg-brand-red rounded-full mx-auto mt-4" />
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-8">
+      {cards.map((card) => (
+        <div class="bg-white rounded-2xl shadow-xl border border-gray-200/60 p-8 text-center reveal-up transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl">
+          <div class="w-16 h-16 bg-brand-red rounded-full flex items-center justify-center mx-auto mb-6 shadow-lg shadow-brand-red/20">
+            <span class="text-white text-3xl font-black">{card.letter}</span>
+          </div>
+          <h3 class="text-xl font-black text-black uppercase mb-4">{card.title}</h3>
+          <p class="text-gray-500 text-sm font-semibold leading-relaxed">{card.text}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,104 @@
+---
+const galleryImages = [
+  "5-Burrito.jpg",
+  "11-BirriaTorta.jpg",
+  "17-Taco Suadero.jpg",
+  "13-Birria x Kilo.jpg",
+  "25-Torta de Arrachera.jpg",
+  "18-Torta al pastor con queso.jpg",
+];
+---
+
+<section class="relative py-24 bg-white overflow-hidden">
+  <div class="absolute top-0 right-1/4 w-32 h-32 bg-brand-yellow/20 rounded-full -translate-y-1/2 reveal-circle"></div>
+  <div class="absolute bottom-10 left-10 w-24 h-24 bg-brand-orange/20 rounded-full reveal-circle-delayed"></div>
+
+  <div class="relative z-10 max-w-6xl mx-auto px-6">
+    
+    <div class="text-center mb-16 reveal-up">
+      <span class="text-xs font-bold text-brand-red tracking-[0.4em] uppercase mb-4 block">
+        Experiencia
+      </span>
+      <h2 class="text-[clamp(2rem,5vw,3.5rem)] font-black text-black leading-[0.9] tracking-tight">
+        VIVEN LA EXPERIENCIA
+      </h2>
+      <p class="text-gray-600 text-lg mt-4 max-w-2xl mx-auto">
+        Descubre el ambiente acogedor y la autenticidad de nuestra cocina en cada visita
+      </p>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+      {galleryImages.map((src, index) => (
+        <div class="relative overflow-hidden rounded-xl cursor-pointer group transition-all duration-300 hover:scale-105 reveal-scale-in">
+          <img 
+            src={src}
+            alt={`Galería ${index + 1}`}
+            class="w-full h-48 md:h-56 object-cover"
+            loading="lazy"
+          />
+          <div class="absolute inset-0 bg-brand-red/0 group-hover:bg-brand-red/30 transition-colors duration-300" />
+        </div>
+      ))}
+    </div>
+
+    <div class="mt-12 text-center reveal-up">
+      <h3 class="text-2xl font-black text-black mt-2 mb-2">VISÍTANOS</h3>
+      <p class="text-gray-600">Calle 26 #103 Col. Estado de Mexico, Nezahualcoyotl.</p>
+      <p class="text-gray-600">Abierto: Lun-Vie 9:00 AM - 9:00 PM</p>
+    </div>
+
+  </div>
+</section>
+
+<style>
+  @keyframes revealUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes revealScale {
+    from { opacity: 0; transform: scale(0); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes revealScaleIn {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .reveal-up {
+    view-timeline-name: --gallery-up;
+    view-timeline-axis: block;
+    animation-name: revealUp;
+    animation-fill-mode: both;
+    animation-timeline: --gallery-up;
+    animation-range: entry 10% cover 30%;
+  }
+
+  .reveal-scale-in {
+    view-timeline-name: --gallery-img;
+    view-timeline-axis: block;
+    animation-name: revealScaleIn;
+    animation-fill-mode: both;
+    animation-timeline: --gallery-img;
+    animation-range: entry 5% cover 25%;
+  }
+
+  .reveal-circle {
+    view-timeline-name: --gallery-circle;
+    view-timeline-axis: block;
+    animation-name: revealScale;
+    animation-fill-mode: both;
+    animation-timeline: --gallery-circle;
+    animation-range: entry 0% cover 35%;
+  }
+
+  .reveal-circle-delayed {
+    view-timeline-name: --gallery-circle-delayed;
+    view-timeline-axis: block;
+    animation-name: revealScale;
+    animation-fill-mode: both;
+    animation-timeline: --gallery-circle-delayed;
+    animation-range: entry 15% cover 40%;
+  }
+</style>

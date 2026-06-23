@@ -1,0 +1,48 @@
+@import "@fontsource/work-sans/400.css";
+@import "@fontsource/work-sans/600.css";
+@import "@fontsource/work-sans/700.css";
+@import "@fontsource/work-sans/900.css";
+@import "tailwindcss";
+
+@theme {
+  --font-archivo: "Work Sans", sans-serif;
+
+  --color-brand-red: #dc2626;
+  --color-brand-dark-red: #922b21;
+  --color-brand-orange: #f97316;
+  --color-brand-yellow: #fbbf24;
+}
+
+@layer base {
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: var(--font-archivo), sans-serif;
+    background-color: #fafafa;
+    color: #2c2c2c;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  ::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #fafafa;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: #dc2626;
+    border-radius: 4px;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: #922b21;
+  }
+}

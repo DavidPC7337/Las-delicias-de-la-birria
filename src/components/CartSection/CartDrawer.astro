@@ -1,0 +1,107 @@
+---
+import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
+import { cartItems, cartTotal } from './cartData'
+---
+
+<div
+  id="cart-overlay"
+  class="fixed inset-0 bg-black/50 z-40 opacity-0 pointer-events-none transition-opacity duration-300"
+  data-cart-overlay
+></div>
+
+<div
+  id="cart-drawer"
+  class="fixed top-0 right-0 h-full w-full max-w-md bg-white z-50 shadow-2xl translate-x-full transition-transform duration-300 ease-in-out flex flex-col"
+>
+  <div class="flex items-center justify-between px-6 py-5 bg-red-800">
+    <h2 class="text-white font-black text-xl uppercase tracking-tight">
+      Tu Orden
+    </h2>
+    <button data-cart-close class="text-white hover:text-black transition-colors cursor-pointer" aria-label="Cerrar carrito">
+      <XMarkIcon class="w-7" />
+    </button>
+  </div>
+
+  <div class="flex-1 overflow-y-auto px-6 py-6 space-y-4">
+    {
+      cartItems.map((item) => (
+        <div class="flex gap-4 bg-gray-50 rounded-xl p-3">
+          <img
+            src={item.image}
+            alt={item.name}
+            class="w-20 h-20 object-cover rounded-lg flex-shrink-0"
+          />
+          <div class="flex-1 min-w-0">
+            <h3 class="font-black text-sm uppercase text-gray-800 truncate">
+              {item.name}
+            </h3>
+            <p class="text-xs text-gray-500 mt-1">
+              Cant: {item.quantity}
+            </p>
+            <p class="text-red-700 font-black text-sm mt-2">
+              ${item.price * item.quantity}
+            </p>
+          </div>
+          <div class="flex flex-col items-center justify-center gap-1">
+            <button class="w-6 h-6 bg-red-700 text-white rounded-full text-xs font-black cursor-pointer hover:bg-red-800 transition-colors">
+              +
+            </button>
+            <span class="text-sm font-black">{item.quantity}</span>
+            <button class="w-6 h-6 bg-gray-300 text-gray-700 rounded-full text-xs font-black cursor-pointer hover:bg-gray-400 transition-colors">
+              -
+            </button>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="border-t border-gray-200 px-6 py-6 space-y-4">
+    <div class="flex justify-between items-center">
+      <span class="text-sm font-black uppercase text-gray-600">Total</span>
+      <span class="text-2xl font-black text-red-700">${cartTotal}</span>
+    </div>
+    <button class="w-full bg-red-700 text-white font-black p-4 uppercase rounded-xl text-sm cursor-pointer hover:bg-red-800 transition-colors">
+      Ir a Pagar
+    </button>
+    <button
+      data-cart-close
+      class="w-full text-center text-sm text-gray-500 font-bold uppercase hover:text-gray-700 transition-colors cursor-pointer"
+    >
+      Seguir Comprando
+    </button>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const overlay = document.getElementById('cart-overlay')
+    const drawer = document.getElementById('cart-drawer')
+
+    if (!overlay || !drawer) return
+
+    const open = () => {
+      overlay.classList.remove('opacity-0', 'pointer-events-none')
+      overlay.classList.add('opacity-100')
+      drawer.classList.remove('translate-x-full')
+      drawer.classList.add('translate-x-0')
+      document.body.style.overflow = 'hidden'
+    }
+
+    const close = () => {
+      overlay.classList.add('opacity-0', 'pointer-events-none')
+      overlay.classList.remove('opacity-100')
+      drawer.classList.add('translate-x-full')
+      drawer.classList.remove('translate-x-0')
+      document.body.style.overflow = ''
+    }
+
+    document.querySelectorAll('[data-cart-toggle]').forEach((el) => {
+      el.addEventListener('click', open)
+    })
+
+    document.querySelectorAll('[data-cart-close], [data-cart-overlay]').forEach((el) => {
+      el.addEventListener('click', close)
+    })
+  })
+</script>

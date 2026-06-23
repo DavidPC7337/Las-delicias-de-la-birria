@@ -1,0 +1,18 @@
+---
+import AboutContact from "../components/AboutPage/AboutContact.astro"
+import AboutHero from "../components/AboutPage/AboutHero.astro"
+import AboutHistory from "../components/AboutPage/AboutHistory.astro"
+import AboutPhilosophy from "../components/AboutPage/AboutPhilosophy.astro"
+import BaseLayout from "../layouts/BaseLayout.astro"
+import "../styles/global.css"
+---
+
+<BaseLayout
+    title="AboutUs"
+    description="You can search related information of the restaurant 'Las Delicias de la Birria'"
+>
+    <AboutHero client:load/>
+    <AboutContact/>
+    <AboutPhilosophy/>
+    <AboutHistory/>
+</BaseLayout>

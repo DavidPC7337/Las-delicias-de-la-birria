@@ -1,0 +1,71 @@
+---
+import { Image } from "astro:assets";
+import PlatoBirria from '../../../public/10-PlatoBirria.jpg'
+---
+
+    <section 
+        id="about-section"
+        class='relative py-24 bg-white overflow-hidden transform translate-y-12 opacity-0 transition-all duration-1000 in-ease-out' 
+    >
+        <div class='absolute top-20 left-0 w-40 h-40 bg-brand-red/10 rounded-full -translate-x-1/2'/>
+        <div class='absolute bottom-10 right-0 w-56 h-56 bg-brand-red/10 rounded-full translate-x-1/3'/>
+
+        <div class='relative z-10 max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-12 items-center'>
+            <div>
+            <div class='relative'>
+                <div class='absolute inset-0 bg-brand-red transform translate-x-4 translate-y-4 rounded-2xl' />
+                <Image 
+                src={PlatoBirria} 
+                alt="Birria tradicional"
+                loading="lazy"
+                class='relative w-full h-100 object-cover rounded-2xl shadow-2xl'/>
+            </div>
+            </div>
+
+            <div>
+                <span class='text-xs font-bold text-brand-red tracking-[0.4em] uppercase mb-4 block'>
+                Nuestra Historia
+                </span>
+                <h2 class='text-[clamp(2rem,5vw,3.5rem)] font-black text-black leading-[0.9] tracking-tight mb-6'>
+                    TRADICIÓN QUE
+                    <br />
+                    <span class='text-brand-red'>SE SABOREA</span>
+                </h2>
+                <p class='text-gray-600 text-lg leading-relaxed mb-6'>
+                    Desde 1985, Las Delicias de la Birria ha sido el destino preferido de los amantes de la auténtica cocina mexicana. Nuestra receta ancestral se transmite de generación en generación, manteniendo los ingredientes más frescos y el sabor que nos ha caracterizado por décadas.
+                </p>
+                <p class='text-gray-600 text-lg leading-relaxed mb-8'>
+                    Cada platillo que servimos es una celebración de nuestra herencia culinaria y el amor por la gastronomía mexicana.
+                </p>
+                <a
+                    href="/about"
+                    class='bg-brand-red text-white px-8 py-3 text-xs font-bold uppercase tracking-widest rounded-full cursor-pointer transition-all hover:bg-brand-dark-red'
+                >
+                    CONOCE NUESTRA HISTORIA
+                </a>
+            </div>
+        </div>
+        </section>
+
+        <script>
+            function initAboutAnimation() {
+                const section = document.getElementById('about-section');
+                if (!section) return;
+
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.remove('translate-y-12', 'opacity-0');
+                            entry.target.classList.add('translate-y-8', 'opacity-100');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.20 });
+
+                observer.observe(section);
+            }
+
+            initAboutAnimation()
+
+            document.addEventListener('astro:page-load', initAboutAnimation)
+</script>

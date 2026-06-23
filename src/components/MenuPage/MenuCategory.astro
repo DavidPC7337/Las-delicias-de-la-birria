@@ -1,0 +1,31 @@
+---
+import MenuItem from "./MenuItem.astro";
+
+const { name, items, catIndex } = Astro.props;
+const isEven = catIndex % 2 === 0;
+---
+
+<section class={`relative py-24 overflow-hidden ${isEven ? 'bg-white' : 'bg-[#f1f1f1]'}`}>
+  <div class={`absolute ${isEven ? 'top-20 left-0 bg-brand-red/[0.06]' : 'top-20 right-0 bg-brand-red/[0.06]'} w-40 h-40 rounded-full -translate-x-1/2 reveal-effect`} />
+  <div class={`absolute ${isEven ? 'bottom-10 right-0 bg-brand-red/[0.06]' : 'bottom-10 left-0 bg-brand-red/[0.06]'} w-56 h-56 rounded-full translate-x-1/3 reveal-effect`} />
+
+  <div class="relative z-10 max-w-6xl mx-auto px-6">
+    <div class="text-center mb-12 reveal-effect">
+      <h2 class="text-[clamp(1.8rem,4vw,3rem)] font-black text-black leading-[0.9] tracking-tight">
+        {name}
+      </h2>
+      <div class="w-12 h-1 bg-brand-red rounded-full mx-auto mt-4" />
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {items.map((item) => (
+        <MenuItem 
+          name={item.name}
+          description={item.description}
+          price={item.price}
+          image={item.image}
+        />
+      ))}
+    </div>
+  </div>
+</section>
