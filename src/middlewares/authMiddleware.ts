@@ -1,4 +1,3 @@
-import jwt from "jsonwebtoken";
 import { verifyToken } from "../lib/jwt";
 import type { AuthResult, AuthType } from "../types/authTypes";
 
@@ -18,8 +17,8 @@ export const authMiddleware = (request: Request): AuthResult => {
   const token = authHeader.substring(7);
 
   try {
-    const decoded = verifyToken(token) as AuthType;
-    return { valid: true, user: decoded };
+    const payload = verifyToken(token) as AuthType;
+    return { valid: true, payload };
   } catch (err) {
     return { valid: false, error: "INVALID_TOKEN" };
   }

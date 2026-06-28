@@ -1,14 +1,18 @@
 CREATE TABLE "clientes" (
 	"id_cliente" serial PRIMARY KEY NOT NULL,
-	"nombre_completo" varchar(150) NOT NULL,
-	"whatsapp" varchar(20) NOT NULL,
-	"correo_electronico" varchar(255),
+	"nombre" varchar(100) NOT NULL,
+	"apellido_paterno" varchar(100) NOT NULL,
+	"apellido_materno" varchar(100),
+	"telefono" varchar(20) NOT NULL,
+	"correo" varchar(255) NOT NULL,
+	"password_hash" varchar(255) NOT NULL,
 	"esta_activo" boolean DEFAULT true NOT NULL,
 	"create_date" timestamp DEFAULT now() NOT NULL,
 	"create_user_id" integer NOT NULL,
 	"update_date" timestamp DEFAULT now() NOT NULL,
 	"update_user_id" integer NOT NULL,
-	"row_id" bigserial NOT NULL
+	"row_id" bigserial NOT NULL,
+	CONSTRAINT "clientes_correo_unique" UNIQUE("correo")
 );
 --> statement-breakpoint
 CREATE TABLE "direcciones_clientes" (
@@ -62,18 +66,18 @@ CREATE TABLE "sucursal" (
 );
 --> statement-breakpoint
 CREATE TABLE "usuarios" (
-	"id_usuario" serial PRIMARY KEY NOT NULL,
+	"id_usuario" bigserial PRIMARY KEY NOT NULL,
 	"nombre" varchar(100) NOT NULL,
-	"correo" varchar(255) NOT NULL,
+	"corrreo" varchar(255) NOT NULL,
 	"passwordHash" varchar(255) NOT NULL,
 	"rol" varchar(30) NOT NULL,
 	"esta_activo" boolean DEFAULT true,
 	"create_date" timestamp DEFAULT now() NOT NULL,
-	"create_user_id" integer,
+	"create_user_id" bigint,
 	"update_date" timestamp DEFAULT now() NOT NULL,
 	"update_user_id" integer,
 	"row_id" bigserial NOT NULL,
-	CONSTRAINT "usuarios_correo_unique" UNIQUE("correo")
+	CONSTRAINT "usuarios_corrreo_unique" UNIQUE("corrreo")
 );
 --> statement-breakpoint
 ALTER TABLE "clientes" ADD CONSTRAINT "clientes_create_user_id_usuarios_id_usuario_fk" FOREIGN KEY ("create_user_id") REFERENCES "public"."usuarios"("id_usuario") ON DELETE no action ON UPDATE no action;--> statement-breakpoint

@@ -1,11 +1,20 @@
-export type AuthType = {
-  id: string;
-  rol: string;
-};
+import type { UserAccount } from "./userTypes";
+import type { ClientAccount } from "./clientTypes";
+
+export type AuthType =
+  | {
+      id: number;
+      accountType: "user";
+      rol: string;
+    }
+  | {
+      id: number;
+      accountType: "client";
+    };
 
 type AuthSuccess = {
   valid: true;
-  user: AuthType;
+  payload: AuthType;
 };
 
 type AuthError = {
@@ -13,4 +22,5 @@ type AuthError = {
   error: string;
 };
 
+export type AuthAccount = UserAccount | ClientAccount;
 export type AuthResult = AuthSuccess | AuthError;

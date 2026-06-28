@@ -1,12 +1,23 @@
+import { createAddressSchema } from "../schemas/addressSchema";
 import {
-  createClienteSchema,
-  updateClienteSchema,
-  clienteIdSchema,
-  clienteResponseSchema,
+  createClientSchema,
+  updateClientSchema,
+  clientResponseSchema,
+  clientDbSchema,
 } from "../schemas/clientSchema";
 import { z } from "astro/zod";
 
-export type CreateClient = z.infer<typeof createClienteSchema>;
-export type UpdateClient = z.infer<typeof updateClienteSchema>;
-export type ClientId = z.infer<typeof clienteIdSchema>;
-export type ClientResponse = z.infer<typeof clienteResponseSchema>;
+export type CreateClient = z.infer<typeof createClientSchema>;
+export type UpdateClient = z.infer<typeof updateClientSchema>;
+export type ClientResponse = z.infer<typeof clientResponseSchema>;
+export type ClientDb = z.infer<typeof clientDbSchema>;
+
+export type ClientAccount = {
+  idCliente: number;
+  nombre: string;
+  correo: string;
+  passwordHash: string;
+  estaActivo: boolean;
+};
+
+export type CreateAddress = z.infer<typeof createAddressSchema>;

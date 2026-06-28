@@ -1,4 +1,3 @@
-// repositories/usersRepository.ts
 import { db } from "../db";
 import { usuarios } from "../db/schemas";
 import { eq } from "drizzle-orm";

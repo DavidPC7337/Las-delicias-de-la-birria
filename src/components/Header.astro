@@ -22,26 +22,17 @@ import { cartCount } from './CartSection/cartData'
           </div>
         </a>
 
-
         <nav class="hidden md:flex items-center gap-8">
-            <a 
-                class="uppercase font-bold text-xs text-gray-600 hover:text-brand-red tracking-widest transition-colors duration-200"  
-                href="/menu"
-            > Menú </a>
-            <a 
-                class="uppercase font-bold text-xs text-gray-600 hover:text-brand-red tracking-widest transition-colors duration-200"
-                href="/about"
-            > Nosotros </a>
+            <a class="uppercase font-bold text-xs text-gray-600 hover:text-brand-red tracking-widest transition-colors duration-200" href="/menu">Menú</a>
+            <a class="uppercase font-bold text-xs text-gray-600 hover:text-brand-red tracking-widest transition-colors duration-200" href="/about">Nosotros</a>
+
+            <a id="profile-link" class="hidden uppercase font-bold text-xs text-gray-600 hover:text-brand-red tracking-widest transition-colors duration-200" href="/client">Perfil</a>
+
             <div class="h-6 w-px bg-gray-200" />
-            <a 
-                class="uppercase font-black text-xs text-white bg-brand-red px-5 py-2.5 rounded-full tracking-widest hover:bg-black transition-all duration-200 hover:scale-[1.02]"
-                href="/login"
-            > Iniciar Sesion </a>
-            <button
-                data-cart-toggle
-                aria-label="Abrir carrito de compras"
-                class="relative text-gray-600 hover:text-brand-red transition-colors duration-200 cursor-pointer"
-            >
+
+            <a id="auth-link" class="uppercase font-black text-xs text-white bg-brand-red px-5 py-2.5 rounded-full tracking-widest hover:bg-black transition-all duration-200 hover:scale-[1.02]" href="/login">Iniciar Sesion</a>
+
+            <button data-cart-toggle aria-label="Abrir carrito de compras" class="relative text-gray-600 hover:text-brand-red transition-colors duration-200 cursor-pointer">
                 <ShoppingBagIcon class="w-6" />
                 <span class="absolute -top-1.5 -right-1.5 bg-brand-red text-white text-[9px] font-black w-4.5 h-4.5 rounded-full flex items-center justify-center shadow-sm">
                     {cartCount}
@@ -49,53 +40,82 @@ import { cartCount } from './CartSection/cartData'
             </button>
         </nav>
 
-
         <div class="flex items-center gap-4 md:hidden">
-            <button
-                data-cart-toggle
-                aria-label="Abrir carrito de compras"
-                class="relative text-gray-600 hover:text-brand-red transition-colors cursor-pointer"
-            >
+            <button data-cart-toggle aria-label="Abrir carrito de compras" class="relative text-gray-600 hover:text-brand-red transition-colors cursor-pointer">
                 <ShoppingBagIcon class="w-6" />
                 <span class="absolute -top-1.5 -right-1.5 bg-brand-red text-white text-[9px] font-black w-4.5 h-4.5 rounded-full flex items-center justify-center shadow-sm">
                     {cartCount}
                 </span>
             </button>
-            <button 
-                class="menu-button w-8 text-gray-600 hover:text-brand-red transition-colors"
-                aria-label="Abrir Menu"
-                aria-expanded="false"
-            >
+
+            <button class="menu-button w-8 text-gray-600 hover:text-brand-red transition-colors" aria-label="Abrir Menu" aria-expanded="false">
                 <Bars3Icons class="open-menu w-7"/>
                 <XMarkIcon class="hidden close-menu w-7"/>            
             </button>
         </div>
     </div>
+
     <div class="menu-links hidden bg-[#f5f5f0] mx-auto flex flex-col justify-center items-center w-full md:hidden border-b border-gray-200/60 shadow-sm">
       <div class="w-full divide-y divide-gray-100">
         <a class="uppercase font-bold text-xs text-gray-600 hover:text-brand-red block px-6 py-4 tracking-widest transition-colors" href="/menu">Menú</a>
         <a class="uppercase font-bold text-xs text-gray-600 hover:text-brand-red block px-6 py-4 tracking-widest transition-colors" href="/about">Nosotros</a>
-        <a class="uppercase font-black text-xs text-white bg-brand-red block px-6 py-4 tracking-widest text-center hover:bg-black transition-colors" href="/login">Iniciar Sesion</a>
+
+        <a id="profile-link-mobile" class="hidden uppercase font-bold text-xs text-gray-600 hover:text-brand-red block px-6 py-4 tracking-widest transition-colors" href="/client">Perfil</a>
+
+        <a id="auth-link-mobile" class="uppercase font-black text-xs text-white bg-brand-red block px-6 py-4 tracking-widest text-center hover:bg-black transition-colors" href="/login">Iniciar Sesion</a>
       </div>
     </div>
 </header>
 
 <script>
+document.addEventListener('astro:page-load', () => {
+    const menuButton = document.querySelector('.menu-button')
+    const menuLinks = document.querySelector('.menu-links')
+    const openMenu = document.querySelector('.open-menu')
+    const closeMenu = document.querySelector('.close-menu')
 
-    document.addEventListener('astro:page-load', () => {
-        const menuButton = document.querySelector('.menu-button')
-        const menuLinks = document.querySelector('.menu-links')
-        const openMenu = document.querySelector('.open-menu')
-        const closeMenu = document.querySelector('.close-menu')
+    menuButton?.addEventListener('click', () => {
+        const isExpandedButton = menuButton.getAttribute('aria-expanded') === 'true'
 
-        menuButton?.addEventListener('click', () => {
-            const isExpandedButton = menuButton.getAttribute('aria-expanded') === 'true'
-
-            menuButton.setAttribute('aria-expanded', !isExpandedButton ? 'true' : 'false')
-            menuButton.setAttribute('aria-label', !isExpandedButton ? 'Cerrar Menu' : 'Abrir Menu')
-            menuLinks?.classList.toggle('hidden')
-            openMenu?.classList.toggle('hidden')
-            closeMenu?.classList.toggle('hidden')
-        })
+        menuButton.setAttribute('aria-expanded', String(!isExpandedButton))
+        menuButton.setAttribute('aria-label', !isExpandedButton ? 'Cerrar Menu' : 'Abrir Menu')
+        menuLinks?.classList.toggle('hidden')
+        openMenu?.classList.toggle('hidden')
+        closeMenu?.classList.toggle('hidden')
     })
+
+    const token = localStorage.getItem("token")
+
+    const authLink = document.getElementById("auth-link")
+    const authLinkMobile = document.getElementById("auth-link-mobile")
+    const profileLink = document.getElementById("profile-link")
+    const profileLinkMobile = document.getElementById("profile-link-mobile")
+
+    const logout = () => {
+        localStorage.removeItem("token")
+        localStorage.removeItem("user")
+        window.location.href = "/"
+    }
+
+    if (token) {
+        if (profileLink) profileLink.classList.remove("hidden")
+        if (profileLinkMobile) profileLinkMobile.classList.remove("hidden")
+
+        if (authLink) {
+            authLink.textContent = "Cerrar Sesion"
+            authLink.addEventListener("click", (e) => {
+                e.preventDefault()
+                logout()
+            })
+        }
+
+        if (authLinkMobile) {
+            authLinkMobile.textContent = "Cerrar Sesion"
+            authLinkMobile.addEventListener("click", (e) => {
+                e.preventDefault()
+                logout()
+            })
+        }
+    }
+})
 </script>

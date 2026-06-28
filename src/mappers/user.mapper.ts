@@ -6,6 +6,6 @@ export const toUserDTO = (user: any): UserDTO => {
     nombre: user.nombre,
     correo: user.correo,
     rol: user.rol,
-    estaActivo: user.estaActivo,
+    estaActivo: user.estaActivo === true,
   };
 };

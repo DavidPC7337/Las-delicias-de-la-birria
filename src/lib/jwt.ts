@@ -2,7 +2,8 @@ import jwt from "jsonwebtoken";
 
 type PayloadType = {
   id: number;
-  rol: string;
+  accountType: "user" | "client";
+  rol?: string;
 };
 
 const JWT_SECRET = import.meta.env.JWT_SECRET;

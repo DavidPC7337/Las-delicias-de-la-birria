@@ -19,9 +19,12 @@ export const POST: APIRoute = async ({ request }) => {
   const result = createUserSchema.safeParse(body);
 
   if (!result.success) {
-    return new Response(JSON.stringify(errorResponse("VALIDATION_ERROR")), {
-      status: 400,
-    });
+    return new Response(
+      JSON.stringify(errorResponse("VALIDATION_ERROR", result.error.issues)),
+      {
+        status: 400,
+      },
+    );
   }
 
   const user = await createUser(result.data);

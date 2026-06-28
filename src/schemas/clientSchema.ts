@@ -1,56 +1,84 @@
 import { z } from "zod";
 
-export const createClienteSchema = z.object({
-  nombre: z
-    .string()
-    .trim()
-    .min(1, "El nombre es obligatorio.")
-    .max(100, "El nombre no puede exceder los 100 caracteres."),
+const nombreSchema = z
+  .string()
+  .trim()
+  .min(3, "El nombre debe tener al menos 3 caracteres")
+  .max(100, "El nombre no puede exceder 100 caracteres")
+  .regex(/^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/, "Solo se permiten letras y espacios");
 
-  apellidoPaterno: z
-    .string()
-    .trim()
-    .min(1, "El apellido paterno es obligatorio.")
-    .max(100, "El apellido paterno no puede exceder los 100 caracteres."),
+const apellidoSchema = z
+  .string()
+  .trim()
+  .min(3, "Debe tener al menos 3 caracteres")
+  .max(100, "No puede exceder 100 caracteres")
+  .regex(/^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/, "Solo se permiten letras y espacios");
 
-  apellidoMaterno: z
-    .string()
-    .trim()
-    .max(100, "El apellido materno no puede exceder los 100 caracteres.")
-    .optional(),
+export const correoSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .email("Correo electrónico inválido")
+  .max(255, "El correo electrónico no puede exceder 255 caracteres");
 
-  telefono: z
-    .string()
-    .trim()
-    .min(10, "El teléfono debe tener al menos 10 caracteres.")
-    .max(20, "El teléfono no puede exceder los 20 caracteres."),
+const telefonoSchema = z
+  .string()
+  .trim()
+  .min(10, "El teléfono debe tener al menos 10 caracteres")
+  .max(20, "El teléfono no puede exceder 20 caracteres");
 
-  correoElectronico: z
-    .string()
-    .trim()
-    .email("Correo electrónico inválido.")
-    .max(255, "El correo electrónico no puede exceder los 255 caracteres."),
+const passwordSchema = z
+  .string()
+  .min(8, "La contraseña debe tener al menos 8 caracteres")
+  .max(12, "La contraseña no puede exceder 12 caracteres")
+  .regex(/[A-Z]/, "Debe contener una mayúscula")
+  .regex(/[a-z]/, "Debe contener una minúscula")
+  .regex(/[0-9]/, "Debe contener un número")
+  .regex(/[!@#$%^&*(),.?\":{}|<>]/, "Debe contener un carácter especial");
 
-  estaActivo: z.boolean().optional().default(true),
+const estaActivoSchema = z.boolean().optional().default(true);
+
+export const createClientSchema = z.object({
+  nombre: nombreSchema,
+  apellidoPaterno: apellidoSchema,
+  apellidoMaterno: apellidoSchema.optional(),
+  telefono: telefonoSchema,
+  correo: correoSchema,
+  password: passwordSchema,
+  estaActivo: estaActivoSchema,
 });
 
-export const updateClienteSchema = createClienteSchema.partial();
+export const updateClientSchema = z.object({
+  nombre: nombreSchema.optional(),
+  apellidoPaterno: apellidoSchema.optional(),
+  apellidoMaterno: apellidoSchema.optional(),
+  telefono: telefonoSchema.optional(),
+  correo: correoSchema.optional(),
+  estaActivo: z.boolean().optional(),
+});
 
-export const clienteIdSchema = z.object({
+export const clientIdSchema = z.object({
   idCliente: z.coerce.number().int().positive(),
 });
 
-export const clienteResponseSchema = z.object({
+export const clientResponseSchema = z.object({
   idCliente: z.number().int().positive(),
-  nombre: z.string(),
-  apellidoPaterno: z.string(),
-  apellidoMaterno: z.string().nullable(),
-  telefono: z.string(),
-  correoElectronico: z.string().email(),
+  nombre: nombreSchema,
+  apellidoPaterno: apellidoSchema,
+  apellidoMaterno: apellidoSchema.nullable(),
+  telefono: telefonoSchema,
+  correo: correoSchema,
   estaActivo: z.boolean(),
+
   createDate: z.date(),
-  createUserId: z.number().int(),
+  createUserId: z.number().int().positive().nullable(),
+
   updateDate: z.date(),
-  updateUserId: z.number().int(),
+  updateUserId: z.number().int().positive().nullable(),
+
   rowId: z.bigint(),
+});
+
+export const clientDbSchema = clientResponseSchema.extend({
+  passwordHash: z.string(),
 });

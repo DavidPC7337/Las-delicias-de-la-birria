@@ -24,11 +24,14 @@ const passwordSchema = z
 
 const rolSchema = z.enum(["Administrador"]);
 
+const estaActivo = z.boolean().optional().default(true);
+
 export const createUserSchema = z.object({
   nombre: nombreSchema,
   correo: correoSchema,
   password: passwordSchema,
   rol: rolSchema,
+  estaActivo: estaActivo,
 });
 
 export const updateUserSchema = z.object({

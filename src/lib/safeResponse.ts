@@ -8,6 +8,7 @@ type ApiSuccess<T> = {
 type ApiError = {
   success: false;
   error: string;
+  details?: unknown;
 };
 
 type ApiResponse<T> = ApiSuccess<T> | ApiError;
@@ -19,9 +20,13 @@ export const successResponse = <T>(data: T): ApiResponse<T> => {
   };
 };
 
-export const errorResponse = (error: string): ApiResponse<never> => {
+export const errorResponse = (
+  error: string,
+  details?: unknown,
+): ApiResponse<never> => {
   return {
     success: false,
     error,
+    details,
   };
 };

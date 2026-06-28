@@ -1,23 +1,34 @@
 import type { APIRoute } from "astro";
-import { getClients } from "../../../services/clientsServices";
+import { createClientSchema } from "../../../schemas/clientSchema";
+import { errorResponse, successResponse } from "../../../lib/safeResponse";
+import { createClient } from "../../../services/clientsServices";
+import { safeSerialize } from "../../../lib/serialize";
+import { toClientDTO } from "../../../mappers/client.mapper";
 
-export const prerenderer = false;
+export const POST: APIRoute = async ({ request }) => {
+  const body = await request.json();
 
-export const GET: APIRoute = async () => {
-  const allClients = await getClients();
+  const resultSchema = createClientSchema.safeParse(body);
 
-  const newClients = allClients.map((u) => ({
-    ...u,
-    rowId: Number(u.rowId),
-  }));
+  if (!resultSchema.success) {
+    return new Response(
+      JSON.stringify(
+        errorResponse("VALIDATION_ERROR", resultSchema.error.issues),
+      ),
+      {
+        status: 400,
+      },
+    );
+  }
+
+  const data = resultSchema.data;
+
+  const result = await createClient(data, 1);
 
   return new Response(
-    JSON.stringify({
-      success: true,
-      data: newClients,
-    }),
+    JSON.stringify(successResponse(safeSerialize(toClientDTO(result)))),
     {
-      status: 200,
+      status: 201,
     },
   );
 };

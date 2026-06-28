@@ -1,0 +1,8 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { ClientsPage } from "../components/ClientsPage/ClientsPage"
+import "../styles/global.css"
+---
+<BaseLayout title="Mi Cuenta" description="Panel de cliente - Las Delicias de la Birria">
+  <ClientsPage client:load />
+</BaseLayout>

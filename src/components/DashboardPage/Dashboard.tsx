@@ -6,6 +6,7 @@ import Clientes from "./Clientes";
 import Productos from "./Productos";
 import Combos from "./Combos";
 import Graficas from "./Graficas";
+import Perfil from "./Perfil";
 
 export const DashboardPage = () => {
   const [active, setActive] = useState("resumen");
@@ -23,6 +24,8 @@ export const DashboardPage = () => {
         return <Combos />;
       case "graficas":
         return <Graficas />;
+      case "perfil":
+        return <Perfil />;
       default:
         return <Resumen />;
     }
@@ -42,6 +45,10 @@ export const DashboardPage = () => {
     graficas: {
       title: "Gráficas",
       subtitle: "Estadísticas y visualización de datos",
+    },
+    perfil: {
+      title: "Mi Perfil",
+      subtitle: "Información de la cuenta",
     },
   };
 

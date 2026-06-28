@@ -29,7 +29,13 @@ export const clientes = pgTable("clientes", {
     length: 20,
   }).notNull(),
 
-  correoElectronico: varchar("correo_electronico", {
+  correo: varchar("correo", {
+    length: 255,
+  })
+    .notNull()
+    .unique(),
+
+  passwordHash: varchar("password_hash", {
     length: 255,
   }).notNull(),
 

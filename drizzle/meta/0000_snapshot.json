@@ -1,5 +1,5 @@
 {
-  "id": "408b09db-4326-4e45-ade7-19fa81fbfa43",
+  "id": "46e7622a-9bc9-490b-9f67-d1208d31ba5f",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -14,23 +14,41 @@
           "primaryKey": true,
           "notNull": true
         },
-        "nombre_completo": {
-          "name": "nombre_completo",
-          "type": "varchar(150)",
+        "nombre": {
+          "name": "nombre",
+          "type": "varchar(100)",
           "primaryKey": false,
           "notNull": true
         },
-        "whatsapp": {
-          "name": "whatsapp",
+        "apellido_paterno": {
+          "name": "apellido_paterno",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "apellido_materno": {
+          "name": "apellido_materno",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "telefono": {
+          "name": "telefono",
           "type": "varchar(20)",
           "primaryKey": false,
           "notNull": true
         },
-        "correo_electronico": {
-          "name": "correo_electronico",
+        "correo": {
+          "name": "correo",
           "type": "varchar(255)",
           "primaryKey": false,
-          "notNull": false
+          "notNull": true
+        },
+        "password_hash": {
+          "name": "password_hash",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true
         },
         "esta_activo": {
           "name": "esta_activo",
@@ -102,7 +120,15 @@
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
+      "uniqueConstraints": {
+        "clientes_correo_unique": {
+          "name": "clientes_correo_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "correo"
+          ]
+        }
+      },
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
@@ -513,7 +539,7 @@
       "columns": {
         "id_usuario": {
           "name": "id_usuario",
-          "type": "serial",
+          "type": "bigserial",
           "primaryKey": true,
           "notNull": true
         },
@@ -523,8 +549,8 @@
           "primaryKey": false,
           "notNull": true
         },
-        "correo": {
-          "name": "correo",
+        "corrreo": {
+          "name": "corrreo",
           "type": "varchar(255)",
           "primaryKey": false,
           "notNull": true
@@ -557,7 +583,7 @@
         },
         "create_user_id": {
           "name": "create_user_id",
-          "type": "integer",
+          "type": "bigint",
           "primaryKey": false,
           "notNull": false
         },
@@ -612,11 +638,11 @@
       },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {
-        "usuarios_correo_unique": {
-          "name": "usuarios_correo_unique",
+        "usuarios_corrreo_unique": {
+          "name": "usuarios_corrreo_unique",
           "nullsNotDistinct": false,
           "columns": [
-            "correo"
+            "corrreo"
           ]
         }
       },

@@ -39,7 +39,7 @@ export const PATCH: APIRoute = async ({ request, params }) => {
     });
   }
 
-  const userAuth = auth.user;
+  const userAuth = auth.payload;
 
   if (!roleMiddleware(userAuth, ["Administrador"])) {
     return new Response(JSON.stringify(errorResponse("UNAUTHORIZED")), {

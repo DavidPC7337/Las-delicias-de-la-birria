@@ -1,26 +1,31 @@
-import { db } from "../db";
-import { clientes } from "../db/schemas";
+import bcrypt from "bcrypt";
+import {
+  findAllClients,
+  insertClient,
+} from "../repositories/clientRespository";
 import type { CreateClient } from "../types/clientTypes";
+import { direccionesClientes } from "../db/schemas";
 
 export const getClients = async () => {
-  const clients = db.select().from(clientes);
-  return clients;
+  return await findAllClients();
 };
 
 export const createClient = async (data: CreateClient, userId: number) => {
-  const [client] = await db
-    .insert(clientes)
-    .values({
-      nombre: data.nombre,
-      apellidoPaterno: data.apellidoPaterno,
-      apellidoMaterno: data.apellidoMaterno,
-      telefono: data.telefono,
-      correoElectronico: data.correoElectronico,
-      estaActivo: data.estaActivo,
-      createUserId: userId,
-      updateUserId: userId,
-    })
-    .returning();
+  const passwordHash = await bcrypt.hash(data.password, 10);
+
+  const clientData = {
+    nombre: data.nombre,
+    apellidoPaterno: data.apellidoPaterno,
+    apellidoMaterno: data.apellidoMaterno,
+    telefono: data.telefono,
+    correo: data.correo,
+    passwordHash,
+    estaActivo: data.estaActivo ?? true,
+    createUserId: userId,
+    updateUserId: userId,
+  };
+
+  const client = await insertClient(clientData);
 
   return client;
 };
