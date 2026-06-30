@@ -1,0 +1,281 @@
+import { motion } from "framer-motion";
+import { useEffect, useState } from "react";
+import type { AddressDTO } from "../../../dtos/address.dto";
+
+export default function AdminDirections() {
+  const [direcciones, setDirecciones] = useState<AddressDTO[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [clientId, setClientId] = useState<number | null>(null);
+
+  useEffect(() => {
+    const load = async () => {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        setLoading(false);
+        return;
+      }
+      try {
+        const res = await fetch("http://localhost:4321/api/auth/me", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const result = await res.json();
+        if (result.success) {
+          console.log(result.data);
+          setClientId(result.data.id);
+          setDirecciones(result.data.direcciones ?? []);
+        }
+      } catch {
+      } finally {
+        setLoading(false);
+      }
+    };
+    load();
+  }, []);
+
+  const handleSetPrincipal = async (addressId: number) => {
+    console.log("clientId:", clientId);
+    console.log("Hola 1");
+    if (!clientId) return;
+
+    console.log("Hola 2");
+    const token = localStorage.getItem("token");
+
+    if (!token) return;
+
+    try {
+      const res = await fetch(
+        `http://localhost:4321/api/clients/${clientId}/address/main`,
+        {
+          method: "PATCH",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            addressId,
+          }),
+        },
+      );
+
+      const result = await res.json();
+      console.log(result);
+
+      if (!result.success) return;
+
+      setDirecciones((prev) =>
+        prev.map((direccion) => ({
+          ...direccion,
+          esPrincipal: direccion.idDireccion === addressId,
+        })),
+      );
+    } catch (error) {
+      console.error(error);
+    }
+  };
+  const handleDelete = async (addressId: number) => {
+    const ok = confirm("¿Seguro que quieres eliminar esta dirección?");
+    if (!ok) return;
+    if (!clientId) return;
+
+    const token = localStorage.getItem("token");
+    if (!token) return;
+
+    try {
+      const res = await fetch(
+        `http://localhost:4321/api/clients/${clientId}/address/${addressId}`,
+        {
+          method: "DELETE",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        },
+      );
+
+      const result = await res.json();
+
+      console.log(result);
+
+      if (!result.success) return;
+
+      setDirecciones((prev) => prev.filter((d) => d.idDireccion !== addressId));
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  if (loading) {
+    return (
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        className="text-center py-20 font-bold"
+      >
+        Cargando direcciones...
+      </motion.div>
+    );
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      className="relative"
+    >
+      <div className="absolute -top-10 -right-10 w-72 h-72 bg-brand-red/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="absolute -bottom-10 -left-10 w-96 h-96 bg-brand-red/3 rounded-full blur-3xl pointer-events-none" />
+
+      <div className="absolute top-40 left-0 hidden lg:block pointer-events-none">
+        <svg
+          className="w-48 h-48 text-brand-red/3"
+          fill="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
+        </svg>
+      </div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+        className="bg-white rounded-2xl shadow-xl border border-gray-200/60 p-8 relative max-w-4xl mx-auto"
+      >
+        <div className="absolute top-0 left-0 w-full h-1 bg-linear-to-r from-transparent via-brand-red/40 to-transparent rounded-t-2xl" />
+
+        <div className="flex items-center gap-3 mb-8">
+          <div className="w-10 h-10 rounded-xl bg-brand-red/10 flex items-center justify-center">
+            <svg
+              className="w-5 h-5 text-brand-red"
+              fill="none"
+              viewBox="0 0 24 24"
+              strokeWidth={1.8}
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15a2.25 2.25 0 012.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25zM6.75 12h.008v.008H6.75V12zm0 3h.008v.008H6.75V15zm0 3h.008v.008H6.75V18z"
+              />
+            </svg>
+          </div>
+          <div>
+            <h3 className="text-sm font-black text-black uppercase tracking-wider">
+              Administrar Direcciones
+            </h3>
+            <p className="text-xs text-gray-400 font-semibold tracking-wide">
+              {direcciones.length === 0
+                ? "Aún no tienes direcciones registradas"
+                : `Tienes ${direcciones.length} dirección${direcciones.length !== 1 ? "es" : ""} registrada${direcciones.length !== 1 ? "s" : ""}`}
+            </p>
+          </div>
+        </div>
+
+        {direcciones.length === 0 ? (
+          <div className="text-center py-16">
+            <svg
+              className="w-16 h-16 mx-auto text-gray-200 mb-4"
+              fill="none"
+              viewBox="0 0 24 24"
+              strokeWidth={1}
+              stroke="currentColor"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"
+              />
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"
+              />
+            </svg>
+            <p className="text-sm font-semibold text-gray-400">
+              No hay direcciones registradas.
+            </p>
+          </div>
+        ) : (
+          <div className="grid gap-4">
+            {direcciones.map((d, i) => (
+              <motion.div
+                key={d.idDireccion}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.04 }}
+                className="border border-gray-200 rounded-xl p-5 hover:shadow-lg hover:border-gray-300 transition-all"
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="font-black uppercase text-sm truncate">
+                        {d.aliasDireccion ?? "Dirección"}
+                      </span>
+                      {d.esPrincipal && (
+                        <span className="text-[10px] bg-brand-red text-white px-2 py-0.5 rounded-full font-bold uppercase tracking-wider shrink-0">
+                          Principal
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-sm text-gray-600 font-semibold">
+                      {d.calle} {d.numeroExterior}
+                      {d.numeroInterior && ` Int. ${d.numeroInterior}`}
+                    </p>
+                    <p className="text-sm text-gray-500">
+                      {d.colonia}, C.P. {d.codigoPostal}
+                    </p>
+                    {d.referencias && (
+                      <p className="text-xs text-gray-400 mt-1">
+                        {d.referencias}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      title="Establecer como principal"
+                      onClick={() => handleSetPrincipal(d.idDireccion)}
+                      className="p-2 rounded-lg text-gray-400 hover:text-brand-red hover:bg-brand-red/5 transition-all"
+                    >
+                      <svg
+                        className="w-4 h-4"
+                        fill={d.esPrincipal ? "currentColor" : "none"}
+                        viewBox="0 0 24 24"
+                        strokeWidth={1.8}
+                        stroke="currentColor"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"
+                        />
+                      </svg>
+                    </button>
+                    <button
+                      title="Eliminar dirección"
+                      onClick={() => handleDelete(d.idDireccion)}
+                      className="p-2 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-all"
+                    >
+                      <svg
+                        className="w-4 h-4"
+                        fill="none"
+                        viewBox="0 0 24 24"
+                        strokeWidth={1.8}
+                        stroke="currentColor"
+                      >
+                        <path
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
+                        />
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        )}
+      </motion.div>
+    </motion.div>
+  );
+}

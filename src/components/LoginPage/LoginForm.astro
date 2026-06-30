@@ -55,8 +55,9 @@ import TacoBirria from '../../../public/1-Taco de birria.jpg';
       </div>
 
       <button
+        id="submit-btn"
         type="submit"
-        class="w-full bg-brand-red text-white font-black py-3.5 uppercase rounded-xl shadow-lg mt-4 cursor-pointer hover:bg-black hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 tracking-wider text-sm"
+        class="w-full bg-brand-red text-white font-black py-3.5 uppercase rounded-xl shadow-lg mt-4 cursor-pointer hover:bg-black hover:scale-[1.02] active:scale-[0.98] transition-all duration-300 tracking-wider text-sm disabled:opacity-50 disabled:cursor-not-allowed"
       >
         Iniciar Sesión
       </button>
@@ -68,9 +69,13 @@ import TacoBirria from '../../../public/1-Taco de birria.jpg';
   </div>
 </section>
 
-<script>
-  const form = document.getElementById("login-form")!;
 
+<script>
+
+  import { showToast } from "../../lib/toastfy";
+
+  const form = document.getElementById("login-form")!;
+  const submitBtn = document.getElementById("submit-btn") as HTMLButtonElement;
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
 
@@ -83,6 +88,9 @@ import TacoBirria from '../../../public/1-Taco de birria.jpg';
 
     const email = emailInput.value;
     const password = passwordInput.value;
+
+    submitBtn.disabled = true;
+    submitBtn.innerText = "Cargando...";
 
     try {
       const res = await fetch("http://localhost:4321/api/auth/login", {
@@ -99,7 +107,9 @@ import TacoBirria from '../../../public/1-Taco de birria.jpg';
       const data = await res.json();
 
       if (!data.success) {
-        alert(data.error || "Error al iniciar sesión");
+        showToast(data.error || "Error al iniciar sesión", 'error');
+        submitBtn.disabled = false;
+        submitBtn.innerText = "Iniciar Sesión";
         return;
       }
 
@@ -108,16 +118,21 @@ import TacoBirria from '../../../public/1-Taco de birria.jpg';
       localStorage.setItem("token", data.data.token);
       localStorage.setItem("user", JSON.stringify(user));
 
-      alert("Login exitoso");
+      showToast(`Bienvenido, Redirigiendo...`, 'success');
 
-      if (user && "rol" in user) {
-        window.location.href = "/dashboard";
-      } else {
-        window.location.href = "/client";
-      }
+      setTimeout(() => {
+        if (user && "rol" in user) {
+          window.location.href = "/dashboard";
+        } else {
+          window.location.href = "/client";
+        }
+      }, 1500);
+
     } catch (err) {
       console.error(err);
-      alert("Error de conexión");
+      showToast("Error de conexión con el servidor", 'error');
+      submitBtn.disabled = false;
+      submitBtn.innerText = "Iniciar Sesión";
     }
   });
 </script>

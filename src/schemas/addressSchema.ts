@@ -32,4 +32,8 @@ export const createAddressSchema = z.object({
   esPrincipal: z.boolean().optional().default(false),
 });
 
+export const changePrincipalAddressSchema = z.object({
+  addressId: z.number().int().positive(),
+});
+
 export const updateAddressSchema = createAddressSchema.partial();

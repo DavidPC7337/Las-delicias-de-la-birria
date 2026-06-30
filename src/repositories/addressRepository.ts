@@ -50,3 +50,21 @@ export const findAddressById = async (idDireccion: number) => {
 
   return address;
 };
+
+export const removePrincipalAddress = async (clientId: number) => {
+  await db
+    .update(direccionesClientes)
+    .set({
+      esPrincipal: false,
+    })
+    .where(eq(direccionesClientes.idCliente, clientId));
+};
+
+export const setPrincipalAddress = async (addressId: number) => {
+  await db
+    .update(direccionesClientes)
+    .set({
+      esPrincipal: true,
+    })
+    .where(eq(direccionesClientes.idDireccion, addressId));
+};

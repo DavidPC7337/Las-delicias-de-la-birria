@@ -3,7 +3,6 @@ import { login } from "../../../services/authServices";
 import { loginSchema } from "../../../schemas/authSchema";
 import { errorResponse } from "../../../lib/safeResponse";
 import { successResponse } from "../../../lib/safeResponse";
-import { error } from "node:console";
 
 export const POST: APIRoute = async ({ request }) => {
   const resultSchema = loginSchema.safeParse(await request.json());
