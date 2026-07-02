@@ -5,8 +5,11 @@ import Resumen from "./Resumen";
 import Clientes from "./Clientes";
 import Productos from "./Productos";
 import Combos from "./Combos";
+import Promociones from "./Promociones";
 import Graficas from "./Graficas";
 import Perfil from "./Perfil";
+import ToppingGroups from "./ToppingGroups";
+import Empresas from "./Empresas";
 
 export const DashboardPage = () => {
   const [active, setActive] = useState("resumen");
@@ -22,6 +25,12 @@ export const DashboardPage = () => {
         return <Productos />;
       case "combos":
         return <Combos />;
+      case "promociones":
+        return <Promociones />;
+      case "toppings":
+        return <ToppingGroups />;
+      case "empresas":
+        return <Empresas />;
       case "graficas":
         return <Graficas />;
       case "perfil":
@@ -42,6 +51,9 @@ export const DashboardPage = () => {
       subtitle: "Catálogo de productos disponibles",
     },
     combos: { title: "Combos", subtitle: "Paquetes y promociones especiales" },
+    promociones: { title: "Promociones", subtitle: "Descuentos y ofertas especiales" },
+    toppings: { title: "Toppings", subtitle: "Grupos y toppings para productos" },
+    empresas: { title: "Empresas", subtitle: "Gestión de empresas y sucursales" },
     graficas: {
       title: "Gráficas",
       subtitle: "Estadísticas y visualización de datos",

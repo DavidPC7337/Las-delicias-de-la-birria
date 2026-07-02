@@ -7,7 +7,6 @@ import {
   boolean,
   timestamp,
   bigserial,
-  foreignKey,
 } from "drizzle-orm/pg-core";
 import { usuarios } from "./usuarios";
 import { empresas } from "./empresas";

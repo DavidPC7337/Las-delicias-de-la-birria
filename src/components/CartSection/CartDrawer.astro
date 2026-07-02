@@ -1,6 +1,5 @@
 ---
 import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
-import { cartItems, cartTotal } from './cartData'
 ---
 
 <div
@@ -10,59 +9,162 @@ import { cartItems, cartTotal } from './cartData'
 ></div>
 
 <div
+  id="confirm-modal"
+  class="fixed inset-0 z-[60] flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-200"
+  style="background: rgba(0,0,0,0.6)"
+>
+  <div class="bg-white rounded-2xl w-[90%] max-w-sm p-6 text-center shadow-2xl">
+    <div class="w-14 h-14 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-4">
+      <svg class="w-7 h-7 text-brand-red" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z"/>
+      </svg>
+    </div>
+    <h3 class="text-lg font-black text-gray-800 uppercase">¿Eliminar platillo?</h3>
+    <p class="text-sm text-gray-500 font-semibold mt-2">¿Estás seguro de que deseas eliminar este platillo del carrito?</p>
+    <div class="flex gap-3 mt-6">
+      <button id="confirm-cancel" class="flex-1 py-3 rounded-xl border-2 border-gray-200 text-sm font-black uppercase text-gray-600 hover:bg-gray-50 transition-colors cursor-pointer">Cancelar</button>
+      <button id="confirm-ok" class="flex-1 py-3 rounded-xl bg-brand-red text-sm font-black uppercase text-white hover:bg-red-700 transition-colors cursor-pointer">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Guest login prompt modal -->
+<div
+  id="guest-modal"
+  class="fixed inset-0 z-[70] flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-200"
+  style="background: rgba(0,0,0,0.6)"
+>
+  <div class="bg-white rounded-3xl w-[90%] max-w-sm p-8 text-center shadow-2xl">
+    <div id="guest-prompt">
+      <div class="w-16 h-16 bg-amber-50 rounded-full flex items-center justify-center mx-auto mb-5">
+        <svg class="w-8 h-8 text-amber-600" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M12 18v-5.25m0 0a6.01 6.01 0 001.5-.189m-1.5.189a6.01 6.01 0 01-1.5-.189m3.75 7.478a12.06 12.06 0 01-4.5 0m3.75 2.383a14.406 14.406 0 01-3 0M14.25 18v-.192c0-.983.658-1.823 1.508-2.316a7.5 7.5 0 10-7.517 0c.85.493 1.509 1.333 1.509 2.316V18" />
+        </svg>
+      </div>
+      <h3 class="text-lg font-black text-gray-800 uppercase tracking-tight">Obten beneficios al entrar con tu cuenta</h3>
+      <p class="text-sm text-gray-500 font-semibold mt-3 leading-relaxed">
+        Inicia sesión para dar seguimiento a tus pedidos, guardar tus direcciones y acceder a promociones exclusivas.
+      </p>
+      <div class="flex flex-col gap-3 mt-7">
+        <a id="guest-login-btn" href="/login" class="w-full py-3.5 rounded-xl bg-brand-red text-sm font-black uppercase text-white hover:bg-red-700 transition-colors shadow-lg shadow-brand-red/20 cursor-pointer inline-block">
+          Iniciar Sesión
+        </a>
+        <button id="guest-continue-btn" class="w-full py-3.5 rounded-xl border-2 border-gray-200 text-sm font-black uppercase text-gray-600 hover:bg-gray-50 transition-colors cursor-pointer">
+          Seguir como Invitado
+        </button>
+        <button id="guest-close-btn" class="text-xs text-gray-400 font-bold uppercase hover:text-gray-600 transition-colors mt-1 cursor-pointer">
+          Cancelar
+        </button>
+      </div>
+    </div>
+    <div id="guest-form" class="hidden">
+      <div class="text-left">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-black text-gray-800 uppercase tracking-tight">Tus datos</h3>
+        </div>
+        <p class="text-xs text-gray-500 font-semibold mb-4">Completa tus datos para recibir el pedido</p>
+        <input id="guest-name" type="text" placeholder="Nombre completo" class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-sm font-semibold text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red mb-3" />
+        <input id="guest-phone" type="tel" placeholder="Teléfono" class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-sm font-semibold text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red mb-3" />
+        <div class="border-t border-gray-100 pt-4 mb-3">
+          <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-3">Dirección de entrega</p>
+          <input id="guest-street" type="text" placeholder="Calle" class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-sm font-semibold text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red mb-3" />
+          <div class="grid grid-cols-2 gap-2 mb-3">
+            <input id="guest-ext" type="text" placeholder="Núm. exterior" class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-sm font-semibold text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red" />
+            <input id="guest-int" type="text" placeholder="Int." class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-sm font-semibold text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red" />
+          </div>
+          <input id="guest-neighborhood" type="text" placeholder="Colonia" class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-sm font-semibold text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red mb-3" />
+          <input id="guest-zip" type="text" placeholder="Código Postal" class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-sm font-semibold text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red" />
+        </div>
+        <button id="guest-confirm-btn" class="w-full py-3.5 rounded-xl bg-brand-red text-sm font-black uppercase text-white hover:bg-red-700 transition-colors shadow-lg shadow-brand-red/20 cursor-pointer">
+          Confirmar Pedido
+        </button>
+      </div>
+    </div>
+    <div id="guest-success" class="hidden">
+      <div class="w-16 h-16 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-5">
+        <svg class="w-8 h-8 text-emerald-500" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <h3 class="text-lg font-black text-gray-800 uppercase tracking-tight mb-1">¡Pedido confirmado!</h3>
+      <p class="text-sm text-gray-500 font-semibold mb-2">Tu pedido se ha registrado correctamente.</p>
+      <p class="text-xs text-gray-400 font-semibold mb-6">
+        Te enviaremos el detalle a tu WhatsApp para confirmación.
+      </p>
+      <a id="guest-whatsapp-btn" href="#" target="_blank" class="w-full py-3.5 rounded-xl bg-emerald-500 text-sm font-black uppercase text-white hover:bg-emerald-600 transition-colors shadow-lg shadow-emerald-500/20 cursor-pointer inline-flex items-center justify-center gap-2 mb-3">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+        Enviar detalle a WhatsApp
+      </a>
+      <button id="guest-success-close" class="w-full py-3 rounded-xl border-2 border-gray-200 text-sm font-black uppercase text-gray-600 hover:bg-gray-50 transition-colors cursor-pointer">
+        Cerrar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Address selection modal -->
+<div
+  id="address-modal"
+  class="fixed inset-0 z-[80] flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-200"
+  style="background: rgba(0,0,0,0.6)"
+>
+  <div class="bg-white rounded-3xl w-[90%] max-w-sm p-6 shadow-2xl max-h-[80vh] overflow-y-auto">
+    <div class="flex items-center justify-between mb-1">
+      <h3 class="text-lg font-black text-gray-800 uppercase tracking-tight">Dirección de entrega</h3>
+      <button id="address-close-btn" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-200 transition-all cursor-pointer">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <p class="text-xs text-gray-500 font-semibold mb-4">¿A dónde enviamos tu pedido?</p>
+    <div id="address-list" class="space-y-3"></div>
+    <div id="address-loading" class="text-center py-10">
+      <div class="w-8 h-8 border-2 border-brand-red border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+      <p class="text-sm font-bold text-gray-400">Cargando direcciones...</p>
+    </div>
+    <div id="address-empty" class="hidden text-center py-10">
+      <svg class="w-12 h-12 text-gray-200 mx-auto mb-3" fill="none" viewBox="0 0 24 24" strokeWidth={1} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
+      <p class="text-sm font-bold text-gray-400">No tienes direcciones guardadas</p>
+      <p class="text-xs text-gray-300 font-semibold mt-1">Agrega una desde tu perfil</p>
+    </div>
+    <button id="address-pickup-btn" class="w-full mt-4 py-3 rounded-xl border-2 border-gray-200 text-sm font-black uppercase text-gray-600 hover:bg-gray-50 transition-colors cursor-pointer">
+      Recoger en sucursal
+    </button>
+  </div>
+</div>
+
+<div
   id="cart-drawer"
   class="fixed top-0 right-0 h-full w-full max-w-md bg-white z-50 shadow-2xl translate-x-full transition-transform duration-300 ease-in-out flex flex-col"
 >
-  <div class="flex items-center justify-between px-6 py-5 bg-red-800">
-    <h2 class="text-white font-black text-xl uppercase tracking-tight">
+  <div class="flex items-center justify-between px-6 py-5 bg-brand-red">
+    <h2 class="text-white font-black text-xl uppercase tracking-tight flex items-center gap-3">
+      <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
+      </svg>
       Tu Orden
     </h2>
-    <button data-cart-close class="text-white hover:text-black transition-colors cursor-pointer" aria-label="Cerrar carrito">
+    <button data-cart-close class="text-white/80 hover:text-white transition-colors cursor-pointer" aria-label="Cerrar carrito">
       <XMarkIcon class="w-7" />
     </button>
   </div>
 
-  <div class="flex-1 overflow-y-auto px-6 py-6 space-y-4">
-    {
-      cartItems.map((item) => (
-        <div class="flex gap-4 bg-gray-50 rounded-xl p-3">
-          <img
-            src={item.image}
-            alt={item.name}
-            class="w-20 h-20 object-cover rounded-lg flex-shrink-0"
-          />
-          <div class="flex-1 min-w-0">
-            <h3 class="font-black text-sm uppercase text-gray-800 truncate">
-              {item.name}
-            </h3>
-            <p class="text-xs text-gray-500 mt-1">
-              Cant: {item.quantity}
-            </p>
-            <p class="text-red-700 font-black text-sm mt-2">
-              ${item.price * item.quantity}
-            </p>
-          </div>
-          <div class="flex flex-col items-center justify-center gap-1">
-            <button class="w-6 h-6 bg-red-700 text-white rounded-full text-xs font-black cursor-pointer hover:bg-red-800 transition-colors">
-              +
-            </button>
-            <span class="text-sm font-black">{item.quantity}</span>
-            <button class="w-6 h-6 bg-gray-300 text-gray-700 rounded-full text-xs font-black cursor-pointer hover:bg-gray-400 transition-colors">
-              -
-            </button>
-          </div>
-        </div>
-      ))
-    }
+  <div id="cart-items" class="flex-1 overflow-y-auto px-6 py-6 space-y-4">
+    <div id="cart-empty" class="hidden flex flex-col items-center justify-center py-16 text-center">
+      <svg class="w-16 h-16 text-gray-200 mb-4" fill="none" viewBox="0 0 24 24" strokeWidth={1} stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 00-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 00-16.536-1.84M7.5 14.25L5.106 5.272M6 20.25a.75.75 0 11-1.5 0 .75.75 0 011.5 0zm12.75 0a.75.75 0 11-1.5 0 .75.75 0 011.5 0z" />
+      </svg>
+      <p class="text-sm font-bold text-gray-400">Tu carrito está vacío</p>
+      <p class="text-xs text-gray-300 font-semibold mt-1">Agrega productos del menú</p>
+    </div>
   </div>
 
-  <div class="border-t border-gray-200 px-6 py-6 space-y-4">
+  <div id="cart-footer" class="border-t border-gray-200 px-6 py-6 space-y-4">
     <div class="flex justify-between items-center">
       <span class="text-sm font-black uppercase text-gray-600">Total</span>
-      <span class="text-2xl font-black text-red-700">${cartTotal}</span>
+      <span id="cart-total" class="text-2xl font-black text-brand-red">$0.00</span>
     </div>
-    <button class="w-full bg-red-700 text-white font-black p-4 uppercase rounded-xl text-sm cursor-pointer hover:bg-red-800 transition-colors">
-      Ir a Pagar
+    <button id="confirm-order-btn" class="w-full bg-brand-red text-white font-black py-3.5 uppercase rounded-xl text-sm hover:bg-red-700 transition-colors shadow-lg shadow-brand-red/20 cursor-pointer">
+      Confirmar Orden
     </button>
     <button
       data-cart-close
@@ -77,10 +179,145 @@ import { cartItems, cartTotal } from './cartData'
   document.addEventListener('astro:page-load', () => {
     const overlay = document.getElementById('cart-overlay')
     const drawer = document.getElementById('cart-drawer')
+    const itemsContainer = document.getElementById('cart-items')
+    const emptyState = document.getElementById('cart-empty')
+    const totalEl = document.getElementById('cart-total')
+    const confirmModal = document.getElementById('confirm-modal')
+    const confirmCancel = document.getElementById('confirm-cancel')
+    const confirmOk = document.getElementById('confirm-ok')
+    const guestModal = document.getElementById('guest-modal')
+    const guestPrompt = document.getElementById('guest-prompt')
+    const guestLoginBtn = document.getElementById('guest-login-btn')
+    const guestContinueBtn = document.getElementById('guest-continue-btn')
+    const guestCloseBtn = document.getElementById('guest-close-btn')
+    const guestForm = document.getElementById('guest-form')
+    const guestName = document.getElementById('guest-name')
+    const guestPhone = document.getElementById('guest-phone')
+    const guestStreet = document.getElementById('guest-street')
+    const guestExt = document.getElementById('guest-ext')
+    const guestInt = document.getElementById('guest-int')
+    const guestNeighborhood = document.getElementById('guest-neighborhood')
+    const guestZip = document.getElementById('guest-zip')
+    const guestConfirmBtn = document.getElementById('guest-confirm-btn')
+    const guestSuccess = document.getElementById('guest-success')
+    const guestWhatsappBtn = document.getElementById('guest-whatsapp-btn')
+    const guestSuccessClose = document.getElementById('guest-success-close')
+    const confirmOrderBtn = document.getElementById('confirm-order-btn')
+    const addressModal = document.getElementById('address-modal')
+    const addressList = document.getElementById('address-list')
+    const addressLoading = document.getElementById('address-loading')
+    const addressEmpty = document.getElementById('address-empty')
+    const addressPickupBtn = document.getElementById('address-pickup-btn')
+    const addressCloseBtn = document.getElementById('address-close-btn')
 
     if (!overlay || !drawer) return
 
+    let pendingRemoveIndex = null
+    let pendingClientId = null
+    let pendingToken = null
+
+    const updateBadges = (cart) => {
+      const count = cart.reduce((sum, item) => sum + (item.quantity || 0), 0)
+      document.querySelectorAll('.cart-count-badge').forEach(el => { el.textContent = count })
+    }
+
+    const getCart = () => {
+      try { return JSON.parse(localStorage.getItem('las-delicias-cart') || '[]') } catch { return [] }
+    }
+
+    const saveCart = (cart) => {
+      localStorage.setItem('las-delicias-cart', JSON.stringify(cart))
+      updateBadges(cart)
+      window.dispatchEvent(new CustomEvent('cart-updated', { detail: cart }))
+    }
+
+    const renderCart = () => {
+      if (!itemsContainer || !emptyState || !totalEl) return
+
+      itemsContainer.querySelectorAll('.cart-item').forEach(el => el.remove())
+
+      const cart = getCart()
+
+      if (cart.length === 0) {
+        emptyState?.classList.remove('hidden')
+        totalEl.textContent = '$0.00'
+        return
+      }
+
+      emptyState?.classList.add('hidden')
+
+      const fragment = document.createDocumentFragment()
+
+      cart.forEach((item, index) => {
+        const toppingNames = item.selectedToppings?.length
+          ? item.selectedToppings.map(t => t.nombre).join(', ')
+          : ''
+        const toppingTotal = item.selectedToppings?.reduce((sum, t) => sum + (t.precioExtra || 0), 0) || 0
+        const unitPrice = (item.price + toppingTotal)
+        const itemTotal = unitPrice * item.quantity
+
+        const imgSrc = item.image || item.multimedia?.[0]?.url || ''
+
+        const hasToppings = item.selectedToppings?.length > 0
+        const toppingItems = hasToppings
+          ? item.selectedToppings.map(t => `
+            <div class="flex items-center justify-between py-1.5 px-1">
+              <span class="text-xs font-semibold text-gray-600">${t.nombre}</span>
+              <span class="text-xs font-black text-gray-500">+$${(t.precioExtra || 0).toFixed(2)}</span>
+            </div>
+          `).join('')
+          : '<div class="text-xs text-gray-400 font-semibold text-center py-2">Sin extras</div>'
+
+        const div = document.createElement('div')
+        div.className = 'cart-item bg-gray-50 rounded-xl overflow-hidden'
+        div.dataset.index = index
+        div.innerHTML = `
+          <div class="flex gap-3 p-3 cursor-pointer toggle-details">
+            ${imgSrc ? `<img src="${imgSrc}" alt="${item.name}" class="w-20 h-20 object-cover rounded-lg flex-shrink-0" onerror="this.style.display='none'" />` : ''}
+            <div class="flex-1 min-w-0 flex flex-col justify-center">
+              <div class="flex items-center gap-1">
+                <h3 class="font-black text-sm uppercase text-gray-800 truncate">${item.name}</h3>
+                <svg class="chevron w-3.5 h-3.5 text-gray-400 flex-shrink-0 transition-transform duration-200" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+              </div>
+              <p class="text-[10px] text-gray-400 font-semibold mt-0.5 truncate">${toppingNames || 'Sin extras'}</p>
+              <div class="flex items-center justify-between mt-2">
+                <span class="text-brand-red font-black text-sm">$${itemTotal.toFixed(2)}</span>
+                <div class="flex items-center gap-1.5">
+                  <button class="qty-btn dec w-7 h-7 bg-gray-200 text-gray-600 rounded-full text-sm font-black cursor-pointer hover:bg-gray-300 transition-colors flex items-center justify-center leading-none">−</button>
+                  <span class="text-sm font-black text-gray-800 w-5 text-center">${item.quantity}</span>
+                  <button class="qty-btn inc w-7 h-7 bg-brand-red text-white rounded-full text-sm font-black cursor-pointer hover:bg-red-700 transition-colors flex items-center justify-center leading-none">+</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="details-content hidden border-t border-gray-200 mx-3">
+            <div class="py-2 space-y-0.5">
+              <div class="flex items-center justify-between py-1.5 px-1 border-b border-gray-100">
+                <span class="text-xs font-semibold text-gray-700">Base</span>
+                <span class="text-xs font-black text-gray-700">$${item.price.toFixed(2)}</span>
+              </div>
+              ${toppingItems}
+              <div class="flex items-center justify-between py-1.5 px-1 border-t border-gray-100">
+                <span class="text-xs font-bold text-gray-800">C/u</span>
+                <span class="text-xs font-black text-brand-red">$${unitPrice.toFixed(2)}</span>
+              </div>
+            </div>
+          </div>
+        `
+        fragment.appendChild(div)
+      })
+
+      itemsContainer.prepend(fragment)
+
+      const total = cart.reduce((sum, item) => {
+        const toppingTotal = item.selectedToppings?.reduce((t, tp) => t + (tp.precioExtra || 0), 0) || 0
+        return sum + (item.price + toppingTotal) * item.quantity
+      }, 0)
+      totalEl.textContent = `$${total.toFixed(2)}`
+    }
+
     const open = () => {
+      renderCart()
       overlay.classList.remove('opacity-0', 'pointer-events-none')
       overlay.classList.add('opacity-100')
       drawer.classList.remove('translate-x-full')
@@ -96,12 +333,349 @@ import { cartItems, cartTotal } from './cartData'
       document.body.style.overflow = ''
     }
 
+    const showConfirmModal = (index) => {
+      pendingRemoveIndex = index
+      confirmModal.classList.remove('opacity-0', 'pointer-events-none')
+      confirmModal.classList.add('opacity-100')
+    }
+
+    const hideConfirmModal = () => {
+      pendingRemoveIndex = null
+      confirmModal.classList.add('opacity-0', 'pointer-events-none')
+      confirmModal.classList.remove('opacity-100')
+    }
+
+    const showGuestModal = () => {
+      if (guestPrompt) guestPrompt.classList.remove('hidden')
+      if (guestForm) guestForm.classList.add('hidden')
+      if (guestSuccess) guestSuccess.classList.add('hidden')
+      if (guestName) guestName.value = ''
+      if (guestPhone) guestPhone.value = ''
+      if (guestStreet) guestStreet.value = ''
+      if (guestExt) guestExt.value = ''
+      if (guestInt) guestInt.value = ''
+      if (guestNeighborhood) guestNeighborhood.value = ''
+      if (guestZip) guestZip.value = ''
+      guestModal.classList.remove('opacity-0', 'pointer-events-none')
+      guestModal.classList.add('opacity-100')
+    }
+
+    const hideGuestModal = () => {
+      guestModal.classList.add('opacity-0', 'pointer-events-none')
+      guestModal.classList.remove('opacity-100')
+    }
+
+    const handleGuestContinue = () => {
+      if (guestPrompt) guestPrompt.classList.add('hidden')
+      if (guestForm) guestForm.classList.remove('hidden')
+    }
+
+    const showAddressModal = async (token, clientId) => {
+      pendingToken = token
+      pendingClientId = clientId
+      addressList.innerHTML = ''
+      addressLoading.classList.remove('hidden')
+      addressEmpty.classList.add('hidden')
+      addressModal.classList.remove('opacity-0', 'pointer-events-none')
+      addressModal.classList.add('opacity-100')
+
+      try {
+        const res = await fetch(`/api/clients/${clientId}/address`, {
+          headers: { Authorization: `Bearer ${token}` },
+        })
+        const json = await res.json()
+        addressLoading.classList.add('hidden')
+
+        if (!json.success || !json.data || json.data.length === 0) {
+          addressEmpty.classList.remove('hidden')
+          return
+        }
+
+        json.data.forEach((addr) => {
+          const card = document.createElement('button')
+          card.className = 'w-full text-left p-4 rounded-xl border-2 border-gray-200 hover:border-brand-red hover:bg-red-50/30 transition-all cursor-pointer'
+          const aliasHtml = addr.aliasDireccion ? `<p class="text-xs font-bold text-brand-red uppercase tracking-wider mb-1">${addr.aliasDireccion}</p>` : ''
+          const interiorHtml = addr.numeroInterior ? ` Int. ${addr.numeroInterior}` : ''
+          const refHtml = addr.referencias ? `<p class="text-[10px] text-gray-400 font-semibold mt-1">${addr.referencias}</p>` : ''
+          card.innerHTML = `
+            ${aliasHtml}
+            <p class="text-sm font-bold text-gray-800">${addr.calle} #${addr.numeroExterior}${interiorHtml}</p>
+            <p class="text-xs font-semibold text-gray-500">${addr.colonia}, CP ${addr.codigoPostal}</p>
+            ${refHtml}
+          `
+          card.addEventListener('click', () => selectAddress(addr.idDireccion, token, clientId))
+          addressList.appendChild(card)
+        })
+      } catch (err) {
+        addressLoading.classList.add('hidden')
+        addressEmpty.classList.remove('hidden')
+        addressEmpty.innerHTML = '<p class="text-sm font-bold text-gray-400">Error al cargar direcciones</p><p class="text-xs text-gray-300 font-semibold mt-1">Intenta de nuevo</p>'
+      }
+    }
+
+    const hideAddressModal = () => {
+      addressModal.classList.add('opacity-0', 'pointer-events-none')
+      addressModal.classList.remove('opacity-100')
+    }
+
+    const selectAddress = async (idDireccion, token, clientId) => {
+      hideAddressModal()
+      try {
+        confirmOrderBtn.textContent = 'Procesando...'
+        confirmOrderBtn.disabled = true
+        await createOrderForClient(token, clientId, { tipoEntrega: 'Domicilio', idDireccion })
+        localStorage.removeItem('las-delicias-cart')
+        window.location.href = '/client?tab=pedidos'
+      } catch (err) {
+        console.error('Error al crear pedido:', err)
+        alert('Error: ' + err.message)
+        confirmOrderBtn.textContent = 'Confirmar Orden'
+        confirmOrderBtn.disabled = false
+      }
+    }
+
+    const decodeToken = (token) => {
+      try {
+        const base64Url = token.split('.')[1]
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/')
+        return JSON.parse(atob(base64))
+      } catch { return null }
+    }
+
+    const createOrderForClient = async (token, clientId, opts = {}) => {
+      const cart = getCart()
+      if (cart.length === 0) return null
+
+      const tipoEntrega = opts.tipoEntrega || 'Para Llevar'
+      const idDireccion = opts.idDireccion || null
+
+      const detalles = cart.map(item => ({
+        idProducto: item.isCombo ? null : (Number(item.id) || null),
+        idCombo: item.isCombo ? (Number(item.id) || null) : null,
+        cantidad: Number(item.quantity) || 1,
+        precioUnitario: Number(item.price) || 0,
+        toppings: (item.selectedToppings || []).map(t => ({
+          idTopping: Number(t.idTopping),
+          cantidad: 1,
+          precioUnitario: Number(t.precioExtra) || 0,
+        })),
+      }))
+
+      const body = {
+        idSucursal: 1,
+        idCliente: clientId,
+        tipoEntrega,
+        numeroComensales: 1,
+        detalles,
+      }
+      if (idDireccion) body.idDireccion = idDireccion
+
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(body),
+      })
+      const text = await res.text()
+      let result
+      try { result = JSON.parse(text) } catch { result = { success: false, error: text } }
+      if (!result.success) {
+        console.error('API error:', res.status, result)
+        const msgs = result.details ? result.details.map(i => i.message || JSON.stringify(i)).join(', ') : ''
+        throw new Error(result.error + (msgs ? ': ' + msgs : ''))
+      }
+      return result.data
+    }
+
+    const handleConfirmOrder = async () => {
+      const cart = getCart()
+      if (cart.length === 0) {
+        alert('Agrega productos al carrito antes de confirmar.')
+        return
+      }
+
+      const token = localStorage.getItem('token')
+
+      if (token) {
+        const payload = decodeToken(token)
+        if (payload && payload.accountType === 'client') {
+          showAddressModal(token, Number(payload.id))
+          return
+        }
+      }
+
+      showGuestModal()
+    }
+
+    const handlePickup = async () => {
+      hideAddressModal()
+      if (!pendingToken || !pendingClientId) return
+      try {
+        confirmOrderBtn.textContent = 'Procesando...'
+        confirmOrderBtn.disabled = true
+        await createOrderForClient(pendingToken, pendingClientId, { tipoEntrega: 'Para Llevar' })
+        localStorage.removeItem('las-delicias-cart')
+        window.location.href = '/client?tab=pedidos'
+      } catch (err) {
+        console.error('Error al crear pedido:', err)
+        alert('Error: ' + err.message)
+        confirmOrderBtn.textContent = 'Confirmar Orden'
+        confirmOrderBtn.disabled = false
+      }
+    }
+
+    const WA_PHONE = '5611153866'
+    const formatWhatsAppMessage = (order) => {
+      const items = order.detalles.map(d => {
+        const base = `▸ *${d.cantidad}x ${d.nombreProducto ?? d.nombreCombo}* — $${parseFloat(d.subtotal).toFixed(2)}`
+        const toppings = d.toppings.map(t =>
+          `   └ ${t.nombreTopping} — $${parseFloat(t.subtotal).toFixed(2)}`
+        ).join('\n')
+        return toppings ? `${base}\n${toppings}` : base
+      }).join('\n\n')
+
+      return encodeURIComponent(
+        `🔥 *NUEVO PEDIDO — LAS DELICIAS DE LA BIRRIA* 🔥\n\n` +
+        `📋 *Pedido #${order.id}*\n` +
+        `📍 *${order.tipoEntrega === 'Domicilio' ? 'A Domicilio 🏠' : 'Para Llevar 🥡'}*\n\n` +
+        `🛒 *Productos:*\n${items}\n\n` +
+        `┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄\n` +
+        `💰 *TOTAL: $${parseFloat(order.total).toFixed(2)}*\n` +
+        `┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄\n\n` +
+        `✅ ¡Gracias por tu pedido!`
+      )
+    }
+
+    const handleGuestConfirm = async () => {
+      const cart = getCart()
+      if (cart.length === 0) return
+
+      const name = guestName?.value?.trim() || 'Invitado'
+      const phone = guestPhone?.value?.trim() || ''
+      const street = guestStreet?.value?.trim() || ''
+      const ext = guestExt?.value?.trim() || ''
+      const intValue = guestInt?.value?.trim() || ''
+      const neighborhood = guestNeighborhood?.value?.trim() || ''
+      const zip = guestZip?.value?.trim() || ''
+
+      if (!street || !ext || !neighborhood) {
+        alert('Por favor completa la dirección de entrega')
+        return
+      }
+
+      try {
+        guestConfirmBtn.textContent = 'Procesando...'
+        guestConfirmBtn.disabled = true
+
+        const res = await fetch('/api/orders/guest', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            items: cart,
+            tipoEntrega: 'A Domicilio',
+            nombre: name,
+            telefono: phone,
+            direccion: {
+              calle: street,
+              numeroExterior: ext,
+              numeroInterior: intValue || undefined,
+              colonia: neighborhood,
+              codigoPostal: zip || undefined,
+            },
+          }),
+        })
+        const result = await res.json()
+        if (!result.success) throw new Error(result.error || 'ERROR')
+
+        const { order } = result.data
+        localStorage.removeItem('las-delicias-cart')
+        updateBadges([])
+
+        if (guestPrompt) guestPrompt.classList.add('hidden')
+        if (guestForm) guestForm.classList.add('hidden')
+        if (guestSuccess) guestSuccess.classList.remove('hidden')
+        if (guestWhatsappBtn) {
+          const text = formatWhatsAppMessage(order)
+          guestWhatsappBtn.href = `https://wa.me/${WA_PHONE}?text=${text}`
+        }
+        guestConfirmBtn.textContent = 'Confirmar Pedido'
+        guestConfirmBtn.disabled = false
+      } catch (err) {
+        console.error('Error al procesar pedido invitado:', err)
+        alert('Error: ' + err.message)
+        guestConfirmBtn.textContent = 'Confirmar Pedido'
+        guestConfirmBtn.disabled = false
+      }
+    }
+
+    confirmCancel.addEventListener('click', hideConfirmModal)
+    confirmOk.addEventListener('click', () => {
+      if (pendingRemoveIndex === null) return
+      const cart = getCart()
+      if (pendingRemoveIndex >= 0 && pendingRemoveIndex < cart.length) {
+        cart.splice(pendingRemoveIndex, 1)
+        saveCart(cart)
+      }
+      hideConfirmModal()
+    })
+
+    confirmOrderBtn?.addEventListener('click', handleConfirmOrder)
+    guestContinueBtn?.addEventListener('click', handleGuestContinue)
+    guestConfirmBtn?.addEventListener('click', handleGuestConfirm)
+    guestCloseBtn?.addEventListener('click', hideGuestModal)
+    guestSuccessClose?.addEventListener('click', () => {
+      hideGuestModal()
+      close()
+    })
+    addressCloseBtn?.addEventListener('click', hideAddressModal)
+    addressPickupBtn?.addEventListener('click', handlePickup)
+
     document.querySelectorAll('[data-cart-toggle]').forEach((el) => {
       el.addEventListener('click', open)
     })
 
     document.querySelectorAll('[data-cart-close], [data-cart-overlay]').forEach((el) => {
       el.addEventListener('click', close)
+    })
+
+    window.addEventListener('cart-open', open)
+    window.addEventListener('cart-updated', () => renderCart())
+
+    document.addEventListener('click', (e) => {
+      const toggleBtn = e.target.closest('.toggle-details')
+      if (toggleBtn && !e.target.closest('.qty-btn')) {
+        const item = toggleBtn.closest('.cart-item')
+        if (!item) return
+        const content = item.querySelector('.details-content')
+        const chevron = item.querySelector('.chevron')
+        if (content) {
+          content.classList.toggle('hidden')
+          if (chevron) chevron.style.transform = content.classList.contains('hidden') ? '' : 'rotate(180deg)'
+        }
+        return
+      }
+
+      if (!e.target.closest('.qty-btn')) return
+      const btn = e.target.closest('.qty-btn')
+      const itemEl = btn.closest('.cart-item')
+      if (!itemEl) return
+      const index = parseInt(itemEl.dataset.index)
+
+      const cart = getCart()
+
+      if (btn.classList.contains('inc')) {
+        cart[index].quantity++
+        saveCart(cart)
+      } else if (btn.classList.contains('dec')) {
+        if (cart[index].quantity <= 1) {
+          showConfirmModal(index)
+        } else {
+          cart[index].quantity--
+          saveCart(cart)
+        }
+      }
     })
   })
 </script>

@@ -1,0 +1,50 @@
+import { db } from "../db";
+import { gruposToppings } from "../db/schemas";
+import { eq } from "drizzle-orm";
+
+export const findAllGrupos = async () => {
+  return await db.select().from(gruposToppings);
+};
+
+export const findGrupoById = async (id: number) => {
+  const [result] = await db
+    .select()
+    .from(gruposToppings)
+    .where(eq(gruposToppings.idGrupo, id));
+  return result ?? null;
+};
+
+export const insertGrupo = async (data: {
+  nombre: string;
+  descripcion?: string | null;
+  maxSeleccionados?: number;
+  createUserId: number;
+  updateUserId: number;
+}) => {
+  const [result] = await db.insert(gruposToppings).values(data).returning();
+  return result;
+};
+
+export const updateGrupo = async (
+  id: number,
+  data: Partial<{
+    nombre: string;
+    descripcion: string | null;
+    maxSeleccionados: number;
+    updateDate: Date;
+    updateUserId: number;
+  }>,
+) => {
+  const [result] = await db
+    .update(gruposToppings)
+    .set(data)
+    .where(eq(gruposToppings.idGrupo, id))
+    .returning();
+  return result ?? null;
+};
+
+export const deleteGrupo = async (id: number) => {
+  await db
+    .delete(gruposToppings)
+    .where(eq(gruposToppings.idGrupo, id));
+};

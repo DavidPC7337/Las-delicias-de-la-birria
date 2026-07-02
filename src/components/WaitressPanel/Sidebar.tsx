@@ -1,0 +1,85 @@
+type Props = {
+  active: string;
+  onNavigate: (section: string) => void;
+  mobileOpen: boolean;
+  onToggle: () => void;
+};
+
+export default function Sidebar({ active, onNavigate, mobileOpen, onToggle }: Props) {
+  const links = [
+    {
+      id: "pedidos",
+      label: "Pedidos",
+      icon: "M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z",
+    },
+    {
+      id: "completados",
+      label: "Completados",
+      icon: "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z",
+    },
+  ];
+
+  const overlay = (
+    <div
+      className={`fixed inset-0 bg-black/40 z-30 md:hidden transition-opacity duration-300 ${mobileOpen ? "opacity-100" : "opacity-0 pointer-events-none"}`}
+      onClick={onToggle}
+    />
+  );
+
+  const sidebar = (
+    <aside className={`fixed top-0 left-0 h-full w-64 bg-white border-r border-gray-200 z-40 flex flex-col transition-transform duration-300 md:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}>
+      <div className="px-6 py-6 border-b border-gray-100">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-brand-red flex items-center justify-center">
+            <span className="text-white font-black text-sm">M</span>
+          </div>
+          <div>
+            <h2 className="text-sm font-black text-black uppercase tracking-tight">Mesero</h2>
+            <p className="text-[10px] font-semibold text-gray-400">Panel de pedidos</p>
+          </div>
+        </div>
+      </div>
+
+      <nav className="flex-1 px-4 py-4 space-y-1">
+        {links.map((link) => {
+          const isActive = active === link.id;
+          return (
+            <button
+              key={link.id}
+              onClick={() => onNavigate(link.id)}
+              className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold uppercase tracking-wider transition-all duration-200 ${
+                isActive
+                  ? "bg-brand-red text-white shadow-lg shadow-brand-red/20"
+                  : "text-gray-500 hover:bg-gray-50 hover:text-gray-700"
+              }`}
+            >
+              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" d={link.icon} />
+              </svg>
+              {link.label}
+            </button>
+          );
+        })}
+      </nav>
+
+      <div className="px-4 py-4 border-t border-gray-100">
+        <a
+          href="/"
+          className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-50 hover:text-gray-700 transition-all duration-200"
+        >
+          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
+          </svg>
+          Salir
+        </a>
+      </div>
+    </aside>
+  );
+
+  return (
+    <>
+      {overlay}
+      {sidebar}
+    </>
+  );
+}

@@ -1,48 +1,5 @@
 ---
-import MenuCategory from "./MenuCategory.astro";
-
-const categories = [
-  {
-    name: "BIRRIA",
-    items: [
-      { name: "TACO DE BIRRIA", description: "Taco de birria con consomé", price: "$39", image: "/1-Taco de birria.jpg" },
-      { name: "QUESABIRRIA", description: "Tortilla de queso con birria", price: "$149", image: "/2-QuesaBirria.jpg" },
-      { name: "VOLCÁN", description: "Volcán de birria con queso fundido", price: "$139", image: "/3-Volcan.jpg" },
-      { name: "BIRRIFLAUTAS", description: "Flautas de birria bañadas en crema", price: "$129", image: "/4-Birriaflautas.jpg" },
-      { name: "BURROTE", description: "Burrito de birria estilo mexicano", price: "$119", image: "/5-Burrito.jpg" },
-      { name: "BIRRIA CON CHILAQUILES", description: "Birria sobre cama de chilaquiles", price: "$159", image: "/6-Birriakiles.png" },
-      { name: "GRINGA DE BIRRIA", description: "Quesadilla de birria con tortilla de harina", price: "$149", image: "/7-BirriaGringa.jpg" },
-      { name: "BIRRIA RAMEN CHICO", description: "Ramen en consomé de birria", price: "$129", image: "/8-RammenChica.jpg" },
-      { name: "BIRRIA RAMEN GRANDE", description: "Ramen en consomé de birria porción grande", price: "$159", image: "/9-RammenGrande.jpg" },
-      { name: "PLATO DE BIRRIA", description: "Plato con birria, arroz y frijoles", price: "$179", image: "/10-PlatoBirria.jpg" },
-      { name: "TORTA DE BIRRIA", description: "Torta de birria con todos los estilos", price: "$139", image: "/11-BirriaTorta.jpg" },
-      { name: "CONSUMÉ", description: "Consomé de birria con cebolla y cilantro", price: "$49", image: "/12-ConsoméBirria.jpg" },
-      { name: "BIRRIA X KILO", description: "Birria por kilogramo con consomé", price: "$499", image: "/13-Birria x Kilo.jpg" },
-      { name: "BIRRIA X KILO", description: "Birria por kilogramo para llevar", price: "$499", image: "/14-Birria x Kilo.jpg" },
-    ]
-  },
-  {
-    name: "TACOS",
-    items: [
-      { name: "TACO AL PASTOR", description: "Taco al pastor con piña y cebolla", price: "$35", image: "/15-Taco al Pastor.jpg" },
-      { name: "TACO DE CARNE ENCHILADA", description: "Taco de carne enchilada", price: "$35", image: "/16-Taco Carne Enchilada.jpg" },
-      { name: "TACO DE SUADERO", description: "Taco de suadero bien dorado", price: "$38", image: "/17-Taco Suadero.jpg" },
-      { name: "TACO DE CHISTORRA", description: "Taco de chistorra norteña", price: "$38", image: "/21-Taco de Chistorra.jpg" },
-      { name: "TACO DE ARRACHERA", description: "Taco de arrachera con nopales", price: "$45", image: "/22-Taco de Arrachera.jpeg" },
-      { name: "TACO DE CHORIZO ARGENTINO", description: "Taco de chorizo argentino", price: "$38", image: "/23-Taco de Chorizo Argentino.jpg" },
-    ]
-  },
-  {
-    name: "TORTAS",
-    items: [
-      { name: "TORTA AL PASTOR CON QUESO", description: "Torta al pastor con queso fundido", price: "$79", image: "/18-Torta al pastor con queso.jpg" },
-      { name: "TORTA DE CARNE ENCHILADA", description: "Torta de carne enchilada", price: "$79", image: "/19-Torta de carne enchilada.png" },
-      { name: "TORTA DE SUADERO", description: "Torta de suadero", price: "$79", image: "/20-Torta suadero.jpeg" },
-      { name: "TORTA DE CHISTORRA", description: "Torta de chistorra", price: "$85", image: "/24-Torta de Chistorra.jpg" },
-      { name: "TORTA DE ARRACHERA", description: "Torta de arrachera", price: "$95", image: "/25-Torta de Arrachera.jpg" },
-    ]
-  }
-];
+import MenuView from "./MenuView";
 ---
 
 <section class="relative min-h-[60vh] flex items-center justify-center bg-[#e8e8e3] overflow-hidden">
@@ -72,13 +29,7 @@ const categories = [
   </div>
 </section>
 
-{categories.map((category, catIndex) => (
-  <MenuCategory 
-    name={category.name} 
-    items={category.items} 
-    catIndex={catIndex} 
-  />
-))}
+<MenuView client:load />
 
 <style is:global>
   @keyframes fadeInUp {

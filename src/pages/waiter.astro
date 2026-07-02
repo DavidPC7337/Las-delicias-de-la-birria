@@ -1,0 +1,8 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { WaitressPanel } from "../components/WaitressPanel/WaitressPanel";
+import "../styles/global.css"
+---
+<BaseLayout title="Mesero" description="Panel de mesero - Las Delicias de la Birria">
+  <WaitressPanel client:load />
+</BaseLayout>

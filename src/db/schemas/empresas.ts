@@ -7,7 +7,6 @@ import {
   text,
   timestamp,
   varchar,
-  foreignKey,
 } from "drizzle-orm/pg-core";
 
 export const empresas = pgTable("empresas", {

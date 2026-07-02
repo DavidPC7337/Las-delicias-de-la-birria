@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Sidebar from "./Sidebar";
 import Perfil from "./Perfil";
@@ -11,6 +11,14 @@ export const ClientsPage = () => {
   const [active, setActive] = useState("perfil");
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const tab = params.get("tab");
+    if (tab && ["perfil", "pedidos", "historial"].includes(tab)) {
+      setActive(tab);
+    }
+  }, []);
+
   const renderSection = () => {
     switch (active) {
       case "perfil":
@@ -20,7 +28,7 @@ export const ClientsPage = () => {
       case "historial":
         return <Historial />;
       case "agregar-direccion":
-        return <AddDirections onNavigate={setActive} />;
+        return <AddDirections />;
       case "direcciones":
         return <AdminDirections />;
       default:

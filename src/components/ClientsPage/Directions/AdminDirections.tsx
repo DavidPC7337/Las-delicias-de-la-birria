@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
 import type { AddressDTO } from "../../../dtos/address.dto";
 
@@ -6,6 +6,9 @@ export default function AdminDirections() {
   const [direcciones, setDirecciones] = useState<AddressDTO[]>([]);
   const [loading, setLoading] = useState(true);
   const [clientId, setClientId] = useState<number | null>(null);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState(false);
 
   useEffect(() => {
     const load = async () => {
@@ -20,7 +23,6 @@ export default function AdminDirections() {
         });
         const result = await res.json();
         if (result.success) {
-          console.log(result.data);
           setClientId(result.data.id);
           setDirecciones(result.data.direcciones ?? []);
         }
@@ -33,13 +35,9 @@ export default function AdminDirections() {
   }, []);
 
   const handleSetPrincipal = async (addressId: number) => {
-    console.log("clientId:", clientId);
-    console.log("Hola 1");
     if (!clientId) return;
 
-    console.log("Hola 2");
     const token = localStorage.getItem("token");
-
     if (!token) return;
 
     try {
@@ -51,15 +49,11 @@ export default function AdminDirections() {
             Authorization: `Bearer ${token}`,
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({
-            addressId,
-          }),
+          body: JSON.stringify({ addressId }),
         },
       );
 
       const result = await res.json();
-      console.log(result);
-
       if (!result.success) return;
 
       setDirecciones((prev) =>
@@ -72,34 +66,44 @@ export default function AdminDirections() {
       console.error(error);
     }
   };
-  const handleDelete = async (addressId: number) => {
-    const ok = confirm("¿Seguro que quieres eliminar esta dirección?");
-    if (!ok) return;
-    if (!clientId) return;
+
+  const executeDelete = async () => {
+    if (deleteConfirmId === null || !clientId) return;
+
+    setDeleting(true);
+    setDeleteError(false);
 
     const token = localStorage.getItem("token");
-    if (!token) return;
+    if (!token) {
+      setDeleting(false);
+      setDeleteConfirmId(null);
+      return;
+    }
 
     try {
       const res = await fetch(
-        `http://localhost:4321/api/clients/${clientId}/address/${addressId}`,
+        `http://localhost:4321/api/clients/${clientId}/address/${deleteConfirmId}`,
         {
           method: "DELETE",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+          headers: { Authorization: `Bearer ${token}` },
         },
       );
 
       const result = await res.json();
+      if (!result.success) {
+        setDeleteError(true);
+        return;
+      }
 
-      console.log(result);
-
-      if (!result.success) return;
-
-      setDirecciones((prev) => prev.filter((d) => d.idDireccion !== addressId));
+      setDirecciones((prev) =>
+        prev.filter((d) => d.idDireccion !== deleteConfirmId),
+      );
+      setDeleteConfirmId(null);
     } catch (error) {
       console.error(error);
+      setDeleteError(true);
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -252,7 +256,7 @@ export default function AdminDirections() {
                     </button>
                     <button
                       title="Eliminar dirección"
-                      onClick={() => handleDelete(d.idDireccion)}
+                      onClick={() => setDeleteConfirmId(d.idDireccion)}
                       className="p-2 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-all"
                     >
                       <svg
@@ -276,6 +280,88 @@ export default function AdminDirections() {
           </div>
         )}
       </motion.div>
+
+      {/* Modal de confirmación de eliminación */}
+      <AnimatePresence>
+        {deleteConfirmId !== null && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm"
+            onClick={() => !deleting && setDeleteConfirmId(null)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95, y: 20 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              transition={{ type: "spring", duration: 0.5 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl border border-gray-200/60 overflow-hidden"
+            >
+              <div className="absolute top-0 right-0 w-64 h-64 bg-brand-red/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none" />
+              <div className="absolute bottom-0 left-0 w-48 h-48 bg-brand-orange/5 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2 pointer-events-none" />
+
+              <div className="relative px-8 pt-8 pb-6 text-center">
+                <div className="mx-auto w-16 h-16 rounded-2xl bg-red-100 flex items-center justify-center mb-4">
+                  <svg className="w-8 h-8 text-red-600" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                  </svg>
+                </div>
+
+                <h3 className="text-lg font-black text-black mb-2">
+                  Eliminar dirección
+                </h3>
+
+                <p className="text-sm text-gray-500 font-semibold mb-2">
+                  ¿Estás seguro de que quieres eliminar esta dirección?
+                </p>
+                <p className="text-xs text-gray-400 font-semibold mb-6">
+                  Esta acción no se puede deshacer.
+                </p>
+
+                {deleteError && (
+                  <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-xl">
+                    <p className="text-xs font-bold text-red-700">
+                      Error al eliminar la dirección. Intenta de nuevo.
+                    </p>
+                  </div>
+                )}
+
+                <div className="flex gap-3">
+                  <button
+                    onClick={() => {
+                      setDeleteConfirmId(null);
+                      setDeleteError(false);
+                    }}
+                    disabled={deleting}
+                    className="flex-1 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-black uppercase tracking-wider rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    onClick={executeDelete}
+                    disabled={deleting}
+                    className="flex-1 py-3 bg-gradient-to-r from-brand-red to-brand-dark-red text-white text-xs font-black uppercase tracking-wider rounded-xl hover:shadow-lg hover:shadow-brand-red/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                  >
+                    {deleting ? (
+                      <>
+                        <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
+                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                        </svg>
+                        Eliminando...
+                      </>
+                    ) : (
+                      "Eliminar"
+                    )}
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 }

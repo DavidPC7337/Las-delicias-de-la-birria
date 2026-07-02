@@ -24,6 +24,7 @@
     "astro": "^6.4.6",
     "astro-icon": "^1.1.5",
     "bcrypt": "^6.0.0",
+    "cloudinary": "^2.10.0",
     "drizzle-orm": "^0.45.2",
     "framer-motion": "^12.40.0",
     "heroicons": "^2.2.0",

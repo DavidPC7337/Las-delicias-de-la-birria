@@ -1,7 +1,7 @@
 import type { AuthType } from "../types/authTypes";
 export const roleMiddleware = (
   user: AuthType,
-  rolesPermitidos: AuthType["rol"][],
+  rolesPermitidos: string[],
 ) => {
-  return rolesPermitidos.includes(user.rol);
+  return "rol" in user && rolesPermitidos.includes(user.rol);
 };

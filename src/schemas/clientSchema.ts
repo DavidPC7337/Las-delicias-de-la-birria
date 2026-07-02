@@ -1,13 +1,13 @@
 import { z } from "zod";
 
-const nombreSchema = z
+export const nombreSchema = z
   .string()
   .trim()
   .min(3, "El nombre debe tener al menos 3 caracteres")
   .max(100, "El nombre no puede exceder 100 caracteres")
   .regex(/^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/, "Solo se permiten letras y espacios");
 
-const apellidoSchema = z
+export const apellidoSchema = z
   .string()
   .trim()
   .min(3, "Debe tener al menos 3 caracteres")
@@ -21,13 +21,13 @@ export const correoSchema = z
   .email("Correo electrónico inválido")
   .max(255, "El correo electrónico no puede exceder 255 caracteres");
 
-const telefonoSchema = z
+export const telefonoSchema = z
   .string()
   .trim()
   .min(10, "El teléfono debe tener al menos 10 caracteres")
   .max(20, "El teléfono no puede exceder 20 caracteres");
 
-const passwordSchema = z
+export const passwordSchema = z
   .string()
   .min(8, "La contraseña debe tener al menos 8 caracteres")
   .max(12, "La contraseña no puede exceder 12 caracteres")

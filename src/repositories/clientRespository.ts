@@ -24,6 +24,24 @@ export const findClientByEmail = async (correo: string) => {
   return client;
 };
 
+export const updateClientStatus = async (
+  id: number,
+  estaActivo: boolean,
+  updateUserId: number,
+) => {
+  const [client] = await db
+    .update(clientes)
+    .set({
+      estaActivo,
+      updateDate: new Date(),
+      updateUserId,
+    })
+    .where(eq(clientes.idCliente, id))
+    .returning();
+
+  return client;
+};
+
 export const insertClient = async (data: {
   nombre: string;
   apellidoPaterno: string;

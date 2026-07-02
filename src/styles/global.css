@@ -4,7 +4,6 @@
 @import "@fontsource/work-sans/900.css";
 /* @import url('https://fonts.cdnfonts.com/css/cooper-black'); */
 @import "tailwindcss";
-@import "toastify-js/src/toastify.css";
 
 @theme {
   /* --font-archivo: "cooper black", sans-serif; */

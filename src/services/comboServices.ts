@@ -1,0 +1,149 @@
+import { findAllCombos, findComboById, insertCombo, updateComboById, deleteComboById } from "../repositories/comboRepository";
+import { findMultimediaByComboId, insertComboMultimedia, deleteMultimediaByComboId } from "../repositories/comboMultimediaRepository";
+import { findDetallesByComboId, insertComboDetalle, deleteDetallesByComboId } from "../repositories/comboDetalleRepository";
+import type { ServiceResponse } from "../types/serviceResponsesTypes";
+import type { ComboDTO } from "../dtos/combo.dto";
+import { toComboDTO } from "../mappers/combo.mapper";
+
+const enrichWithRelations = async (combo: any) => {
+  const multimedia = await findMultimediaByComboId(combo.idCombo);
+  const detallesRaw = await findDetallesByComboId(combo.idCombo);
+  const detalles = detallesRaw.map((d: any) => ({
+    ...d.comboDetalles,
+    producto: d.productos,
+  }));
+  return { ...combo, multimedia, detalles };
+};
+
+export const getCombos = async () => {
+  const results = await findAllCombos();
+  const combos = await Promise.all(
+    results.map(async (r) => {
+      const enriched = await enrichWithRelations(r);
+      return toComboDTO(enriched);
+    }),
+  );
+  return combos;
+};
+
+export const getComboById = async (id: number) => {
+  const result = await findComboById(id);
+  if (!result) return null;
+  const enriched = await enrichWithRelations(result);
+  return toComboDTO(enriched);
+};
+
+export const createCombo = async (
+  data: {
+    nombre: string;
+    descripcion: string;
+    precio: string | number;
+    vigenciaHasta: string;
+    multimedia?: { urlRecurso: string; nombre: string; tipoArchivo: string; altText?: string | null; esPrincipal?: boolean }[];
+    detalles: { idProducto: number; cantidad: number }[];
+  },
+  userId: number,
+) => {
+  const multimediaInput = data.multimedia ?? [];
+  const detallesInput = data.detalles ?? [];
+
+  const combo = await insertCombo({
+    nombre: data.nombre,
+    descripcion: data.descripcion,
+    precio: typeof data.precio === "number" ? String(data.precio) : data.precio,
+    vigenciaHasta: data.vigenciaHasta,
+    createUserId: userId,
+    updateUserId: userId,
+  });
+
+  if (multimediaInput.length > 0) {
+    for (const mm of multimediaInput) {
+      await insertComboMultimedia({
+        idCombo: combo.idCombo,
+        nombre: mm.nombre,
+        tipoArchivo: mm.tipoArchivo,
+        urlRecurso: mm.urlRecurso,
+        altText: mm.altText ?? null,
+        esPrincipal: mm.esPrincipal ?? multimediaInput.length === 1,
+        createUserId: userId,
+        updateUserId: userId,
+      });
+    }
+  }
+
+  for (const det of detallesInput) {
+    await insertComboDetalle({
+      idCombo: combo.idCombo,
+      idProducto: det.idProducto,
+      cantidad: det.cantidad,
+      createUserId: userId,
+      updateUserId: userId,
+    });
+  }
+
+  const enriched = await enrichWithRelations(combo);
+  return toComboDTO(enriched);
+};
+
+export const updateCombo = async (
+  id: number,
+  data: any,
+): Promise<ServiceResponse<ComboDTO>> => {
+  const existing = await findComboById(id);
+  if (!existing) {
+    return { success: false, error: "COMBO_NOT_FOUND" };
+  }
+
+  const { multimedia: multimediaInput, detalles: detallesInput, ...comboData } = data;
+  const updated = await updateComboById(id, comboData);
+  if (!updated) {
+    return { success: false, error: "COMBO_NOT_FOUND" };
+  }
+
+  if (multimediaInput !== undefined) {
+    await deleteMultimediaByComboId(id);
+    if (Array.isArray(multimediaInput) && multimediaInput.length > 0) {
+      for (const mm of multimediaInput) {
+        await insertComboMultimedia({
+          idCombo: id,
+          nombre: mm.nombre,
+          tipoArchivo: mm.tipoArchivo,
+          urlRecurso: mm.urlRecurso,
+          altText: mm.altText ?? null,
+          esPrincipal: mm.esPrincipal ?? multimediaInput.length === 1,
+          createUserId: data.updateUserId ?? existing.createUserId,
+          updateUserId: data.updateUserId ?? existing.createUserId,
+        });
+      }
+    }
+  }
+
+  if (detallesInput !== undefined) {
+    await deleteDetallesByComboId(id);
+    if (Array.isArray(detallesInput) && detallesInput.length > 0) {
+      for (const det of detallesInput) {
+        await insertComboDetalle({
+          idCombo: id,
+          idProducto: det.idProducto,
+          cantidad: det.cantidad,
+          createUserId: data.updateUserId ?? existing.createUserId,
+          updateUserId: data.updateUserId ?? existing.createUserId,
+        });
+      }
+    }
+  }
+
+  const enriched = await enrichWithRelations(updated);
+  return { success: true, data: toComboDTO(enriched) };
+};
+
+export const deleteCombo = async (
+  id: number,
+): Promise<ServiceResponse<null>> => {
+  const existing = await findComboById(id);
+  if (!existing) {
+    return { success: false, error: "COMBO_NOT_FOUND" };
+  }
+  await deleteComboById(id);
+  return { success: true, data: null };
+};

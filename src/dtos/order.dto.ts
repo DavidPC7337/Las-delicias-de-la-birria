@@ -1,0 +1,51 @@
+export type OrderDetailToppingDTO = {
+  idDetalle: number;
+  idTopping: number;
+  nombreTopping: string;
+  precioExtra: string;
+  cantidad: number;
+  subtotal: string;
+};
+
+export type OrderDetailDTO = {
+  idDetalle: number;
+  idProducto: number | null;
+  nombreProducto: string | null;
+  idCombo: number | null;
+  nombreCombo: string | null;
+  idTopping: number | null;
+  nombreTopping: string | null;
+  cantidad: number;
+  precioUnitario: string;
+  subtotal: string;
+  toppings: OrderDetailToppingDTO[];
+};
+
+export type OrderDTO = {
+  id: number;
+  idSucursal: number;
+  nombreSucursal: string;
+  idCliente: number;
+  nombreCliente: string;
+  idDireccion: number | null;
+  direccionCalle: string | null;
+  direccionNumeroExterior: string | null;
+  direccionNumeroInterior: string | null;
+  direccionColonia: string | null;
+  direccionCodigoPostal: string | null;
+  direccionAlias: string | null;
+  idMesa: number | null;
+  numeroMesa: number | null;
+  idRepartidor: number | null;
+  nombreRepartidor: string | null;
+  idPromocion: number | null;
+  nombrePromocion: string | null;
+  subtotal: string;
+  descuento: string;
+  total: string;
+  tipoEntrega: string;
+  estadoOrden: string;
+  numeroComensales: number;
+  detalles: OrderDetailDTO[];
+  createDate: string;
+};
