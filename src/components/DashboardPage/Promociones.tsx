@@ -80,10 +80,7 @@ export default function Promociones() {
 
   const fetchPromos = async () => {
     try {
-      const token = localStorage.getItem("token");
-      const res = await fetch("/api/promociones", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await fetch("/api/promociones", { credentials: "include" });
       const json = await res.json();
       if (json.success) setPromos(json.data);
     } catch {
@@ -94,11 +91,10 @@ export default function Promociones() {
   };
 
   const fetchItems = async () => {
-    const token = localStorage.getItem("token");
     try {
       const [prodRes, combRes] = await Promise.all([
-        fetch("/api/products", { headers: { Authorization: `Bearer ${token}` } }),
-        fetch("/api/combos", { headers: { Authorization: `Bearer ${token}` } }),
+        fetch("/api/products", { credentials: "include" }),
+        fetch("/api/combos", { credentials: "include" }),
       ]);
       const prodJson = await prodRes.json();
       const combJson = await combRes.json();
@@ -164,10 +160,9 @@ export default function Promociones() {
     if (!selectedPromo) return;
     setDeleting(true);
     try {
-      const token = localStorage.getItem("token");
       const res = await fetch(`/api/promociones/${selectedPromo.id}`, {
         method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: "include",
       });
       const json = await res.json();
       if (!res.ok || !json.success) {
@@ -248,8 +243,6 @@ export default function Promociones() {
     setSubmitting(true);
 
     try {
-      const token = localStorage.getItem("token");
-
       let multimedia: { urlRecurso: string; nombre: string; tipoArchivo: string; esPrincipal: boolean }[] | undefined;
 
       if (imagenFiles.length > 0) {
@@ -259,7 +252,7 @@ export default function Promociones() {
           uploadForm.append("image", file);
           const uploadRes = await fetch("/api/upload", {
             method: "POST",
-            headers: { Authorization: `Bearer ${token}` },
+            credentials: "include",
             body: uploadForm,
           });
           const uploadJson = await uploadRes.json();
@@ -296,7 +289,8 @@ export default function Promociones() {
 
       const res = await fetch(url, {
         method,
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify(body),
       });
 

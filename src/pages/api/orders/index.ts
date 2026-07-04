@@ -5,16 +5,21 @@ import { getOrders, getOrdersByClientId, createOrder } from "../../../services/o
 import { safeSerialize } from "../../../lib/serialize";
 import { authMiddleware } from "../../../middlewares/authMiddleware";
 import { roleMiddleware } from "../../../middlewares/rolMiddleware";
+import { checkIdempotency, setIdempotencyKey } from "../../../services/idempotencyService";
+import { checkRateLimit, getClientIp } from "../../../services/rateLimiterService";
+import { logger } from "../../../services/loggerService";
 
 export const GET: APIRoute = async ({ request }) => {
   const auth = authMiddleware(request);
   if (!auth.valid) {
+    logger.warn("Unauthorized order list access", { ip: getClientIp(request) });
     return new Response(JSON.stringify(errorResponse("NO_AUTHORIZED")), {
       status: 401,
     });
   }
 
   if (auth.payload.accountType === "client") {
+    logger.info("Fetching orders by client", { clientId: auth.payload.id });
     const orders = await getOrdersByClientId(auth.payload.id);
     return new Response(
       JSON.stringify(successResponse(safeSerialize(orders))),
@@ -23,6 +28,7 @@ export const GET: APIRoute = async ({ request }) => {
   }
 
   if (!roleMiddleware(auth.payload, ["Administrador", "Repartidor", "Mesero"])) {
+    logger.warn("Forbidden order list access", { userId: auth.payload.id, role: auth.payload.rol });
     return new Response(JSON.stringify(errorResponse("FORBIDDEN")), {
       status: 403,
     });
@@ -37,31 +43,67 @@ export const GET: APIRoute = async ({ request }) => {
 };
 
 export const POST: APIRoute = async ({ request }) => {
+  const clientIp = getClientIp(request);
+  const rateLimitResult = checkRateLimit(`order:${clientIp}`, { maxRequests: 10, windowMs: 60_000 });
+
+  if (!rateLimitResult.allowed) {
+    logger.warn("Rate limit exceeded for authenticated order", { ip: clientIp });
+    return new Response(
+      JSON.stringify(errorResponse("TOO_MANY_REQUESTS", "Demasiados pedidos. Intenta de nuevo en un minuto.")),
+      { status: 429, headers: { "Retry-After": "60" } },
+    );
+  }
+
+  const idempotencyKey = request.headers.get("Idempotency-Key");
+  if (idempotencyKey) {
+    const existing = checkIdempotency(idempotencyKey);
+    if (existing.duplicate) {
+      logger.info("Idempotency hit for order", { key: idempotencyKey, ip: clientIp });
+      return new Response(JSON.stringify(existing.response), { status: existing.status });
+    }
+  }
+
   const auth = authMiddleware(request);
   if (!auth.valid) {
+    logger.warn("Unauthorized order creation", { ip: clientIp });
     return new Response(JSON.stringify(errorResponse("NO_AUTHORIZED")), {
       status: 401,
     });
   }
 
-  const body = await request.json();
+  let body: any;
+  try {
+    body = await request.json();
+  } catch (e) {
+    logger.error("Invalid JSON in order body", { ip: clientIp, userId: auth.payload.id });
+    return new Response(JSON.stringify(errorResponse("INVALID_JSON")), { status: 400 });
+  }
+
   const resultSchema = createOrderSchema.safeParse(body);
 
   if (!resultSchema.success) {
-    return new Response(
-      JSON.stringify(
-        errorResponse("VALIDATION_ERROR", resultSchema.error.issues),
-      ),
-      { status: 400 },
-    );
+    logger.warn("Order validation failed", { issues: resultSchema.error.issues, userId: auth.payload.id });
+    const response = errorResponse("VALIDATION_ERROR", resultSchema.error.issues);
+    if (idempotencyKey) setIdempotencyKey(idempotencyKey, 400, response);
+    return new Response(JSON.stringify(response), { status: 400 });
   }
 
   const data = resultSchema.data;
   const userId = auth.payload.accountType === "client" ? 1 : auth.payload.id;
-  const order = await createOrder(data, userId);
 
-  return new Response(
-    JSON.stringify(successResponse(safeSerialize(order))),
-    { status: 201 },
-  );
+  let order: any;
+  try {
+    order = await createOrder(data, userId);
+  } catch (e: any) {
+    logger.error("Order creation failed", { error: e.message, stack: e.stack, userId: auth.payload.id, ip: clientIp });
+    const response = errorResponse("INTERNAL_ERROR", "Error al crear el pedido. Intenta de nuevo.");
+    if (idempotencyKey) setIdempotencyKey(idempotencyKey, 500, response);
+    return new Response(JSON.stringify(response), { status: 500 });
+  }
+
+  logger.info("Order created", { orderId: order.id, userId: auth.payload.id, ip: clientIp });
+
+  const response = successResponse(safeSerialize(order));
+  if (idempotencyKey) setIdempotencyKey(idempotencyKey, 201, response);
+  return new Response(JSON.stringify(response), { status: 201 });
 };

@@ -107,6 +107,8 @@ export default function PromosView() {
         detalles: selectedPromo.detalles.map((d) => ({
           nombreProducto: d.nombreItem,
           cantidad: d.cantidad,
+          idProducto: d.idProducto,
+          idCombo: d.idCombo,
         })),
         selectedToppings: allToppings,
       },
@@ -486,6 +488,15 @@ export default function PromosView() {
                             </svg>
                           </button>
                         </div>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Subtotal</p>
+                        <p className="text-lg font-black text-brand-red">
+                          ${(() => {
+                            const toppingExtra = Object.values(promoToppings).flat().reduce((sum, t) => sum + (t.precioExtra || 0), 0);
+                            return ((selectedPromo.precioCalculado + toppingExtra) * quantity).toFixed(2);
+                          })()}
+                        </p>
                       </div>
                     </div>
 

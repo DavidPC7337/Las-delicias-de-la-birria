@@ -135,8 +135,8 @@ export default function Sidebar({
           Mi Perfil
         </button>
         <button
-          onClick={() => {
-            localStorage.removeItem("token");
+          onClick={async () => {
+            await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
             localStorage.removeItem("user");
             localStorage.removeItem("las-delicias-cart");
             window.location.href = "/";

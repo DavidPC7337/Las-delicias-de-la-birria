@@ -92,12 +92,9 @@ export default function Pedidos() {
   const [updating, setUpdating] = useState<number | null>(null);
 
   const fetchOrders = async () => {
-    const token = localStorage.getItem("token");
-    if (!token) return;
-
     try {
       const res = await fetch("/api/orders", {
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: "include",
       });
       const json = await res.json();
       if (json.success) setOrders(json.data);
@@ -118,16 +115,13 @@ export default function Pedidos() {
       : orders.filter((o) => o.estadoOrden === filter);
 
   const updateStatus = async (orderId: number, newStatus: string) => {
-    const token = localStorage.getItem("token");
-    if (!token) return;
-
     setUpdating(orderId);
     try {
       const res = await fetch(`/api/orders/${orderId}/status`, {
         method: "PATCH",
+        credentials: "include",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({ estadoOrden: newStatus }),
       });

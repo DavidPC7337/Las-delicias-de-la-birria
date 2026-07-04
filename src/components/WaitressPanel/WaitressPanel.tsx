@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Sidebar from "./Sidebar";
 import Pedidos from "./Pedidos";
@@ -7,19 +7,6 @@ import Completados from "./Completados";
 export const WaitressPanel = () => {
   const [active, setActive] = useState("pedidos");
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [userName, setUserName] = useState("");
-
-  useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (token) {
-      try {
-        const base64Url = token.split(".")[1];
-        const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
-        const payload = JSON.parse(atob(base64));
-        if (payload.nombre) setUserName(payload.nombre);
-      } catch {}
-    }
-  }, []);
 
   const renderSection = () => {
     switch (active) {

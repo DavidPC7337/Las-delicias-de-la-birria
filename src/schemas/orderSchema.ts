@@ -24,10 +24,7 @@ const detalleItemSchema = z.object({
   cantidad: z.number().int().positive().default(1),
   precioUnitario: z.string().or(z.number()),
   toppings: z.array(detalleToppingSchema).optional(),
-}).refine(
-  (data) => data.idProducto || data.idCombo,
-  { message: "Debe especificar idProducto o idCombo" },
-);
+});
 
 export const createOrderSchema = z.object({
   idSucursal: z.number().int().positive("La sucursal es requerida"),
@@ -55,4 +52,43 @@ export const updateOrderSchema = z.object({
 
 export const updateOrderStatusSchema = z.object({
   estadoOrden: estadoOrdenSchema,
+});
+
+const guestDireccionSchema = z.object({
+  calle: z.string().min(1, "La calle es requerida"),
+  numeroExterior: z.string().min(1, "El número exterior es requerido"),
+  numeroInterior: z.string().optional(),
+  colonia: z.string().min(1, "La colonia es requerida"),
+  codigoPostal: z.string().optional(),
+});
+
+const guestItemToppingSchema = z.object({
+  idTopping: z.number().int().positive(),
+  precioExtra: z.number().min(0).optional(),
+});
+
+const guestItemDetalleSchema = z.object({
+  idProducto: z.number().int().positive().optional().nullable(),
+  idCombo: z.number().int().positive().optional().nullable(),
+  nombreProducto: z.string().optional(),
+  cantidad: z.number().int().positive(),
+});
+
+const guestItemSchema = z.object({
+  id: z.number().int().positive(),
+  name: z.string().min(1),
+  price: z.number().min(0),
+  quantity: z.number().int().positive(),
+  isCombo: z.boolean().optional(),
+  isPromo: z.boolean().optional(),
+  detalles: z.array(guestItemDetalleSchema).optional(),
+  selectedToppings: z.array(guestItemToppingSchema).optional(),
+});
+
+export const guestOrderSchema = z.object({
+  items: z.array(guestItemSchema).min(1, "Debe agregar al menos un producto"),
+  tipoEntrega: z.string().default("A Domicilio"),
+  nombre: z.string().min(1, "El nombre es requerido").max(100),
+  telefono: z.string().min(7, "El teléfono debe tener al menos 7 dígitos").max(15).optional(),
+  direccion: guestDireccionSchema,
 });

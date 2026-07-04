@@ -34,9 +34,8 @@ import TacoBirria from '../../../public/1-Taco de birria.jpg';
         </label>
         <input
           id="email"
-          type="email"
+          type="text"
           placeholder="tu@email.com"
-          required
           class="w-full bg-gray-50 rounded-xl px-4 py-3 border border-gray-200 outline-none transition-all duration-300 text-sm font-semibold placeholder:text-gray-300 focus:border-brand-red/40 focus:ring-2 focus:ring-brand-red/10 focus:bg-white"
         />
       </div>
@@ -49,7 +48,6 @@ import TacoBirria from '../../../public/1-Taco de birria.jpg';
           id="password"
           type="password"
           placeholder="********"
-          required
           class="w-full bg-gray-50 rounded-xl px-4 py-3 border border-gray-200 outline-none transition-all duration-300 text-sm font-semibold placeholder:text-gray-300 focus:border-brand-red/40 focus:ring-2 focus:ring-brand-red/10 focus:bg-white"
         />
       </div>
@@ -147,11 +145,12 @@ import TacoBirria from '../../../public/1-Taco de birria.jpg';
     submitBtn.innerText = "Cargando...";
 
     try {
-      const res = await fetch("http://localhost:4321/api/auth/login", {
+      const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
+        credentials: "include",
         body: JSON.stringify({
           correo: email,
           password: password,
@@ -161,17 +160,23 @@ import TacoBirria from '../../../public/1-Taco de birria.jpg';
       const data = await res.json();
 
       if (!data.success) {
-        const messages: Record<string, string> = {
-          INVALID_CREDENTIALS: "Correo o contraseña incorrectos. Verifica tus datos e intenta de nuevo.",
-        };
-        errorMsg.textContent = messages[data.error] || "Error al iniciar sesión";
+        if (data.error === "VALIDATION_ERROR" && Array.isArray(data.details)) {
+          errorMsg.textContent = data.details.map((d: any) => d.message).join(". ");
+        } else {
+          const messages: Record<string, string> = {
+            INVALID_CREDENTIALS: "Correo o contraseña incorrectos. Verifica tus datos e intenta de nuevo.",
+            TOO_MANY_REQUESTS: typeof data.details === "string" ? data.details : "Demasiados intentos. Intenta de nuevo en un minuto.",
+          };
+          errorMsg.textContent = messages[data.error] || "Error al iniciar sesión";
+        }
         showModal(errorModal);
+        submitBtn.disabled = false;
+        submitBtn.innerText = "Iniciar Sesión";
         return;
       }
 
       const user = data.data.user;
-      
-      localStorage.setItem("token", data.data.token);
+
       localStorage.setItem("user", JSON.stringify(user));
       localStorage.removeItem("las-delicias-cart");
       window.dispatchEvent(new CustomEvent("cart-updated", { detail: [] }));

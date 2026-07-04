@@ -77,10 +77,7 @@ export default function Productos() {
 
   const fetchProducts = async () => {
     try {
-      const token = localStorage.getItem("token");
-      const res = await fetch("/api/products", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await fetch("/api/products", { credentials: "include" });
       const json = await res.json();
       if (json.success) setProducts(json.data);
     } catch {
@@ -92,10 +89,7 @@ export default function Productos() {
 
   const fetchCategories = async () => {
     try {
-      const token = localStorage.getItem("token");
-      const res = await fetch("/api/categories", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await fetch("/api/categories", { credentials: "include" });
       const json = await res.json();
       if (json.success) setCategories(json.data);
     } catch {
@@ -112,10 +106,7 @@ export default function Productos() {
     if (view === "form") {
       const fetchGrupos = async () => {
         try {
-          const token = localStorage.getItem("token");
-          const res = await fetch("/api/topping-groups", {
-            headers: { Authorization: `Bearer ${token}` },
-          });
+          const res = await fetch("/api/topping-groups", { credentials: "include" });
           const json = await res.json();
           if (json.success) setAllGrupos(json.data);
         } catch {
@@ -167,9 +158,8 @@ export default function Productos() {
     setView("form");
 
     try {
-      const token = localStorage.getItem("token");
       const res = await fetch(`/api/products/${product.id}/topping-groups`, {
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: "include",
       });
       const json = await res.json();
       if (json.success) setSelectedGrupoIds(json.data.map((g: any) => g.idGrupo));
@@ -182,10 +172,9 @@ export default function Productos() {
     if (!selectedProduct) return;
     setDeleting(true);
     try {
-      const token = localStorage.getItem("token");
       const res = await fetch(`/api/products/${selectedProduct.id}`, {
         method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: "include",
       });
       const json = await res.json();
       if (!res.ok || !json.success) {
@@ -242,8 +231,6 @@ export default function Productos() {
     setSubmitting(true);
 
     try {
-      const token = localStorage.getItem("token");
-
       let multimedia: { urlRecurso: string; nombre: string; tipoArchivo: string; esPrincipal: boolean }[] | undefined;
 
       if (imagenFiles.length > 0) {
@@ -253,7 +240,7 @@ export default function Productos() {
           uploadForm.append("image", file);
           const uploadRes = await fetch("/api/upload", {
             method: "POST",
-            headers: { Authorization: `Bearer ${token}` },
+            credentials: "include",
             body: uploadForm,
           });
           const uploadJson = await uploadRes.json();
@@ -285,10 +272,8 @@ export default function Productos() {
 
       const res = await fetch(url, {
         method,
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify(body),
       });
 
@@ -308,7 +293,8 @@ export default function Productos() {
       if (savedProduct?.id && (editingProduct || selectedGrupoIds.length > 0)) {
         const syncRes = await fetch(`/api/products/${savedProduct.id}/topping-groups`, {
           method: "PUT",
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
           body: JSON.stringify({ grupoIds: selectedGrupoIds }),
         });
         const syncJson = await syncRes.json();
@@ -338,13 +324,10 @@ export default function Productos() {
 
     setCreatingCategory(true);
     try {
-      const token = localStorage.getItem("token");
       const res = await fetch("/api/categories", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({
           nombre: newCatNombre.trim(),
           descripcion: newCatDescripcion.trim() || undefined,

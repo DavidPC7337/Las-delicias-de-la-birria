@@ -177,9 +177,10 @@ export default function Sidebar({
 
       <div className="px-4 py-4 border-t border-gray-100">
         <button
-          onClick={() => {
-            localStorage.removeItem("token");
+          onClick={async () => {
+            await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
             localStorage.removeItem("user");
+            localStorage.removeItem("las-delicias-cart");
             window.location.href = "/";
           }}
           className="w-full uppercase flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-50 hover:text-gray-700 transition-all duration-200"

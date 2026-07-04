@@ -68,10 +68,7 @@ export default function Combos() {
 
   const fetchCombos = async () => {
     try {
-      const token = localStorage.getItem("token");
-      const res = await fetch("/api/combos", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await fetch("/api/combos", { credentials: "include" });
       const json = await res.json();
       if (json.success) setCombos(json.data);
     } catch {
@@ -83,10 +80,7 @@ export default function Combos() {
 
   const fetchProducts = async () => {
     try {
-      const token = localStorage.getItem("token");
-      const res = await fetch("/api/products", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await fetch("/api/products", { credentials: "include" });
       const json = await res.json();
       if (json.success) setAllProducts(json.data);
     } catch {
@@ -140,10 +134,9 @@ export default function Combos() {
     if (!selectedCombo) return;
     setDeleting(true);
     try {
-      const token = localStorage.getItem("token");
       const res = await fetch(`/api/combos/${selectedCombo.id}`, {
         method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: "include",
       });
       const json = await res.json();
       if (!res.ok || !json.success) {
@@ -198,8 +191,6 @@ export default function Combos() {
     setSubmitting(true);
 
     try {
-      const token = localStorage.getItem("token");
-
       let multimedia: { urlRecurso: string; nombre: string; tipoArchivo: string; esPrincipal: boolean }[] | undefined;
 
       if (imagenFiles.length > 0) {
@@ -209,7 +200,7 @@ export default function Combos() {
           uploadForm.append("image", file);
           const uploadRes = await fetch("/api/upload", {
             method: "POST",
-            headers: { Authorization: `Bearer ${token}` },
+            credentials: "include",
             body: uploadForm,
           });
           const uploadJson = await uploadRes.json();
@@ -238,7 +229,8 @@ export default function Combos() {
 
       const res = await fetch(url, {
         method,
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify(body),
       });
 

@@ -70,12 +70,9 @@ export default function Completados() {
   const [filter, setFilter] = useState("todos");
 
   const fetchOrders = async () => {
-    const token = localStorage.getItem("token");
-    if (!token) return;
-
     try {
       const res = await fetch("/api/orders", {
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: "include",
       });
       const json = await res.json();
       if (json.success) {

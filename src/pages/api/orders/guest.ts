@@ -4,22 +4,57 @@ import { createOrder } from "../../../services/orderServices";
 import { insertClient } from "../../../repositories/clientRespository";
 import { insertAddress } from "../../../repositories/addressRepository";
 import { safeSerialize } from "../../../lib/serialize";
+import { guestOrderSchema } from "../../../schemas/orderSchema";
+import { checkIdempotency, setIdempotencyKey } from "../../../services/idempotencyService";
+import { checkRateLimit, getClientIp } from "../../../services/rateLimiterService";
+import { logger } from "../../../services/loggerService";
 import bcrypt from "bcrypt";
 
 export const POST: APIRoute = async ({ request }) => {
-  const body = await request.json();
-  const { items, tipoEntrega = "A Domicilio", nombre, telefono, direccion } = body;
+  const clientIp = getClientIp(request);
+  const rateLimitResult = checkRateLimit(`guest-order:${clientIp}`, { maxRequests: 5, windowMs: 60_000 });
 
-  if (!items || !Array.isArray(items) || items.length === 0) {
-    return new Response(JSON.stringify(errorResponse("CART_EMPTY")), {
-      status: 400,
-    });
+  if (!rateLimitResult.allowed) {
+    logger.warn("Rate limit exceeded for guest order", { ip: clientIp });
+    return new Response(
+      JSON.stringify(errorResponse("TOO_MANY_REQUESTS", "Demasiados pedidos. Intenta de nuevo en un minuto.")),
+      { status: 429, headers: { "Retry-After": "60" } },
+    );
   }
 
-  const guestNombre = nombre?.trim() || "Invitado";
+  const idempotencyKey = request.headers.get("Idempotency-Key");
+  if (idempotencyKey) {
+    const existing = checkIdempotency(idempotencyKey);
+    if (existing.duplicate) {
+      logger.info("Idempotency hit for guest order", { key: idempotencyKey });
+      return new Response(JSON.stringify(existing.response), { status: existing.status });
+    }
+  }
+
+  let body: any;
+  try {
+    body = await request.json();
+  } catch (e) {
+    logger.error("Invalid JSON in guest order body", { ip: clientIp });
+    return new Response(JSON.stringify(errorResponse("INVALID_JSON")), { status: 400 });
+  }
+
+  const resultSchema = guestOrderSchema.safeParse(body);
+  if (!resultSchema.success) {
+    logger.warn("Guest order validation failed", { issues: resultSchema.error.issues, ip: clientIp });
+    const response = errorResponse("VALIDATION_ERROR", resultSchema.error.issues);
+    if (idempotencyKey) setIdempotencyKey(idempotencyKey, 400, response);
+    return new Response(JSON.stringify(response), { status: 400 });
+  }
+
+  const { items, tipoEntrega, nombre, telefono, direccion } = resultSchema.data;
+
+  const guestNombre = nombre.trim() || "Invitado";
   const guestTelefono = telefono?.trim() || "0000000000";
   const guestEmail = `invitado_${Date.now()}_${Math.random().toString(36).substring(2, 6)}@temp.com`;
   const tempPassword = await bcrypt.hash(Math.random().toString(36), 10);
+
+  logger.info("Creating guest client", { nombre: guestNombre, telefono: guestTelefono });
 
   const guestClient = await insertClient({
     nombre: guestNombre,
@@ -49,8 +84,22 @@ export const POST: APIRoute = async ({ request }) => {
     idDireccion = addr.idDireccion;
   }
 
-  const detalles = items.map((item: any) => {
-    const unitPrice = item.price;
+  let idPromocion = null;
+  const detalles: any[] = items.map((item: any) => {
+    if (item.isPromo) {
+      idPromocion = Number(item.id);
+      return {
+        idProducto: null,
+        idCombo: null,
+        cantidad: item.quantity,
+        precioUnitario: item.price,
+        toppings: (item.selectedToppings || []).map((t: any) => ({
+          idTopping: t.idTopping,
+          cantidad: 1,
+          precioUnitario: t.precioExtra,
+        })),
+      };
+    }
     const toppings = (item.selectedToppings || []).map((t: any) => ({
       idTopping: t.idTopping,
       cantidad: 1,
@@ -60,29 +109,34 @@ export const POST: APIRoute = async ({ request }) => {
       idProducto: item.isCombo ? null : item.id,
       idCombo: item.isCombo ? item.id : null,
       cantidad: item.quantity,
-      precioUnitario: unitPrice,
+      precioUnitario: item.price,
       toppings,
     };
   });
 
-  const order = await createOrder(
-    {
-      idSucursal: 1,
-      idCliente: guestClient.idCliente,
-      idDireccion,
-      tipoEntrega,
-      numeroComensales: 1,
-      detalles,
-    },
-    1,
-  );
+  const orderData: Record<string, any> = {
+    idSucursal: 1,
+    idCliente: guestClient.idCliente,
+    idDireccion,
+    tipoEntrega,
+    numeroComensales: 1,
+    detalles,
+  };
+  if (idPromocion) orderData.idPromocion = idPromocion;
 
-  return new Response(
-    JSON.stringify(
-      successResponse(
-        safeSerialize({ order }),
-      ),
-    ),
-    { status: 201 },
-  );
+  let order: any;
+  try {
+    order = await createOrder(orderData, 1);
+  } catch (e: any) {
+    logger.error("Guest order creation failed", { error: e.message, stack: e.stack, ip: clientIp });
+    const response = errorResponse("INTERNAL_ERROR", "Error al crear el pedido. Intenta de nuevo.");
+    if (idempotencyKey) setIdempotencyKey(idempotencyKey, 500, response);
+    return new Response(JSON.stringify(response), { status: 500 });
+  }
+
+  logger.info("Guest order created", { orderId: order.id, clientId: guestClient.idCliente, ip: clientIp });
+
+  const response = successResponse(safeSerialize({ order }));
+  if (idempotencyKey) setIdempotencyKey(idempotencyKey, 201, response);
+  return new Response(JSON.stringify(response), { status: 201 });
 };

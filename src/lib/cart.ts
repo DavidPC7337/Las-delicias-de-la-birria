@@ -8,7 +8,7 @@ export type CartItem = {
   isPromo?: boolean;
   tipoDescuento?: string;
   valorDescuento?: string;
-  detalles?: { nombreProducto: string; cantidad: number }[];
+  detalles?: { nombreProducto: string; cantidad: number; idProducto?: number | null; idCombo?: number | null }[];
   selectedToppings: { idTopping: number; nombre: string; precioExtra: number }[];
 };
 

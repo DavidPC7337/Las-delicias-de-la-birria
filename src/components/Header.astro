@@ -75,6 +75,8 @@ import { cartCount } from './CartSection/cartData'
 
 <script>
 document.addEventListener('astro:page-load', () => {
+    try { localStorage.removeItem("token") } catch {}
+
     const updateCartBadge = () => {
         const badges = document.querySelectorAll('.cart-count-badge')
         try {
@@ -101,23 +103,20 @@ document.addEventListener('astro:page-load', () => {
         closeMenu?.classList.toggle('hidden')
     })
 
-    const token = localStorage.getItem("token")
-
     const authLink = document.getElementById("auth-link")
     const authLinkMobile = document.getElementById("auth-link-mobile")
     const profileLink = document.getElementById("profile-link")
     const profileLinkMobile = document.getElementById("profile-link-mobile")
 
-    const logout = () => {
-        localStorage.removeItem("token")
+    const logout = async () => {
+        await fetch("/api/auth/logout", { method: "POST", credentials: "include" })
         localStorage.removeItem("user")
         localStorage.removeItem("las-delicias-cart")
         window.dispatchEvent(new CustomEvent("cart-updated", { detail: [] }))
         window.location.href = "/"
     }
 
-    if (token) {
-        const user = JSON.parse(localStorage.getItem("user") || "{}")
+    const updateUI = (user) => {
         const isWaiter = user?.rol === "Mesero"
         const isAdmin = !!user?.rol && user?.rol !== "Mesero"
 
@@ -168,5 +167,16 @@ document.addEventListener('astro:page-load', () => {
             })
         }
     }
+
+    ;(async () => {
+        try {
+            const res = await fetch("/api/auth/session", { credentials: "include" })
+            const data = await res.json()
+            if (data.success && data.data.authenticated) {
+                localStorage.setItem("user", JSON.stringify(data.data.user))
+                updateUI(data.data.user)
+            }
+        } catch {}
+    })()
 })
 </script>

@@ -12,14 +12,9 @@ export default function AdminDirections() {
 
   useEffect(() => {
     const load = async () => {
-      const token = localStorage.getItem("token");
-      if (!token) {
-        setLoading(false);
-        return;
-      }
       try {
         const res = await fetch("/api/auth/me", {
-          headers: { Authorization: `Bearer ${token}` },
+          credentials: "include",
         });
         const result = await res.json();
         if (result.success) {
@@ -37,18 +32,15 @@ export default function AdminDirections() {
   const handleSetPrincipal = async (addressId: number) => {
     if (!clientId) return;
 
-    const token = localStorage.getItem("token");
-    if (!token) return;
-
     try {
       const res = await fetch(
         `/api/clients/${clientId}/address/main`,
         {
           method: "PATCH",
           headers: {
-            Authorization: `Bearer ${token}`,
             "Content-Type": "application/json",
           },
+          credentials: "include",
           body: JSON.stringify({ addressId }),
         },
       );
@@ -73,19 +65,12 @@ export default function AdminDirections() {
     setDeleting(true);
     setDeleteError(false);
 
-    const token = localStorage.getItem("token");
-    if (!token) {
-      setDeleting(false);
-      setDeleteConfirmId(null);
-      return;
-    }
-
     try {
       const res = await fetch(
         `/api/clients/${clientId}/address/${deleteConfirmId}`,
         {
           method: "DELETE",
-          headers: { Authorization: `Bearer ${token}` },
+          credentials: "include",
         },
       );
 

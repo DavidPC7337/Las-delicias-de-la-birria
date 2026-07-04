@@ -43,10 +43,7 @@ export default function ToppingGroups() {
 
   const fetchGrupos = async () => {
     try {
-      const token = localStorage.getItem("token");
-      const res = await fetch("/api/topping-groups", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await fetch("/api/topping-groups", { credentials: "include" });
       const json = await res.json();
       if (json.success) setGrupos(json.data);
     } catch {
@@ -84,12 +81,12 @@ export default function ToppingGroups() {
     if (!nombre.trim()) return;
     setSubmitting(true);
     try {
-      const token = localStorage.getItem("token");
       const url = editingGrupo ? `/api/topping-groups/${editingGrupo.idGrupo}` : "/api/topping-groups";
       const method = editingGrupo ? "PATCH" : "POST";
       const res = await fetch(url, {
         method,
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({ nombre: nombre.trim(), descripcion: descripcion.trim() || null, maxSeleccionados }),
       });
       const json = await res.json();
@@ -114,10 +111,9 @@ export default function ToppingGroups() {
 
   const handleDeleteGrupo = async (id: number) => {
     try {
-      const token = localStorage.getItem("token");
       const res = await fetch(`/api/topping-groups/${id}`, {
         method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: "include",
       });
       const json = await res.json();
       if (json.success) {
@@ -135,7 +131,6 @@ export default function ToppingGroups() {
 
     setSubmitting(true);
     try {
-      const token = localStorage.getItem("token");
       const url = editingTopping ? `/api/toppings/${editingTopping.idTopping}` : "/api/toppings";
       const method = editingTopping ? "PATCH" : "POST";
       const body: Record<string, unknown> = {
@@ -147,7 +142,8 @@ export default function ToppingGroups() {
       };
       const res = await fetch(url, {
         method,
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify(body),
       });
       const json = await res.json();
@@ -173,10 +169,9 @@ export default function ToppingGroups() {
 
   const handleDeleteTopping = async (id: number) => {
     try {
-      const token = localStorage.getItem("token");
       const res = await fetch(`/api/toppings/${id}`, {
         method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: "include",
       });
       const json = await res.json();
       if (json.success) {

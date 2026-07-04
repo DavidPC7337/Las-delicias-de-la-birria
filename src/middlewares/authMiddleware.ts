@@ -1,20 +1,26 @@
 import { verifyToken } from "../lib/jwt";
 import type { AuthResult, AuthType } from "../types/authTypes";
 
+const getTokenFromCookie = (request: Request): string | null => {
+  const cookieHeader = request.headers.get("cookie");
+  if (!cookieHeader) return null;
+  const match = cookieHeader.match(/(?:^|;\s*)token=([^;]*)/);
+  return match ? match[1] : null;
+};
+
 export const authMiddleware = (request: Request): AuthResult => {
-  const authHeader = request.headers.get("authorization");
-  if (!authHeader) {
+  let token: string | null = getTokenFromCookie(request);
+
+  if (!token) {
+    const authHeader = request.headers.get("authorization");
+    if (authHeader && authHeader.startsWith("Bearer ")) {
+      token = authHeader.substring(7);
+    }
+  }
+
+  if (!token) {
     return { valid: false, error: "NO_TOKEN" };
   }
-
-  if (!authHeader.startsWith("Bearer ")) {
-    return {
-      valid: false,
-      error: "INVALID_TOKEN_FORMAT",
-    };
-  }
-
-  const token = authHeader.substring(7);
 
   try {
     const payload = verifyToken(token) as AuthType;

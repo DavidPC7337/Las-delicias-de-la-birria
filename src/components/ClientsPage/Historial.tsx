@@ -83,15 +83,9 @@ export default function Historial() {
 
   useEffect(() => {
     const fetchOrders = async () => {
-      const token = localStorage.getItem("token");
-      if (!token) {
-        setLoading(false);
-        return;
-      }
-
       try {
         const res = await fetch("/api/orders", {
-          headers: { Authorization: `Bearer ${token}` },
+          credentials: "include",
         });
         const json = await res.json();
         if (json.success) {

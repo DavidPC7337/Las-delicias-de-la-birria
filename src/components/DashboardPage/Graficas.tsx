@@ -45,13 +45,8 @@ export default function Graficas() {
 
   useEffect(() => {
     const fetchStats = async () => {
-      const token = localStorage.getItem("token");
-      if (!token) return;
-
       try {
-        const res = await fetch("/api/stats", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        const res = await fetch("/api/stats", { credentials: "include" });
         const json = await res.json();
         if (json.success) setData(json.data);
       } catch (err) {

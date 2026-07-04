@@ -32,18 +32,9 @@ export default function Perfil() {
 
   useEffect(() => {
     const loadProfile = async () => {
-      const token = localStorage.getItem("token");
-
-      if (!token) {
-        setLoading(false);
-        return;
-      }
-
       try {
         const response = await fetch("/api/auth/me", {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+          credentials: "include",
         });
 
         const result = await response.json();
@@ -239,8 +230,8 @@ export default function Perfil() {
 
               <div className="space-y-2">
                 <button
-                  onClick={() => {
-                    localStorage.removeItem("token");
+                  onClick={async () => {
+                    await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
                     localStorage.removeItem("user");
                     window.location.href = "/";
                   }}

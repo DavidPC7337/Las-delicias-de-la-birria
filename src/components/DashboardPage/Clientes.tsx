@@ -24,12 +24,7 @@ export default function Clientes() {
   useEffect(() => {
     const fetchClients = async () => {
       try {
-        const token = localStorage.getItem("token");
-        const res = await fetch("/api/clients", {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
+        const res = await fetch("/api/clients", { credentials: "include" });
         const json = await res.json();
         if (json.success) {
           setClients(json.data);
@@ -46,13 +41,10 @@ export default function Clientes() {
   const handleToggleStatus = async (client: Client) => {
     setUpdating(true);
     try {
-      const token = localStorage.getItem("token");
       const res = await fetch(`/api/clients/${client.id}/status`, {
         method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify({ estaActivo: !client.estaActivo }),
       });
       const json = await res.json();

@@ -3,17 +3,37 @@ import { registerSchema } from "../../../schemas/authSchema";
 import { errorResponse, successResponse } from "../../../lib/safeResponse";
 import { createClient } from "../../../services/clientsServices";
 import { findClientByEmail } from "../../../repositories/clientRespository";
-import { generateToken } from "../../../lib/jwt";
+import { generateToken, getTokenMaxAge } from "../../../lib/jwt";
 import { safeSerialize } from "../../../lib/serialize";
+import { checkRateLimit, getClientIp } from "../../../services/rateLimiterService";
+import { logger } from "../../../services/loggerService";
 
 export const POST: APIRoute = async ({ request }) => {
-  const body = await request.json();
+  const clientIp = getClientIp(request);
+  const rateLimitResult = checkRateLimit(`register:${clientIp}`, { maxRequests: 3, windowMs: 600_000 });
+
+  if (!rateLimitResult.allowed) {
+    logger.warn("Rate limit exceeded for register", { ip: clientIp });
+    return new Response(
+      JSON.stringify(errorResponse("TOO_MANY_REQUESTS", "Demasiados registros. Intenta de nuevo en 10 minutos.")),
+      { status: 429, headers: { "Retry-After": "600" } },
+    );
+  }
+
+  let body: any;
+  try {
+    body = await request.json();
+  } catch (e) {
+    logger.error("Invalid JSON in register body", { ip: clientIp });
+    return new Response(JSON.stringify(errorResponse("INVALID_JSON")), { status: 400 });
+  }
 
   const resultSchema = registerSchema.safeParse(body);
 
   if (!resultSchema.success) {
+    logger.warn("Register validation failed", { issues: resultSchema.error.issues, ip: clientIp });
     return new Response(
-      JSON.stringify(errorResponse("VALIDATION_ERROR", resultSchema.error.issues)),
+      JSON.stringify(errorResponse("VALIDATION_ERROR", resultSchema.error.issues.map(i => ({ path: i.path, message: i.message })))),
       { status: 400 },
     );
   }
@@ -22,6 +42,7 @@ export const POST: APIRoute = async ({ request }) => {
 
   const existing = await findClientByEmail(data.correo);
   if (existing) {
+    logger.warn("Register duplicate email", { correo: data.correo, ip: clientIp });
     return new Response(
       JSON.stringify(errorResponse("DUPLICATE_EMAIL")),
       { status: 409 },
@@ -32,11 +53,18 @@ export const POST: APIRoute = async ({ request }) => {
 
   const token = generateToken({ id: client.idCliente, accountType: "client" });
 
+  const headers = new Headers();
+  headers.append(
+    "Set-Cookie",
+    `token=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${getTokenMaxAge()}`,
+  );
+
+  logger.info("Register successful", { clientId: client.idCliente, ip: clientIp });
+
   return new Response(
     JSON.stringify(
       successResponse(
         safeSerialize({
-          token,
           user: {
             id: client.idCliente,
             nombre: client.nombre,
@@ -45,6 +73,6 @@ export const POST: APIRoute = async ({ request }) => {
         }),
       ),
     ),
-    { status: 201 },
+    { status: 201, headers },
   );
 };

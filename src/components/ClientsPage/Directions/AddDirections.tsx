@@ -98,16 +98,11 @@ export default function AddDirections({
     if (!form.colonia.trim()) return;
     if (!form.codigoPostal.trim()) return;
 
-    const token = localStorage.getItem("token");
-    if (!token) return;
-
     setSubmitting(true);
 
     try {
       const resMe = await fetch("/api/auth/me", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
+        credentials: "include",
       });
 
       const me = await resMe.json();
@@ -121,9 +116,9 @@ export default function AddDirections({
       await fetch(`/api/clients/${clientId}/address`, {
         method: "POST",
         headers: {
-          Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
         },
+        credentials: "include",
         body: JSON.stringify(form),
       });
     } catch (error) {

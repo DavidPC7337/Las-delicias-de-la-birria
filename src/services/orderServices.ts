@@ -3,9 +3,13 @@ import { findDetallesByOrderId, insertDetalle, deleteDetallesByOrderId } from ".
 import { findAddressById } from "../repositories/addressRepository";
 import { updateMesaEstado } from "../repositories/mesaRepository";
 import { findPromocionById } from "../repositories/promocionRepository";
+import { findDetallesByPromocionId } from "../repositories/promocionesDetalleRepository";
+import { findProductById } from "../repositories/productRepository";
+import { findComboById } from "../repositories/comboRepository";
 import type { ServiceResponse } from "../types/serviceResponsesTypes";
 import type { OrderDTO } from "../dtos/order.dto";
 import { toOrderDTO } from "../mappers/order.mapper";
+import { logger } from "./loggerService";
 
 const enrichWithRelations = async (order: any) => {
   const detallesRaw = await findDetallesByOrderId(order.idOrden);
@@ -23,7 +27,14 @@ const enrichWithRelations = async (order: any) => {
     direccion = await findAddressById(order.idDireccion);
   }
 
-  return { ...order, detalles, direccion };
+  let promocion = null;
+  if (order.idPromocion) {
+    try {
+      promocion = await findPromocionById(order.idPromocion);
+    } catch {}
+  }
+
+  return { ...order, detalles, direccion, promocion };
 };
 
 const calculateTotals = (detallesInput: any[]) => {
@@ -92,9 +103,40 @@ export const createOrder = async (
   },
   userId: number,
 ) => {
+  const expandedDetalles: any[] = [];
+
+  for (const det of data.detalles) {
+    if (data.idPromocion && det.idProducto == null && det.idCombo == null) {
+      const promoDetalles = await findDetallesByPromocionId(data.idPromocion);
+      const promoToppings = det.toppings ?? [];
+      logger.info("Expanding promo items for order", { promoId: data.idPromocion, subItems: promoDetalles.length, toppingsCount: promoToppings.length });
+      let firstExpanded = true;
+      for (const pd of promoDetalles) {
+        let unitPrice = 0;
+        if (pd.idProducto != null) {
+          const prod = await findProductById(pd.idProducto);
+          unitPrice = Number(prod?.productos?.precio ?? 0);
+        } else if (pd.idCombo != null) {
+          const comb = await findComboById(pd.idCombo);
+          unitPrice = Number(comb?.precio ?? 0);
+        }
+        expandedDetalles.push({
+          idProducto: pd.idProducto ?? null,
+          idCombo: pd.idCombo ?? null,
+          cantidad: Number(pd.cantidad) * Number(det.cantidad),
+          precioUnitario: unitPrice,
+          toppings: firstExpanded ? promoToppings : [],
+        });
+        firstExpanded = false;
+      }
+    } else {
+      expandedDetalles.push(det);
+    }
+  }
+
   let totalDescuento = 0;
 
-  const subtotalValue = calculateTotals(data.detalles);
+  const subtotalValue = calculateTotals(expandedDetalles);
 
   if (data.idPromocion) {
     const promo = await findPromocionById(data.idPromocion);
@@ -106,6 +148,7 @@ export const createOrder = async (
         const special = parseFloat(promo.valorDescuento);
         totalDescuento = Math.max(0, subtotalValue - special);
       }
+      logger.info("Discount applied", { subtotal: subtotalValue, tipo: promo.tipoDescuento, valor: promo.valorDescuento, descuento: totalDescuento });
     }
   }
 
@@ -129,7 +172,7 @@ export const createOrder = async (
     updateUserId: userId,
   });
 
-  for (const det of data.detalles) {
+  for (const det of expandedDetalles) {
     const unitPrice = typeof det.precioUnitario === "string" ? parseFloat(det.precioUnitario) : det.precioUnitario;
     const detSubtotal = (unitPrice * det.cantidad).toFixed(2);
 
@@ -172,6 +215,7 @@ export const createOrder = async (
   }
 
   const enriched = await enrichWithRelations(order);
+  logger.info("Order stored", { orderId: order.idOrden, subtotal: subtotalStr, descuento: totalDescuentoStr, total: totalStr, detallesCount: expandedDetalles.length });
   return toOrderDTO(enriched);
 };
 
@@ -258,6 +302,7 @@ export const updateOrderStatus = async (
   }
 
   const enriched = await enrichWithRelations(updated);
+  logger.info("Order status updated", { orderId: id, newStatus: estadoOrden });
   return { success: true, data: toOrderDTO(enriched) };
 };
 

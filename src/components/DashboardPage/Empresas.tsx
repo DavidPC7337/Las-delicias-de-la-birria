@@ -194,10 +194,7 @@ export default function Empresas() {
 
   const fetchEmpresas = async () => {
     try {
-      const token = localStorage.getItem("token");
-      const res = await fetch("/api/empresas", {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const res = await fetch("/api/empresas", { credentials: "include" });
       const json = await res.json();
       if (json.success) setEmpresas(json.data);
     } catch {
@@ -263,7 +260,6 @@ export default function Empresas() {
     e.preventDefault();
     setSubmitting(true);
     try {
-      const token = localStorage.getItem("token");
       const url = empresaMode === "edit" ? `/api/empresas/${editEmpresaId}` : "/api/empresas";
       const method = empresaMode === "edit" ? "PATCH" : "POST";
       const body: Record<string, unknown> = {
@@ -274,7 +270,8 @@ export default function Empresas() {
       if (eRfc.trim()) body.rfc = eRfc.trim();
       const res = await fetch(url, {
         method,
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify(body),
       });
       const json = await res.json();
@@ -297,8 +294,6 @@ export default function Empresas() {
     e.preventDefault();
     setSubmitting(true);
     try {
-      const token = localStorage.getItem("token");
-
       let multimedia: { urlRecurso: string; nombre: string; tipoArchivo: string; esPrincipal: boolean }[] | undefined;
 
       if (imagenFiles.length > 0) {
@@ -308,7 +303,7 @@ export default function Empresas() {
           uploadForm.append("image", file);
           const uploadRes = await fetch("/api/upload", {
             method: "POST",
-            headers: { Authorization: `Bearer ${token}` },
+            credentials: "include",
             body: uploadForm,
           });
           const uploadJson = await uploadRes.json();
@@ -337,7 +332,8 @@ export default function Empresas() {
       if (multimedia !== undefined) body.multimedia = multimedia;
       const res = await fetch(url, {
         method,
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
         body: JSON.stringify(body),
       });
       const json = await res.json();
@@ -361,11 +357,10 @@ export default function Empresas() {
     const { type, id } = confirmDelete;
     setSubmitting(true);
     try {
-      const token = localStorage.getItem("token");
       const url = type === "empresa" ? `/api/empresas/${id}` : `/api/sucursales/${id}`;
       const res = await fetch(url, {
         method: "DELETE",
-        headers: { Authorization: `Bearer ${token}` },
+        credentials: "include",
       });
       const json = await res.json();
       if (!res.ok || !json.success) {
