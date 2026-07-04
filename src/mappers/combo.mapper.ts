@@ -18,6 +18,7 @@ const toDetalleDTO = (det: any): ComboDetalleDTO => ({
   idProducto: Number(det.idProducto),
   nombreProducto: det.producto?.nombre ?? "",
   cantidad: Number(det.cantidad),
+  toppingGroups: det.toppingGroups,
 });
 
 export const toComboDTO = (combo: any): ComboDTO => {

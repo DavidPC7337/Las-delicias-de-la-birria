@@ -40,7 +40,7 @@ export default function Perfil() {
       }
 
       try {
-        const response = await fetch("http://localhost:4321/api/auth/me", {
+        const response = await fetch("/api/auth/me", {
           headers: {
             Authorization: `Bearer ${token}`,
           },

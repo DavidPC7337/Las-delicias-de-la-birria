@@ -21,6 +21,13 @@ type Category = {
   items: MenuItemType[];
 };
 
+type ComboDetalleConToppings = {
+  nombreProducto: string;
+  cantidad: number;
+  idProducto: number;
+  toppingGroups?: ToppingGroup[];
+};
+
 type ComboMenuItem = {
   id: number;
   name: string;
@@ -28,7 +35,7 @@ type ComboMenuItem = {
   price: string;
   image: string | null;
   multimedia: MultimediaItem[];
-  detalles: { nombreProducto: string; cantidad: number }[];
+  detalles: ComboDetalleConToppings[];
 };
 
 type Topping = {
@@ -77,6 +84,7 @@ export default function MenuView() {
   const [quantity, setQuantity] = useState(1);
   const [carouselIndex, setCarouselIndex] = useState(0);
   const [selectedToppings, setSelectedToppings] = useState<Record<number, { idTopping: number; nombre: string; precioExtra: number }[]>>({});
+  const [comboToppings, setComboToppings] = useState<Record<string, { idTopping: number; nombre: string; precioExtra: number }[]>>({});
   const [addedFeedback, setAddedFeedback] = useState(false);
 
   useEffect(() => {
@@ -124,6 +132,7 @@ export default function MenuView() {
     setQuantity(1);
     setCarouselIndex(0);
     setProductDetail(null);
+    setComboToppings({});
   };
 
   const closeDetail = () => {
@@ -154,10 +163,25 @@ export default function MenuView() {
     });
   };
 
+  const toggleComboTopping = (key: string, topping: Topping) => {
+    setComboToppings((prev) => {
+      const current = prev[key] ?? [];
+      const isSelected = current.some((t) => t.idTopping === topping.idTopping);
+      if (isSelected) {
+        const next = { ...prev };
+        next[key] = current.filter((t) => t.idTopping !== topping.idTopping);
+        if (next[key].length === 0) delete next[key];
+        return next;
+      }
+      return { ...prev, [key]: [...current, { idTopping: topping.idTopping, nombre: topping.nombre, precioExtra: parseFloat(topping.precioExtra) || 0 }] };
+    });
+  };
+
   const handleAddToCart = () => {
     if (!productDetail && !selectedCombo) return;
 
     if (selectedCombo) {
+      const comboAllToppings = Object.values(comboToppings).flat().filter(Boolean);
       addToCart(
         {
           id: selectedCombo.id,
@@ -166,7 +190,7 @@ export default function MenuView() {
           image: selectedCombo.image ?? "",
           isCombo: true,
           detalles: selectedCombo.detalles,
-          selectedToppings: [],
+          selectedToppings: comboAllToppings,
         },
         quantity,
       );
@@ -529,11 +553,58 @@ export default function MenuView() {
                           </svg>
                           Incluye
                         </p>
-                        <div className="bg-gray-50 rounded-xl p-4 space-y-2">
+                        <div className="bg-gray-50 rounded-xl p-4 space-y-3">
                           {selectedCombo!.detalles.map((d, i) => (
-                            <div key={i} className="flex items-center gap-3">
-                              <span className="w-6 h-6 rounded-full bg-brand-red/10 flex items-center justify-center text-[10px] font-black text-brand-red">{d.cantidad}</span>
-                              <span className="text-sm font-bold text-gray-700">{d.nombreProducto}</span>
+                            <div key={i} className="space-y-2">
+                              <div className="flex items-center gap-3">
+                                <span className="w-6 h-6 rounded-full bg-brand-red/10 flex items-center justify-center text-[10px] font-black text-brand-red">{d.cantidad}</span>
+                                <span className="text-sm font-bold text-gray-700">{d.nombreProducto}</span>
+                              </div>
+                              {d.toppingGroups && d.toppingGroups.length > 0 && (
+                                <div className="ml-9 space-y-2">
+                                  {d.toppingGroups.map((g) => {
+                                    const gKey = `combo-${i}-${g.idGrupo}`;
+                                    const groupSelected = comboToppings[gKey] ?? [];
+                                    const atMax = g.maxSeleccionados > 0 && groupSelected.length >= g.maxSeleccionados;
+                                    return (
+                                      <div key={g.idGrupo}>
+                                        <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">
+                                          {g.nombre}
+                                          {g.maxSeleccionados > 0 && (
+                                            <span className={`ml-1 text-[9px] font-semibold px-1.5 py-0.5 rounded-full ${atMax ? 'bg-brand-red/10 text-brand-red' : 'bg-gray-100 text-gray-500'}`}>
+                                              {groupSelected.length}/{g.maxSeleccionados}
+                                            </span>
+                                          )}
+                                        </p>
+                                        <div className="flex flex-wrap gap-1.5">
+                                          {g.toppings.map((t) => {
+                                            const selected = groupSelected.some((st) => st.idTopping === t.idTopping);
+                                            const disabled = !selected && atMax;
+                                            return (
+                                              <button
+                                                key={t.idTopping}
+                                                type="button"
+                                                disabled={disabled}
+                                                onClick={() => toggleComboTopping(gKey, t)}
+                                                className={`text-[10px] font-bold px-2 py-1 rounded-lg border transition-colors ${
+                                                  selected
+                                                    ? "bg-brand-red text-white border-brand-red"
+                                                    : disabled
+                                                      ? "bg-gray-50 text-gray-300 border-gray-100 cursor-not-allowed"
+                                                      : "bg-white text-gray-600 border-gray-200 hover:border-brand-red/50"
+                                                }`}
+                                              >
+                                                {t.nombre}
+                                                {Number(t.precioExtra) > 0 && ` +$${Number(t.precioExtra).toFixed(2)}`}
+                                              </button>
+                                            );
+                                          })}
+                                        </div>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              )}
                             </div>
                           ))}
                         </div>

@@ -29,6 +29,8 @@ import { cartCount } from './CartSection/cartData'
 
             <a id="profile-link" class="hidden uppercase font-bold text-xs text-gray-600 hover:text-brand-red tracking-widest transition-colors duration-200" href="/client" data-astro-reload>Perfil</a>
 
+            <a id="dashboard-link" class="hidden uppercase font-bold text-xs text-gray-600 hover:text-brand-red tracking-widest transition-colors duration-200" href="/dashboard" data-astro-reload>Dashboard</a>
+
             <div id="header-divider" class="h-6 w-px bg-gray-200" />
 
             <a id="auth-link" class="uppercase font-black text-xs text-white bg-brand-red px-5 py-2.5 rounded-full tracking-widest hover:bg-black transition-all duration-200 hover:scale-[1.02]" href="/login">Iniciar Sesion</a>
@@ -63,6 +65,8 @@ import { cartCount } from './CartSection/cartData'
         <a id="header-about-link-mobile" class="uppercase font-bold text-xs text-gray-600 hover:text-brand-red block px-6 py-4 tracking-widest transition-colors" href="/about">Nosotros</a>
 
         <a id="profile-link-mobile" class="hidden uppercase font-bold text-xs text-gray-600 hover:text-brand-red block px-6 py-4 tracking-widest transition-colors" href="/client" data-astro-reload>Perfil</a>
+
+        <a id="dashboard-link-mobile" class="hidden uppercase font-bold text-xs text-gray-600 hover:text-brand-red block px-6 py-4 tracking-widest transition-colors" href="/dashboard" data-astro-reload>Dashboard</a>
 
         <a id="auth-link-mobile" class="uppercase font-black text-xs text-white bg-brand-red block px-6 py-4 tracking-widest text-center hover:bg-black transition-colors" href="/login">Iniciar Sesion</a>
       </div>
@@ -115,9 +119,23 @@ document.addEventListener('astro:page-load', () => {
     if (token) {
         const user = JSON.parse(localStorage.getItem("user") || "{}")
         const isWaiter = user?.rol === "Mesero"
+        const isAdmin = !!user?.rol && user?.rol !== "Mesero"
 
-        if (profileLink) profileLink.classList.remove("hidden")
-        if (profileLinkMobile) profileLinkMobile.classList.remove("hidden")
+        if (isAdmin) {
+            document.getElementById("header-menu-link")?.classList.add("hidden")
+            document.getElementById("header-promos-link")?.classList.add("hidden")
+            document.getElementById("header-menu-link-mobile")?.classList.add("hidden")
+            document.getElementById("header-promos-link-mobile")?.classList.add("hidden")
+            document.getElementById("header-menu-btn")?.classList.add("hidden")
+            document.getElementById("header-cart-btn")?.classList.add("hidden")
+            document.getElementById("header-cart-btn-mobile")?.classList.add("hidden")
+            document.getElementById("header-divider")?.classList.add("hidden")
+            document.getElementById("dashboard-link")?.classList.remove("hidden")
+            document.getElementById("dashboard-link-mobile")?.classList.remove("hidden")
+        } else {
+            if (profileLink) profileLink.classList.remove("hidden")
+            if (profileLinkMobile) profileLinkMobile.classList.remove("hidden")
+        }
 
         if (isWaiter) {
             document.getElementById("header-menu-link")?.classList.add("hidden")

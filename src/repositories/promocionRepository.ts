@@ -37,7 +37,12 @@ export const insertPromocion = async (data: {
   createUserId: number;
   updateUserId: number;
 }) => {
-  const [promo] = await db.insert(promociones).values(data).returning();
+  const dbData = {
+    ...data,
+    vigenciaInicio: typeof data.vigenciaInicio === "string" ? new Date(data.vigenciaInicio) : data.vigenciaInicio,
+    vigenciaFin: typeof data.vigenciaFin === "string" ? new Date(data.vigenciaFin) : data.vigenciaFin,
+  };
+  const [promo] = await db.insert(promociones).values(dbData).returning();
   return promo;
 };
 

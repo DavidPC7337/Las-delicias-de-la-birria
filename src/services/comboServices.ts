@@ -4,13 +4,19 @@ import { findDetallesByComboId, insertComboDetalle, deleteDetallesByComboId } fr
 import type { ServiceResponse } from "../types/serviceResponsesTypes";
 import type { ComboDTO } from "../dtos/combo.dto";
 import { toComboDTO } from "../mappers/combo.mapper";
+import { getGruposByProduct } from "./toppingServices";
 
 const enrichWithRelations = async (combo: any) => {
   const multimedia = await findMultimediaByComboId(combo.idCombo);
   const detallesRaw = await findDetallesByComboId(combo.idCombo);
-  const detalles = detallesRaw.map((d: any) => ({
-    ...d.comboDetalles,
-    producto: d.productos,
+  const detalles = await Promise.all(detallesRaw.map(async (d: any) => {
+    const detalleRow = d.combo_detalles ?? d.comboDetalles;
+    const item: any = { ...detalleRow, producto: d.productos };
+    if (detalleRow?.idProducto != null) {
+      const toppingGroups = await getGruposByProduct(detalleRow.idProducto);
+      item.toppingGroups = toppingGroups.length > 0 ? toppingGroups : undefined;
+    }
+    return item;
   }));
   return { ...combo, multimedia, detalles };
 };

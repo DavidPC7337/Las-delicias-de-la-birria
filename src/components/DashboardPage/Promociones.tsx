@@ -12,6 +12,16 @@ type MultimediaItem = {
   esPrincipal: boolean;
 };
 
+type DetalleItem = {
+  idPromocionDetalle: number;
+  idPromocion: number;
+  idProducto: number | null;
+  idCombo: number | null;
+  nombreItem: string;
+  cantidad: number;
+  tipo: "producto" | "combo";
+};
+
 type Promocion = {
   id: number;
   nombre: string;
@@ -21,6 +31,19 @@ type Promocion = {
   vigenciaInicio: string;
   vigenciaFin: string;
   multimedia: MultimediaItem[];
+  detalles: DetalleItem[];
+};
+
+type ProductOption = {
+  id: number;
+  nombre: string;
+  precio: string;
+};
+
+type ComboOption = {
+  id: number;
+  nombre: string;
+  precio: string;
 };
 
 export default function Promociones() {
@@ -47,6 +70,12 @@ export default function Promociones() {
   const [imagenFiles, setImagenFiles] = useState<File[]>([]);
   const [existingMultimedia, setExistingMultimedia] = useState<MultimediaItem[]>([]);
 
+  const [allProducts, setAllProducts] = useState<ProductOption[]>([]);
+  const [allCombos, setAllCombos] = useState<ComboOption[]>([]);
+  const [selectedTipo, setSelectedTipo] = useState<"producto" | "combo">("producto");
+  const [selectedDetalles, setSelectedDetalles] = useState<{ idProducto?: number; idCombo?: number; cantidad: number; tipo: "producto" | "combo" }[]>([]);
+  const [selectedItemId, setSelectedItemId] = useState("");
+
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const fetchPromos = async () => {
@@ -64,9 +93,29 @@ export default function Promociones() {
     }
   };
 
+  const fetchItems = async () => {
+    const token = localStorage.getItem("token");
+    try {
+      const [prodRes, combRes] = await Promise.all([
+        fetch("/api/products", { headers: { Authorization: `Bearer ${token}` } }),
+        fetch("/api/combos", { headers: { Authorization: `Bearer ${token}` } }),
+      ]);
+      const prodJson = await prodRes.json();
+      const combJson = await combRes.json();
+      if (prodJson.success) setAllProducts(prodJson.data);
+      if (combJson.success) setAllCombos(combJson.data);
+    } catch {
+      console.error("Error al obtener productos/combos");
+    }
+  };
+
   useEffect(() => {
     fetchPromos();
   }, []);
+
+  useEffect(() => {
+    if (view === "form") fetchItems();
+  }, [view]);
 
   const showError = (msg: string) => {
     setErrorModalMessage(msg);
@@ -83,6 +132,9 @@ export default function Promociones() {
     setEditingPromo(null);
     setImagenFiles([]);
     setExistingMultimedia([]);
+    setSelectedDetalles([]);
+    setSelectedItemId("");
+    setSelectedTipo("producto");
     setSuccessMsg("");
     setErrorModalOpen(false);
     setErrorModalMessage("");
@@ -97,8 +149,15 @@ export default function Promociones() {
     setVigenciaInicio(promo.vigenciaInicio ? promo.vigenciaInicio.split("T")[0] : "");
     setVigenciaFin(promo.vigenciaFin ? promo.vigenciaFin.split("T")[0] : "");
     setExistingMultimedia(promo.multimedia);
+    setSelectedDetalles(promo.detalles.map((d) => ({
+      idProducto: d.idProducto ?? undefined,
+      idCombo: d.idCombo ?? undefined,
+      cantidad: d.cantidad,
+      tipo: d.tipo,
+    })));
     setSelectedPromo(null);
     setView("form");
+    if (!allProducts.length || !allCombos.length) fetchItems();
   };
 
   const handleDelete = async () => {
@@ -126,8 +185,36 @@ export default function Promociones() {
     }
   };
 
+  const addDetalle = () => {
+    if (!selectedItemId) return;
+    const id = parseInt(selectedItemId);
+    if (selectedTipo === "producto") {
+      if (selectedDetalles.some((d) => d.idProducto === id)) return;
+      setSelectedDetalles([...selectedDetalles, { idProducto: id, cantidad: 1, tipo: "producto" }]);
+    } else {
+      if (selectedDetalles.some((d) => d.idCombo === id)) return;
+      setSelectedDetalles([...selectedDetalles, { idCombo: id, cantidad: 1, tipo: "combo" }]);
+    }
+    setSelectedItemId("");
+  };
+
+  const removeDetalle = (index: number) => {
+    setSelectedDetalles(selectedDetalles.filter((_, i) => i !== index));
+  };
+
+  const updateDetalleCantidad = (index: number, cantidad: number) => {
+    setSelectedDetalles(selectedDetalles.map((d, i) => i === index ? { ...d, cantidad } : d));
+  };
+
   const removeImage = (index: number) => {
     setImagenFiles(imagenFiles.filter((_, i) => i !== index));
+  };
+
+  const getDetalleNombre = (det: { idProducto?: number; idCombo?: number; tipo: "producto" | "combo" }) => {
+    if (det.tipo === "producto") {
+      return allProducts.find((p) => p.id === det.idProducto)?.nombre ?? "Producto";
+    }
+    return allCombos.find((c) => c.id === det.idCombo)?.nombre ?? "Combo";
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -150,6 +237,11 @@ export default function Promociones() {
 
     if (tipoDescuento === "Porcentaje" && (parseFloat(valorDescuento) > 100)) {
       showError("El porcentaje no puede ser mayor a 100");
+      return;
+    }
+
+    if (selectedDetalles.length === 0) {
+      showError("Debe agregar al menos un producto o combo a la promoción");
       return;
     }
 
@@ -190,6 +282,13 @@ export default function Promociones() {
         vigenciaInicio: vigenciaInicio + "T00:00:00",
         vigenciaFin: vigenciaFin + "T23:59:59",
         multimedia,
+        detalles: selectedDetalles.map((d) => {
+          const base = { cantidad: d.cantidad };
+          if (d.tipo === "producto") {
+            return { ...base, idProducto: d.idProducto };
+          }
+          return { ...base, idCombo: d.idCombo };
+        }),
       };
 
       const url = editingPromo ? `/api/promociones/${editingPromo.id}` : "/api/promociones";
@@ -360,6 +459,114 @@ export default function Promociones() {
                 className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50/50 text-sm font-semibold text-black placeholder:text-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red transition-all resize-none"
               />
             </div>
+          </div>
+
+          <div className="space-y-3">
+            <label className="text-[11px] font-black text-black uppercase tracking-wider">
+              Productos o Combos incluidos *
+            </label>
+
+            <div className="flex gap-2 mb-3">
+              <button
+                type="button"
+                onClick={() => { setSelectedTipo("producto"); setSelectedItemId(""); }}
+                className={`px-4 py-2 text-xs font-black uppercase tracking-wider rounded-xl transition-all ${
+                  selectedTipo === "producto"
+                    ? "bg-brand-red text-white shadow-lg shadow-brand-red/20"
+                    : "bg-gray-100 text-gray-500 hover:bg-gray-200"
+                }`}
+              >
+                Productos
+              </button>
+              <button
+                type="button"
+                onClick={() => { setSelectedTipo("combo"); setSelectedItemId(""); }}
+                className={`px-4 py-2 text-xs font-black uppercase tracking-wider rounded-xl transition-all ${
+                  selectedTipo === "combo"
+                    ? "bg-brand-red text-white shadow-lg shadow-brand-red/20"
+                    : "bg-gray-100 text-gray-500 hover:bg-gray-200"
+                }`}
+              >
+                Combos
+              </button>
+            </div>
+
+            <div className="flex gap-2">
+              <select
+                value={selectedItemId}
+                onChange={(e) => setSelectedItemId(e.target.value)}
+                className="flex-1 px-4 py-3 rounded-xl border border-gray-200 bg-gray-50/50 text-sm font-semibold text-black focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red transition-all appearance-none"
+              >
+                <option value="">Seleccionar {selectedTipo === "producto" ? "producto" : "combo"}</option>
+                {selectedTipo === "producto"
+                  ? allProducts.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.nombre} - ${p.precio}
+                      </option>
+                    ))
+                  : allCombos.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.nombre} - ${c.precio}
+                      </option>
+                    ))
+                }
+              </select>
+              <button
+                type="button"
+                onClick={addDetalle}
+                disabled={!selectedItemId}
+                className="shrink-0 px-4 py-3 bg-brand-red text-white text-xs font-black uppercase tracking-wider rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Agregar
+              </button>
+            </div>
+
+            {selectedDetalles.length > 0 && (
+              <div className="bg-gray-50 rounded-2xl p-4 space-y-2">
+                {selectedDetalles.map((det, i) => (
+                  <div key={i} className="flex items-center justify-between gap-3 bg-white rounded-xl px-4 py-2.5 border border-gray-200/60">
+                    <div className="flex items-center gap-2 flex-1 min-w-0">
+                      <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full ${
+                        det.tipo === "producto"
+                          ? "bg-blue-100 text-blue-600"
+                          : "bg-purple-100 text-purple-600"
+                      }`}>
+                        {det.tipo === "producto" ? "Prod" : "Combo"}
+                      </span>
+                      <p className="text-sm font-bold text-black truncate">{getDetalleNombre(det)}</p>
+                    </div>
+                    <div className="flex items-center gap-3 shrink-0">
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => updateDetalleCantidad(i, Math.max(1, det.cantidad - 1))}
+                          className="w-7 h-7 rounded-lg bg-gray-100 text-gray-600 font-bold hover:bg-gray-200 transition-colors flex items-center justify-center"
+                        >
+                          -
+                        </button>
+                        <span className="w-8 text-center text-sm font-bold text-black">{det.cantidad}</span>
+                        <button
+                          type="button"
+                          onClick={() => updateDetalleCantidad(i, det.cantidad + 1)}
+                          className="w-7 h-7 rounded-lg bg-gray-100 text-gray-600 font-bold hover:bg-gray-200 transition-colors flex items-center justify-center"
+                        >
+                          +
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => removeDetalle(i)}
+                        className="text-gray-400 hover:text-red-500 transition-colors"
+                      >
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           <div className="space-y-1.5">
@@ -561,6 +768,7 @@ export default function Promociones() {
               const now = new Date();
               const fin = new Date(promo.vigenciaFin);
               const isActive = fin >= now;
+              const itemCount = promo.detalles?.length ?? 0;
               return (
                 <motion.button
                   key={promo.id}
@@ -604,6 +812,13 @@ export default function Promociones() {
                   <div className="p-4">
                     <h4 className="text-sm font-black text-black">{promo.nombre}</h4>
                     <p className="text-xs text-gray-500 font-semibold mt-1 line-clamp-2">{promo.descripcion}</p>
+                    <div className="mt-2 flex items-center gap-2">
+                      {itemCount > 0 && (
+                        <span className="text-[10px] font-bold text-gray-400 bg-gray-100 px-2.5 py-0.5 rounded-full">
+                          {itemCount} item{itemCount !== 1 ? "s" : ""}
+                        </span>
+                      )}
+                    </div>
                     <p className="text-[10px] text-gray-400 font-semibold mt-2">
                       {new Date(promo.vigenciaInicio).toLocaleDateString("es-MX", { day: "numeric", month: "short" })} - {new Date(promo.vigenciaFin).toLocaleDateString("es-MX", { year: "numeric", month: "short", day: "numeric" })}
                     </p>
@@ -669,6 +884,29 @@ export default function Promociones() {
                       </span>
                     </div>
                   </div>
+
+                  {selectedPromo.detalles && selectedPromo.detalles.length > 0 && (
+                    <div className="mt-4">
+                      <p className="text-[10px] font-black text-gray-400 uppercase tracking-wider mb-2">Items incluidos:</p>
+                      <div className="bg-gray-50 rounded-xl p-3 space-y-1.5">
+                        {selectedPromo.detalles.map((det) => (
+                          <div key={det.idPromocionDetalle} className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <span className={`text-[10px] font-black uppercase px-1.5 py-0.5 rounded ${
+                                det.tipo === "producto"
+                                  ? "bg-blue-100 text-blue-600"
+                                  : "bg-purple-100 text-purple-600"
+                              }`}>
+                                {det.tipo === "producto" ? "P" : "C"}
+                              </span>
+                              <span className="text-xs font-bold text-black">{det.nombreItem}</span>
+                            </div>
+                            <span className="text-[11px] font-black text-brand-red">x{det.cantidad}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   <div className="flex gap-3 mt-6">
                     <button

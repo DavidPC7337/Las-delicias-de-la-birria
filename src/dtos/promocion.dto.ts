@@ -9,13 +9,36 @@ export type PromocionMultimediaDTO = {
   esPrincipal: boolean;
 };
 
+export type PromocionDetalleDTO = {
+  idPromocionDetalle: number;
+  idPromocion: number;
+  idProducto: number | null;
+  idCombo: number | null;
+  nombreItem: string;
+  cantidad: number;
+  tipo: "producto" | "combo";
+  toppingGroups?: {
+    idGrupo: number;
+    nombre: string;
+    descripcion: string | null;
+    maxSeleccionados: number;
+    toppings: {
+      idTopping: number;
+      nombre: string;
+      precioExtra: string;
+    }[];
+  }[];
+};
+
 export type PromocionDTO = {
   id: number;
   nombre: string;
   descripcion: string | null;
   tipoDescuento: string;
   valorDescuento: string;
+  precioCalculado: number;
   vigenciaInicio: string;
   vigenciaFin: string;
   multimedia: PromocionMultimediaDTO[];
+  detalles: PromocionDetalleDTO[];
 };

@@ -1,5 +1,14 @@
 import { z } from "zod";
 
+const detalleSchema = z.object({
+  idProducto: z.number().positive().optional(),
+  idCombo: z.number().positive().optional(),
+  cantidad: z.number().positive().default(1),
+}).refine(
+  (data) => (data.idProducto != null && data.idCombo == null) || (data.idProducto == null && data.idCombo != null),
+  { message: "Cada detalle debe tener solo idProducto o solo idCombo" },
+);
+
 export const createPromocionSchema = z.object({
   nombre: z.string().min(1, "El nombre es requerido"),
   descripcion: z.string().optional().nullable(),
@@ -24,6 +33,7 @@ export const createPromocionSchema = z.object({
       }),
     )
     .optional(),
+  detalles: z.array(detalleSchema).min(1, "Debe agregar al menos un producto o combo a la promoción"),
 }).refine(
   (data) => {
     if (data.tipoDescuento === "Porcentaje") {
@@ -53,4 +63,5 @@ export const updatePromocionSchema = z.object({
       }),
     )
     .optional(),
+  detalles: z.array(detalleSchema).optional(),
 });

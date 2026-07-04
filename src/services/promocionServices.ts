@@ -1,12 +1,50 @@
 import { findAllPromociones, findActivePromociones, findPromocionById, insertPromocion, updatePromocionById, deletePromocionById } from "../repositories/promocionRepository";
 import { findMultimediaByPromocionId, insertPromocionMultimedia, deleteMultimediaByPromocionId } from "../repositories/promocionMultimediaRepository";
+import { findDetallesByPromocionId, insertPromocionDetalle, deleteDetallesByPromocionId } from "../repositories/promocionesDetalleRepository";
 import type { ServiceResponse } from "../types/serviceResponsesTypes";
 import type { PromocionDTO } from "../dtos/promocion.dto";
 import { toPromocionDTO } from "../mappers/promocion.mapper";
 
+import { findProductById } from "../repositories/productRepository";
+import { findComboById } from "../repositories/comboRepository";
+import { getGruposByProduct } from "./toppingServices";
+
 const enrichWithRelations = async (promo: any) => {
   const multimedia = await findMultimediaByPromocionId(promo.idPromocion);
-  return { ...promo, multimedia };
+  let detalles: any[] = [];
+  let subtotal = 0;
+  try {
+    const detallesRaw = await findDetallesByPromocionId(promo.idPromocion);
+    detalles = await Promise.all(detallesRaw.map(async (d: any) => {
+      const item = { ...d };
+      if (d.idProducto != null) {
+        const prod = await findProductById(d.idProducto);
+        item.productos = prod ?? null;
+        const precio = Number(prod?.productos?.precio ?? 0);
+        subtotal += precio * Number(d.cantidad);
+        const toppingGroups = await getGruposByProduct(d.idProducto);
+        item.toppingGroups = toppingGroups.length > 0 ? toppingGroups : undefined;
+      }
+      if (d.idCombo != null) {
+        const comb = await findComboById(d.idCombo);
+        item.combos = comb ?? null;
+        const precio = Number(comb?.precio ?? 0);
+        subtotal += precio * Number(d.cantidad);
+      }
+      return item;
+    }));
+  } catch (e) {
+    console.error("Error al cargar detalles de promoción:", e);
+  }
+
+  let precioCalculado = 0;
+  if (promo.tipoDescuento === "Porcentaje") {
+    precioCalculado = subtotal * (1 - Number(promo.valorDescuento) / 100);
+  } else {
+    precioCalculado = Number(promo.valorDescuento);
+  }
+
+  return { ...promo, multimedia, detalles, precioCalculado };
 };
 
 export const getPromociones = async (activeOnly = false) => {
@@ -36,10 +74,12 @@ export const createPromocion = async (
     vigenciaInicio: string;
     vigenciaFin: string;
     multimedia?: { urlRecurso: string; nombre: string; tipoArchivo: string; altText?: string | null; esPrincipal?: boolean }[];
+    detalles?: { idProducto?: number | null; idCombo?: number | null; cantidad: number }[];
   },
   userId: number,
 ) => {
   const multimediaInput = data.multimedia ?? [];
+  const detallesInput = data.detalles ?? [];
 
   const promo = await insertPromocion({
     nombre: data.nombre,
@@ -67,6 +107,17 @@ export const createPromocion = async (
     }
   }
 
+  for (const det of detallesInput) {
+    await insertPromocionDetalle({
+      idPromocion: promo.idPromocion,
+      idProducto: det.idProducto ?? null,
+      idCombo: det.idCombo ?? null,
+      cantidad: det.cantidad,
+      createUserId: userId,
+      updateUserId: userId,
+    });
+  }
+
   const enriched = await enrichWithRelations(promo);
   return toPromocionDTO(enriched);
 };
@@ -80,7 +131,7 @@ export const updatePromocion = async (
     return { success: false, error: "PROMOCION_NOT_FOUND" };
   }
 
-  const { multimedia: multimediaInput, ...promoData } = data;
+  const { multimedia: multimediaInput, detalles: detallesInput, ...promoData } = data;
   if (promoData.vigenciaInicio) promoData.vigenciaInicio = new Date(promoData.vigenciaInicio);
   if (promoData.vigenciaFin) promoData.vigenciaFin = new Date(promoData.vigenciaFin);
   const updated = await updatePromocionById(id, promoData);
@@ -99,6 +150,22 @@ export const updatePromocion = async (
           urlRecurso: mm.urlRecurso,
           altText: mm.altText ?? null,
           esPrincipal: mm.esPrincipal ?? multimediaInput.length === 1,
+          createUserId: data.updateUserId ?? existing.createUserId,
+          updateUserId: data.updateUserId ?? existing.createUserId,
+        });
+      }
+    }
+  }
+
+  if (detallesInput !== undefined) {
+    await deleteDetallesByPromocionId(id);
+    if (Array.isArray(detallesInput) && detallesInput.length > 0) {
+      for (const det of detallesInput) {
+        await insertPromocionDetalle({
+          idPromocion: id,
+          idProducto: det.idProducto ?? null,
+          idCombo: det.idCombo ?? null,
+          cantidad: det.cantidad,
           createUserId: data.updateUserId ?? existing.createUserId,
           updateUserId: data.updateUserId ?? existing.createUserId,
         });

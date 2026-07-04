@@ -104,7 +104,7 @@ export default function AddDirections({
     setSubmitting(true);
 
     try {
-      const resMe = await fetch("http://localhost:4321/api/auth/me", {
+      const resMe = await fetch("/api/auth/me", {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -118,7 +118,7 @@ export default function AddDirections({
 
       const clientId = me.data.id;
 
-      await fetch(`http://localhost:4321/api/clients/${clientId}/address`, {
+      await fetch(`/api/clients/${clientId}/address`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,

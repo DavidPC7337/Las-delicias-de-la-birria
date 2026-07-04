@@ -5,6 +5,9 @@ export type CartItem = {
   quantity: number;
   image: string;
   isCombo?: boolean;
+  isPromo?: boolean;
+  tipoDescuento?: string;
+  valorDescuento?: string;
   detalles?: { nombreProducto: string; cantidad: number }[];
   selectedToppings: { idTopping: number; nombre: string; precioExtra: number }[];
 };
@@ -33,8 +36,8 @@ export const getCartCount = (): number => {
 
 export const getCartTotal = (): number => {
   return getCart().reduce((sum, item) => {
-    const toppingTotal = item.selectedToppings.reduce((t, tp) => t + tp.precioExtra, 0);
-    return sum + (item.price + toppingTotal) * item.quantity;
+    const toppingTotal = item.selectedToppings?.reduce((t, tp) => t + (tp.precioExtra || 0), 0) || 0;
+    return sum + ((Number(item.price) || 0) + toppingTotal) * item.quantity;
   }, 0);
 };
 
@@ -49,12 +52,14 @@ export const addToCart = (item: Omit<CartItem, "quantity">, quantity: number = 1
     (c) =>
       c.id === item.id &&
       c.isCombo === item.isCombo &&
+      c.isPromo === item.isPromo &&
       JSON.stringify(c.selectedToppings.map((t) => t.idTopping).sort()) ===
         JSON.stringify(item.selectedToppings.map((t) => t.idTopping).sort()),
   );
 
   if (existingIdx >= 0) {
     cart[existingIdx].quantity += quantity;
+    cart[existingIdx].price = item.price;
   } else {
     cart.push({ ...item, quantity });
   }

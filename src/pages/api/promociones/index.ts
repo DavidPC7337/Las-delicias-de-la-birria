@@ -15,10 +15,12 @@ export const GET: APIRoute = async () => {
     descripcion: p.descripcion,
     tipoDescuento: p.tipoDescuento,
     valorDescuento: p.valorDescuento,
+    precioCalculado: p.precioCalculado,
     vigenciaInicio: p.vigenciaInicio,
     vigenciaFin: p.vigenciaFin,
     image: p.multimedia.find((m) => m.esPrincipal)?.urlRecurso ?? p.multimedia[0]?.urlRecurso ?? null,
     multimedia: p.multimedia.map((m) => ({ urlRecurso: m.urlRecurso, altText: m.altText })),
+    detalles: p.detalles,
   }));
 
   return new Response(JSON.stringify(successResponse(safeSerialize(data))), {

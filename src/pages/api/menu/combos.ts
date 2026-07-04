@@ -13,7 +13,7 @@ export const GET: APIRoute = async () => {
     price: c.precio,
     image: c.multimedia.find((m) => m.esPrincipal)?.urlRecurso ?? c.multimedia[0]?.urlRecurso ?? null,
     multimedia: c.multimedia.map((m) => ({ urlRecurso: m.urlRecurso, altText: m.altText })),
-    detalles: c.detalles.map((d) => ({ nombreProducto: d.nombreProducto, cantidad: d.cantidad })),
+    detalles: c.detalles.map((d) => ({ nombreProducto: d.nombreProducto, cantidad: d.cantidad, idProducto: d.idProducto, toppingGroups: d.toppingGroups })),
   }));
 
   return new Response(JSON.stringify(successResponse(safeSerialize(data))), {

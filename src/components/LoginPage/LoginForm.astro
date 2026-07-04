@@ -161,7 +161,10 @@ import TacoBirria from '../../../public/1-Taco de birria.jpg';
       const data = await res.json();
 
       if (!data.success) {
-        errorMsg.textContent = data.error || "Error al iniciar sesión";
+        const messages: Record<string, string> = {
+          INVALID_CREDENTIALS: "Correo o contraseña incorrectos. Verifica tus datos e intenta de nuevo.",
+        };
+        errorMsg.textContent = messages[data.error] || "Error al iniciar sesión";
         showModal(errorModal);
         return;
       }

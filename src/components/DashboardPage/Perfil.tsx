@@ -21,7 +21,7 @@ export default function Perfil() {
       console.log(token);
 
       try {
-        const response = await fetch("http://localhost:4321/api/auth/me", {
+        const response = await fetch("/api/auth/me", {
           headers: {
             Authorization: `Bearer ${token}`,
           },

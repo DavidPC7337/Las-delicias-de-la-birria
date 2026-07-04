@@ -18,7 +18,7 @@ export default function AdminDirections() {
         return;
       }
       try {
-        const res = await fetch("http://localhost:4321/api/auth/me", {
+        const res = await fetch("/api/auth/me", {
           headers: { Authorization: `Bearer ${token}` },
         });
         const result = await res.json();
@@ -42,7 +42,7 @@ export default function AdminDirections() {
 
     try {
       const res = await fetch(
-        `http://localhost:4321/api/clients/${clientId}/address/main`,
+        `/api/clients/${clientId}/address/main`,
         {
           method: "PATCH",
           headers: {
@@ -82,7 +82,7 @@ export default function AdminDirections() {
 
     try {
       const res = await fetch(
-        `http://localhost:4321/api/clients/${clientId}/address/${deleteConfirmId}`,
+        `/api/clients/${clientId}/address/${deleteConfirmId}`,
         {
           method: "DELETE",
           headers: { Authorization: `Bearer ${token}` },

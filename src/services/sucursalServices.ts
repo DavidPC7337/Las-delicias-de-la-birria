@@ -11,6 +11,7 @@ import {
 import { findEmpresaById } from "../repositories/empresaRepository";
 import {
   findMultimediaBySucursalId,
+  insertSucursalMultimedia,
   deleteMultimediaBySucursalId,
 } from "../repositories/sucursalMultimediaRepository";
 import type { ServiceResponse } from "../types/serviceResponsesTypes";
@@ -69,36 +70,88 @@ export const createSucursal = async (
     codigoPostal: string;
     urlMaps?: string | null;
     estaActiva?: boolean;
+    multimedia?: {
+      urlRecurso: string;
+      nombre: string;
+      tipoArchivo: string;
+      altText?: string | null;
+      esPrincipal?: boolean;
+    }[];
   },
   userId: number,
 ): Promise<SucursalDTO> => {
+  const multimediaInput = data.multimedia ?? [];
+
   const sucursal = await insertSucursal({
-    ...data,
+    idEmpresa: data.idEmpresa,
+    nombre: data.nombre,
+    whatsapp: data.whatsapp,
+    calle: data.calle,
+    colonia: data.colonia,
+    codigoPostal: data.codigoPostal,
+    urlMaps: data.urlMaps ?? null,
+    estaActiva: data.estaActiva ?? true,
     createUserId: userId,
     updateUserId: userId,
   });
 
+  if (multimediaInput.length > 0) {
+    for (const mm of multimediaInput) {
+      await insertSucursalMultimedia({
+        idSucursal: sucursal.idSucursal,
+        nombre: mm.nombre,
+        tipoArchivo: mm.tipoArchivo,
+        urlRecurso: mm.urlRecurso,
+        altText: mm.altText ?? null,
+        esPrincipal: mm.esPrincipal ?? multimediaInput.length === 1,
+        createUserId: userId,
+        updateUserId: userId,
+      });
+    }
+  }
+
   const empresa = await findEmpresaById(sucursal.idEmpresa);
-  return toSucursalDTO({ ...sucursal, empresas: empresa, multimedia: [] });
+  const multimedia = await findMultimediaBySucursalId(sucursal.idSucursal);
+  return toSucursalDTO({ ...sucursal, empresas: empresa, multimedia });
 };
 
 export const updateSucursal = async (
   id: number,
-  data: Record<string, unknown>,
+  data: any,
 ): Promise<ServiceResponse<SucursalDTO>> => {
   const existing = await findSucursalById(id);
   if (!existing) {
     return { success: false, error: "SUCURSAL_NOT_FOUND" };
   }
 
-  const updated = await updateSucursalById(id, data);
+  const { multimedia: multimediaInput, ...sucursalData } = data;
+
+  const updated = await updateSucursalById(id, sucursalData);
   if (!updated) {
     return { success: false, error: "SUCURSAL_NOT_FOUND" };
   }
 
-  const enriched = await enrichWithMultimedia(updated);
+  if (multimediaInput !== undefined) {
+    await deleteMultimediaBySucursalId(id);
+    if (Array.isArray(multimediaInput) && multimediaInput.length > 0) {
+      for (const mm of multimediaInput) {
+        await insertSucursalMultimedia({
+          idSucursal: id,
+          nombre: mm.nombre,
+          tipoArchivo: mm.tipoArchivo,
+          urlRecurso: mm.urlRecurso,
+          altText: mm.altText ?? null,
+          esPrincipal: mm.esPrincipal ?? multimediaInput.length === 1,
+          createUserId: data.updateUserId ?? existing.createUserId,
+          updateUserId: data.updateUserId ?? existing.updateUserId,
+        });
+      }
+    }
+  }
+
+  const multimedia = await findMultimediaBySucursalId(id);
   const empresa = await findEmpresaById(updated.idEmpresa);
-  return { success: true, data: toSucursalDTO({ ...enriched, empresas: empresa }) };
+  return { success: true, data: toSucursalDTO({ ...updated, empresas: empresa, multimedia }) };
 };
 
 export const deleteSucursal = async (

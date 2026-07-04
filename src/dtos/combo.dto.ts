@@ -6,6 +6,17 @@ export type ComboDetalleDTO = {
   idProducto: number;
   nombreProducto: string;
   cantidad: number;
+  toppingGroups?: {
+    idGrupo: number;
+    nombre: string;
+    descripcion: string | null;
+    maxSeleccionados: number;
+    toppings: {
+      idTopping: number;
+      nombre: string;
+      precioExtra: string;
+    }[];
+  }[];
 };
 
 export type ComboDTO = {

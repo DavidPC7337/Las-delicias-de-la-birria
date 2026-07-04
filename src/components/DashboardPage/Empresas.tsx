@@ -1,5 +1,13 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+
+type SucursalMultimedia = {
+  idSucursalMultimedia: number;
+  idSucursal: number;
+  urlRecurso: string;
+  altText: string | null;
+  esPrincipal: boolean;
+};
 
 type Sucursal = {
   idSucursal: number;
@@ -13,6 +21,7 @@ type Sucursal = {
   codigoPostal: string;
   urlMaps: string | null;
   estaActiva: boolean;
+  multimedia?: SucursalMultimedia[];
 };
 
 type Empresa = {
@@ -172,6 +181,13 @@ export default function Empresas() {
   const [errorModal, setErrorModal] = useState({ open: false, message: "" });
   const [confirmDelete, setConfirmDelete] = useState<{ type: "empresa" | "sucursal"; id: number } | null>(null);
 
+  const [imagenFiles, setImagenFiles] = useState<File[]>([]);
+  const [existingMultimedia, setExistingMultimedia] = useState<SucursalMultimedia[]>([]);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const [selectedSucursal, setSelectedSucursal] = useState<Sucursal | null>(null);
+  const [sucursalCarouselIndex, setSucursalCarouselIndex] = useState(0);
+
   const toggleExpand = (id: number) => {
     setExpandedId(expandedId === id ? null : id);
   };
@@ -223,6 +239,8 @@ export default function Empresas() {
     setSColonia("");
     setSCp("");
     setSUrlMaps("");
+    setImagenFiles([]);
+    setExistingMultimedia([]);
     setSucursalModal(true);
   };
 
@@ -236,6 +254,8 @@ export default function Empresas() {
     setSColonia(s.colonia);
     setSCp(s.codigoPostal);
     setSUrlMaps(s.urlMaps ?? "");
+    setImagenFiles([]);
+    setExistingMultimedia(s.multimedia ?? []);
     setSucursalModal(true);
   };
 
@@ -278,6 +298,31 @@ export default function Empresas() {
     setSubmitting(true);
     try {
       const token = localStorage.getItem("token");
+
+      let multimedia: { urlRecurso: string; nombre: string; tipoArchivo: string; esPrincipal: boolean }[] | undefined;
+
+      if (imagenFiles.length > 0) {
+        multimedia = [];
+        for (const file of imagenFiles) {
+          const uploadForm = new FormData();
+          uploadForm.append("image", file);
+          const uploadRes = await fetch("/api/upload", {
+            method: "POST",
+            headers: { Authorization: `Bearer ${token}` },
+            body: uploadForm,
+          });
+          const uploadJson = await uploadRes.json();
+          if (!uploadRes.ok || !uploadJson.success) {
+            setErrorModal({ open: true, message: "Error al subir imagen" });
+            return;
+          }
+          multimedia.push({ urlRecurso: uploadJson.data.url, nombre: file.name, tipoArchivo: "Imagen", esPrincipal: false });
+        }
+        if (multimedia.length > 0) multimedia[0].esPrincipal = true;
+      } else if (sucursalMode === "edit") {
+        multimedia = undefined;
+      }
+
       const url = sucursalMode === "edit" ? `/api/sucursales/${editSucursalId}` : "/api/sucursales";
       const method = sucursalMode === "edit" ? "PATCH" : "POST";
       const body: Record<string, unknown> = {
@@ -289,6 +334,7 @@ export default function Empresas() {
         codigoPostal: sCp.trim(),
       };
       if (sUrlMaps.trim()) body.urlMaps = sUrlMaps.trim();
+      if (multimedia !== undefined) body.multimedia = multimedia;
       const res = await fetch(url, {
         method,
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
@@ -456,9 +502,21 @@ export default function Empresas() {
                     )}
                     <div className="space-y-2">
                       {empresa.sucursales?.map((s) => (
-                        <div key={s.idSucursal} className="flex items-center justify-between bg-white rounded-xl px-4 py-3 border border-gray-200">
+                        <div
+                          key={s.idSucursal}
+                          onClick={() => { setSelectedSucursal(s); setSucursalCarouselIndex(0); }}
+                          className="flex items-center justify-between bg-white rounded-xl px-4 py-3 border border-gray-200 cursor-pointer hover:border-brand-red/30 hover:shadow-md transition-all"
+                        >
                           <div className="flex items-center gap-3">
-                            <div className={`w-2 h-2 rounded-full ${s.estaActiva ? "bg-green-500" : "bg-gray-300"}`} />
+                            <div className={`w-2 h-2 rounded-full shrink-0 ${s.estaActiva ? "bg-green-500" : "bg-gray-300"}`} />
+                            {(s.multimedia?.length ?? 0) > 0 && (
+                              <img
+                                src={s.multimedia!.find((m) => m.esPrincipal)?.urlRecurso ?? s.multimedia![0].urlRecurso}
+                                alt={s.multimedia!.find((m) => m.esPrincipal)?.altText ?? s.nombre}
+                                className="w-10 h-10 rounded-lg object-cover shrink-0"
+                                onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
+                              />
+                            )}
                             <div>
                               <p className="text-sm font-bold text-black">{s.nombre}</p>
                               <p className="text-xs text-gray-500 font-semibold">{s.whatsapp}</p>
@@ -466,7 +524,7 @@ export default function Empresas() {
                           </div>
                           <div className="flex items-center gap-1">
                             <button
-                              onClick={() => openEditSucursal(s)}
+                              onClick={(e) => { e.stopPropagation(); openEditSucursal(s); }}
                               className="p-1.5 text-gray-400 hover:text-black transition-colors"
                             >
                               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
@@ -474,7 +532,7 @@ export default function Empresas() {
                               </svg>
                             </button>
                             <button
-                              onClick={() => setConfirmDelete({ type: "sucursal", id: s.idSucursal })}
+                              onClick={(e) => { e.stopPropagation(); setConfirmDelete({ type: "sucursal", id: s.idSucursal }); }}
                               className="p-1.5 text-gray-400 hover:text-red-600 transition-colors"
                             >
                               <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
@@ -518,6 +576,76 @@ export default function Empresas() {
           <Field label="Colonia" value={sColonia} onChange={setSColonia} required maxLength={100} />
           <Field label="Código Postal" value={sCp} onChange={setSCp} required maxLength={10} />
           <Field label="URL Maps" value={sUrlMaps} onChange={setSUrlMaps} placeholder="https://maps.google.com/..." />
+
+          <div className="space-y-1.5">
+            <label className="text-[11px] font-black text-black uppercase tracking-wider">
+              Imágenes {sucursalMode === "edit" && existingMultimedia.length > 0 ? `(${existingMultimedia.length} existentes)` : ""}
+            </label>
+            <label className="flex flex-col items-center justify-center w-full py-6 rounded-2xl border-2 border-dashed border-gray-200 bg-gray-50/30 cursor-pointer hover:border-brand-red/40 hover:bg-brand-red/5 transition-all group">
+              {imagenFiles.length > 0 ? (
+                <div className="flex flex-col items-center gap-2">
+                  <svg className="w-6 h-6 text-green-500" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span className="text-xs font-bold text-gray-600">{imagenFiles.length} archivo(s) seleccionado(s)</span>
+                </div>
+              ) : (
+                <div className="flex flex-col items-center gap-2">
+                  <svg className="w-6 h-6 text-gray-300 group-hover:text-brand-red/60 transition-colors" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.41a2.25 2.25 0 013.182 0l2.909 2.91m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                  </svg>
+                  <span className="text-xs font-bold text-gray-400 group-hover:text-brand-red/60 transition-colors">
+                    {sucursalMode === "create" ? "Seleccionar imágenes" : "Agregar más imágenes"}
+                  </span>
+                  <span className="text-[10px] text-gray-300 font-semibold">PNG, JPG, WebP — máx 5MB c/u</span>
+                </div>
+              )}
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                multiple
+                className="hidden"
+                onChange={(e) => {
+                  const files = e.target.files;
+                  if (files) setImagenFiles(Array.from(files));
+                }}
+              />
+            </label>
+
+            {imagenFiles.length > 0 && (
+              <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 mt-2">
+                {imagenFiles.map((file, i) => (
+                  <div key={i} className="relative group rounded-xl overflow-hidden border border-gray-200">
+                    <img src={URL.createObjectURL(file)} alt={file.name} className="w-full h-20 object-cover" />
+                    <button
+                      type="button"
+                      onClick={() => setImagenFiles(imagenFiles.filter((_, idx) => idx !== i))}
+                      className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
+                      <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" strokeWidth={3} stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {sucursalMode === "edit" && existingMultimedia.length > 0 && (
+              <div className="mt-2">
+                <p className="text-[10px] font-semibold text-gray-400 mb-2">Imágenes actuales (se mantendrán si no se suben nuevas):</p>
+                <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
+                  {existingMultimedia.map((mm, i) => (
+                    <div key={i} className="relative rounded-xl overflow-hidden border border-gray-200">
+                      <img src={mm.urlRecurso} alt={mm.altText ?? ""} className="w-full h-20 object-cover" />
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
           <div className="flex gap-3 pt-2">
             <button type="button" onClick={() => setSucursalModal(false)} className="flex-1 px-4 py-2.5 border border-gray-200 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-50 transition-colors">
               Cancelar
@@ -528,6 +656,170 @@ export default function Empresas() {
           </div>
         </form>
       </Modal>
+
+      {/* Detail modal */}
+      <AnimatePresence>
+        {selectedSucursal && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm"
+            onClick={() => setSelectedSucursal(null)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.92, y: 30 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.92, y: 30 }}
+              transition={{ type: "spring", duration: 0.5 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-gray-200/60 overflow-hidden"
+            >
+              <div className="absolute top-0 right-0 w-56 h-56 bg-brand-red/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4 pointer-events-none" />
+              <div className="absolute bottom-0 left-0 w-48 h-48 bg-brand-orange/5 rounded-full blur-3xl translate-y-1/3 -translate-x-1/4 pointer-events-none" />
+
+              <div className="relative">
+                <div className="relative h-52 overflow-hidden bg-gray-50">
+                  {selectedSucursal.multimedia && selectedSucursal.multimedia.length > 0 ? (
+                    <>
+                      <AnimatePresence mode="wait">
+                        <motion.img
+                          key={sucursalCarouselIndex}
+                          src={selectedSucursal.multimedia[sucursalCarouselIndex].urlRecurso}
+                          alt={selectedSucursal.multimedia[sucursalCarouselIndex].altText ?? ""}
+                          className="w-full h-full object-cover absolute"
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          exit={{ opacity: 0 }}
+                          transition={{ duration: 0.3 }}
+                        />
+                      </AnimatePresence>
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
+                      {selectedSucursal.multimedia.length > 1 && (
+                        <>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSucursalCarouselIndex((prev) => (prev === 0 ? selectedSucursal.multimedia!.length - 1 : prev - 1));
+                            }}
+                            className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center text-gray-700 hover:bg-white transition-all shadow-lg z-10"
+                          >
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                            </svg>
+                          </button>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSucursalCarouselIndex((prev) => (prev === selectedSucursal.multimedia!.length - 1 ? 0 : prev + 1));
+                            }}
+                            className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center text-gray-700 hover:bg-white transition-all shadow-lg z-10"
+                          >
+                            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor">
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                            </svg>
+                          </button>
+                          <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 z-10">
+                            {selectedSucursal.multimedia.map((_, i) => (
+                              <button
+                                key={i}
+                                onClick={(e) => { e.stopPropagation(); setSucursalCarouselIndex(i); }}
+                                className={`w-2 h-2 rounded-full transition-all ${i === sucursalCarouselIndex ? "bg-white w-4" : "bg-white/50"}`}
+                              />
+                            ))}
+                          </div>
+                        </>
+                      )}
+                    </>
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center">
+                      <svg className="w-16 h-16 text-gray-300" fill="none" viewBox="0 0 24 24" strokeWidth={1} stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" />
+                      </svg>
+                    </div>
+                  )}
+                  <button
+                    onClick={() => setSelectedSucursal(null)}
+                    className="absolute top-4 left-4 z-20 w-9 h-9 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center text-gray-600 hover:text-gray-900 transition-all shadow-lg"
+                  >
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+
+                <div className="relative px-6 pb-6 -mt-6 z-20">
+                  <div className="bg-white rounded-2xl shadow-xl border border-gray-200/60 p-5 space-y-4">
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex-1 min-w-0">
+                        <h3 className="text-lg font-black text-black leading-tight break-words">
+                          {selectedSucursal.nombre}
+                        </h3>
+                        <div className="w-8 h-0.5 bg-brand-red rounded-full mt-2" />
+                      </div>
+                      <span className={`shrink-0 text-[11px] font-black px-3 py-1.5 rounded-xl ${
+                        selectedSucursal.estaActiva
+                          ? "bg-green-100 text-green-700"
+                          : "bg-gray-100 text-gray-500"
+                      }`}>
+                        {selectedSucursal.estaActiva ? "Activa" : "Inactiva"}
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-3 text-[11px]">
+                      <div className="bg-gray-50 rounded-xl p-3">
+                        <p className="text-gray-400 font-bold uppercase tracking-wider mb-0.5">WhatsApp</p>
+                        <p className="font-black text-black">{selectedSucursal.whatsapp}</p>
+                      </div>
+                      <div className="bg-gray-50 rounded-xl p-3">
+                        <p className="text-gray-400 font-bold uppercase tracking-wider mb-0.5">Colonia</p>
+                        <p className="font-black text-black">{selectedSucursal.colonia}</p>
+                      </div>
+                      <div className="bg-gray-50 rounded-xl p-3 col-span-2">
+                        <p className="text-gray-400 font-bold uppercase tracking-wider mb-0.5">Dirección</p>
+                        <p className="font-black text-black">{selectedSucursal.calle}</p>
+                      </div>
+                      {selectedSucursal.codigoPostal && (
+                        <div className="bg-gray-50 rounded-xl p-3">
+                          <p className="text-gray-400 font-bold uppercase tracking-wider mb-0.5">C.P.</p>
+                          <p className="font-black text-black">{selectedSucursal.codigoPostal}</p>
+                        </div>
+                      )}
+                      {selectedSucursal.urlMaps && (
+                        <div className="bg-gray-50 rounded-xl p-3">
+                          <p className="text-gray-400 font-bold uppercase tracking-wider mb-0.5">Ubicación</p>
+                          <a href={selectedSucursal.urlMaps} target="_blank" rel="noopener noreferrer" className="font-black text-brand-red hover:underline text-xs">Ver en Maps</a>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex gap-3 pt-1">
+                      <button
+                        onClick={() => { setSelectedSucursal(null); openEditSucursal(selectedSucursal); }}
+                        className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 bg-black text-white text-[11px] font-black uppercase tracking-wider rounded-xl hover:bg-gray-800 transition-colors"
+                      >
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
+                        </svg>
+                        Editar
+                      </button>
+                      <button
+                        onClick={() => { setSelectedSucursal(null); setConfirmDelete({ type: "sucursal", id: selectedSucursal.idSucursal }); }}
+                        className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 bg-red-50 text-brand-red text-[11px] font-black uppercase tracking-wider rounded-xl hover:bg-red-100 transition-colors"
+                      >
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                        </svg>
+                        Eliminar
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <SuccessModal
         open={successModal.open}

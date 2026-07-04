@@ -1,5 +1,13 @@
 import { z } from "zod";
 
+const multimediaSchema = z.array(z.object({
+  urlRecurso: z.string().min(1, "La URL del recurso es requerida"),
+  nombre: z.string().min(1, "El nombre es requerido"),
+  tipoArchivo: z.string().min(1),
+  altText: z.string().optional().nullable(),
+  esPrincipal: z.boolean().optional(),
+})).optional();
+
 export const createSucursalSchema = z.object({
   idEmpresa: z.number().int().positive("La empresa es requerida"),
   nombre: z
@@ -33,6 +41,7 @@ export const createSucursalSchema = z.object({
     .optional()
     .nullable(),
   estaActiva: z.boolean().optional(),
+  multimedia: multimediaSchema,
 });
 
 export const updateSucursalSchema = z.object({
@@ -73,4 +82,5 @@ export const updateSucursalSchema = z.object({
     .optional()
     .nullable(),
   estaActiva: z.boolean().optional(),
+  multimedia: multimediaSchema,
 });
