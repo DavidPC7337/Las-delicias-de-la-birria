@@ -49,8 +49,8 @@ export const POST: APIRoute = async ({ request }) => {
 
   const { items, tipoEntrega, nombre, telefono, direccion } = resultSchema.data;
 
-  const guestNombre = nombre.trim() || "Invitado";
-  const guestTelefono = telefono?.trim() || "0000000000";
+  const guestNombre = nombre.trim();
+  const guestTelefono = telefono.trim();
   const guestEmail = `invitado_${Date.now()}_${Math.random().toString(36).substring(2, 6)}@temp.com`;
   const tempPassword = await bcrypt.hash(Math.random().toString(36), 10);
 

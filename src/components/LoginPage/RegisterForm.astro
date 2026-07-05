@@ -227,8 +227,8 @@ import TacoBirria from '../../../public/1-Taco de birria.jpg';
       const data = await res.json();
 
       if (!data.success) {
-        if (data.error === "VALIDATION_ERROR" && Array.isArray(data.details)) {
-          errorMsg.textContent = data.details.map((d: any) => d.message).join(". ");
+        if (data.error === "VALIDATION_ERROR" && Array.isArray(data.details) && data.details.length > 0) {
+          errorMsg.textContent = data.details[0].message;
         } else if (data.error === "TOO_MANY_REQUESTS") {
           errorMsg.textContent = typeof data.details === "string" ? data.details : "Demasiados registros. Intenta de nuevo en 10 minutos.";
         } else {

@@ -132,6 +132,26 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
   </div>
 </div>
 
+<!-- Error modal -->
+<div
+  id="error-modal"
+  class="fixed inset-0 z-[90] flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-200"
+  style="background: rgba(0,0,0,0.6)"
+>
+  <div class="bg-white rounded-2xl w-[90%] max-w-sm p-6 text-center shadow-2xl">
+    <div class="w-14 h-14 bg-red-50 rounded-full flex items-center justify-center mx-auto mb-4">
+      <svg class="w-7 h-7 text-brand-red" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z"/>
+      </svg>
+    </div>
+    <h3 class="text-lg font-black text-gray-800 uppercase">Error</h3>
+    <p id="error-modal-message" class="text-sm text-gray-500 font-semibold mt-2"></p>
+    <div class="mt-6">
+      <button id="error-modal-ok" class="w-full py-3 rounded-xl bg-brand-red text-sm font-black uppercase text-white hover:bg-red-700 transition-colors cursor-pointer">Aceptar</button>
+    </div>
+  </div>
+</div>
+
 <div
   id="cart-drawer"
   class="fixed top-0 right-0 h-full w-full max-w-md bg-white z-50 shadow-2xl translate-x-full transition-transform duration-300 ease-in-out flex flex-col"
@@ -191,6 +211,10 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
     const clearIdempotencyKey = () => {
       sessionStorage.removeItem('order-idempotency-key')
     }
+
+    const errorModal = document.getElementById('error-modal')
+    const errorModalMessage = document.getElementById('error-modal-message')
+    const errorModalOk = document.getElementById('error-modal-ok')
 
     const overlay = document.getElementById('cart-overlay')
     const drawer = document.getElementById('cart-drawer')
@@ -360,6 +384,17 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
       confirmModal.classList.remove('opacity-100')
     }
 
+    const showErrorModal = (message) => {
+      if (errorModalMessage) errorModalMessage.textContent = message
+      errorModal.classList.remove('opacity-0', 'pointer-events-none')
+      errorModal.classList.add('opacity-100')
+    }
+
+    const hideErrorModal = () => {
+      errorModal.classList.add('opacity-0', 'pointer-events-none')
+      errorModal.classList.remove('opacity-100')
+    }
+
     const showGuestModal = () => {
       if (guestPrompt) guestPrompt.classList.remove('hidden')
       if (guestForm) guestForm.classList.add('hidden')
@@ -447,7 +482,7 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
         window.location.href = '/client?tab=pedidos'
       } catch (err) {
         console.error('Error al crear pedido:', err)
-        alert('Error: ' + err.message)
+        showErrorModal(err.message)
         confirmOrderBtn.textContent = 'Confirmar Orden'
         confirmOrderBtn.disabled = false
       }
@@ -513,8 +548,7 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
       try { result = JSON.parse(text) } catch { result = { success: false, error: text } }
       if (!result.success) {
         console.error('API error:', res.status, result)
-        const msgs = result.details ? result.details.map(i => i.message || JSON.stringify(i)).join(', ') : ''
-        throw new Error(result.error + (msgs ? ': ' + msgs : ''))
+        throw new Error(friendlyError(result))
       }
       return result.data
     }
@@ -522,7 +556,7 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
     const handleConfirmOrder = async () => {
       const cart = getCart()
       if (cart.length === 0) {
-        alert('Agrega productos al carrito antes de confirmar.')
+        showErrorModal('Agrega productos al carrito antes de confirmar.')
         return
       }
 
@@ -554,7 +588,7 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
         window.location.href = '/client?tab=pedidos'
       } catch (err) {
         console.error('Error al crear pedido:', err)
-        alert('Error: ' + err.message)
+        showErrorModal(err.message)
         confirmOrderBtn.textContent = 'Confirmar Orden'
         confirmOrderBtn.disabled = false
       }
@@ -602,11 +636,36 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
       )
     }
 
+    const normalizeCartItem = (item) => ({
+      ...item,
+      id: Number(item.id) || 0,
+      price: Number(item.price) || 0,
+      quantity: Number(item.quantity) || 1,
+      selectedToppings: (item.selectedToppings || []).map(t => ({
+        ...t,
+        idTopping: Number(t.idTopping) || 0,
+        precioExtra: Number(t.precioExtra) || 0,
+      })),
+    })
+
+    const friendlyError = (apiResult) => {
+      if (!apiResult.details || !Array.isArray(apiResult.details) || apiResult.details.length === 0) return apiResult.error || 'Error desconocido'
+
+      const first = apiResult.details[0]
+      const raw = first.path || []
+      let field = raw
+        .map(seg => (typeof seg === 'number' ? `Producto #${seg + 1}` : seg))
+        .filter(seg => seg !== 'items')
+        .join(' → ') || 'General'
+      let msg = first.message || 'Error de validación'
+      return msg
+    }
+
     const handleGuestConfirm = async () => {
       const cart = getCart()
       if (cart.length === 0) return
 
-      const name = guestName?.value?.trim() || 'Invitado'
+      const name = guestName?.value?.trim() || ''
       const phone = guestPhone?.value?.trim() || ''
       const street = guestStreet?.value?.trim() || ''
       const ext = guestExt?.value?.trim() || ''
@@ -614,8 +673,32 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
       const neighborhood = guestNeighborhood?.value?.trim() || ''
       const zip = guestZip?.value?.trim() || ''
 
-      if (!street || !ext || !neighborhood) {
-        alert('Por favor completa la dirección de entrega')
+      if (!name) {
+        showErrorModal('El nombre es requerido')
+        return
+      }
+      if (name.length < 3) {
+        showErrorModal('El nombre debe tener al menos 3 caracteres')
+        return
+      }
+      if (!phone) {
+        showErrorModal('El teléfono es requerido')
+        return
+      }
+      if (phone.length < 10) {
+        showErrorModal('El teléfono debe tener al menos 10 dígitos')
+        return
+      }
+      if (!street) {
+        showErrorModal('La calle es requerida')
+        return
+      }
+      if (!ext) {
+        showErrorModal('El número exterior es requerido')
+        return
+      }
+      if (!neighborhood) {
+        showErrorModal('La colonia es requerida')
         return
       }
 
@@ -623,25 +706,29 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
         guestConfirmBtn.textContent = 'Procesando...'
         guestConfirmBtn.disabled = true
 
+        const guestBody = {
+          items: cart.map(normalizeCartItem),
+          tipoEntrega: 'Domicilio',
+          nombre: name,
+          telefono: phone,
+          direccion: {
+            calle: street,
+            numeroExterior: ext,
+            numeroInterior: intValue || undefined,
+            colonia: neighborhood,
+            codigoPostal: zip || undefined,
+          },
+        }
+
         const res = await fetch('/api/orders/guest', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idempotencyKey() },
-          body: JSON.stringify({
-            items: cart,
-            tipoEntrega: 'A Domicilio',
-            nombre: name,
-            telefono: phone,
-            direccion: {
-              calle: street,
-              numeroExterior: ext,
-              numeroInterior: intValue || undefined,
-              colonia: neighborhood,
-              codigoPostal: zip || undefined,
-            },
-          }),
+          body: JSON.stringify(guestBody),
         })
         const result = await res.json()
-        if (!result.success) throw new Error(result.error || 'ERROR')
+        if (!result.success) {
+          throw new Error(friendlyError(result))
+        }
 
         const { order } = result.data
         localStorage.removeItem('las-delicias-cart')
@@ -659,7 +746,7 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
         guestConfirmBtn.disabled = false
       } catch (err) {
         console.error('Error al procesar pedido invitado:', err)
-        alert('Error: ' + err.message)
+        showErrorModal(err.message)
         guestConfirmBtn.textContent = 'Confirmar Pedido'
         guestConfirmBtn.disabled = false
       }
@@ -677,6 +764,8 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
     })
 
     confirmOrderBtn?.addEventListener('click', handleConfirmOrder)
+    errorModalOk?.addEventListener('click', hideErrorModal)
+
     guestContinueBtn?.addEventListener('click', handleGuestContinue)
     guestConfirmBtn?.addEventListener('click', handleGuestConfirm)
     guestCloseBtn?.addEventListener('click', hideGuestModal)

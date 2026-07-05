@@ -89,6 +89,6 @@ export const guestOrderSchema = z.object({
   items: z.array(guestItemSchema).min(1, "Debe agregar al menos un producto"),
   tipoEntrega: z.string().default("A Domicilio"),
   nombre: z.string().min(1, "El nombre es requerido").max(100),
-  telefono: z.string().min(7, "El teléfono debe tener al menos 7 dígitos").max(15).optional(),
+  telefono: z.string().min(10, "El teléfono debe tener al menos 10 dígitos").max(15),
   direccion: guestDireccionSchema,
 });
