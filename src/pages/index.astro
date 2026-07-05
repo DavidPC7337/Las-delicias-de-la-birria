@@ -7,11 +7,12 @@ import GallerySection from "../components/IndexPage/GallerySection.astro"
 ---
 
 <BaseLayout 
-	title="Home" 
-	description="Main page of 'Las Delicias de la Birria'. You can scroll down and see what's new."
+	title="Las Delicias de la Birria - Birria Auténtica desde 1985"
+	description="Las Delicias de la Birria: Tradición mexicana desde 1985. Birria, tacos, tortas, quesabirrias y más. Ordena en línea y disfruta el sabor auténtico."
+	preloadHero="/10-PlatoBirria.jpg"
 >
 	<IndexHero 
-		client:load
+		client:idle
 	/>
 	<AboutSection/>
 	<MenuSection/>

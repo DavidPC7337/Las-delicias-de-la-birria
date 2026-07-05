@@ -3,7 +3,7 @@ import { productos, categorias } from "../db/schemas";
 import { eq } from "drizzle-orm";
 
 export const findAllProducts = async () => {
-  return await db
+  return db
     .select()
     .from(productos)
     .leftJoin(categorias, eq(productos.idCategoria, categorias.idCategoria));
@@ -26,7 +26,6 @@ export const insertProduct = async (data: {
   gramaje?: string | null;
   precio: string;
   vigenciaHasta?: string | null;
-  imagen?: string | null;
   createUserId: number;
   updateUserId: number;
 }) => {
@@ -35,7 +34,7 @@ export const insertProduct = async (data: {
   return product;
 };
 
-export const updateProductById = async (id: number, data: any) => {
+export const updateProductById = async (id: number, data: Record<string, unknown>) => {
   const [updated] = await db
     .update(productos)
     .set(data)

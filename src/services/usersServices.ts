@@ -11,7 +11,7 @@ import type { UserDTO } from "../dtos/user.dto";
 import { toUserDTO } from "../mappers/user.mapper";
 
 export const getUsers = async () => {
-  return await findAllUsers();
+  return findAllUsers();
 };
 
 export const createUser = async (data: {
@@ -22,7 +22,7 @@ export const createUser = async (data: {
 }) => {
   const passwordHash = await bcrypt.hash(data.password, 10);
 
-  return await insertUser({
+  return insertUser({
     nombre: data.nombre,
     correo: data.correo,
     passwordHash,
@@ -56,7 +56,6 @@ export const updatePasswordForUser = async (
   },
 ) => {
   const user = await findUserById(id);
-  console.log();
 
   if (!user) {
     return { success: false, error: "USER_NOT_FOUND" };
@@ -78,7 +77,7 @@ export const getUserById = async (id: number) => {
 
 export const updateUserData = async (
   id: number,
-  data: any,
+  data: Record<string, unknown>,
 ): Promise<ServiceResponse<UserDTO>> => {
   const user = await findUserById(id);
 

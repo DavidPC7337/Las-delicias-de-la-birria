@@ -6,7 +6,19 @@ import { roleMiddleware } from "../../../middlewares/rolMiddleware";
 import { errorResponse, successResponse } from "../../../lib/safeResponse";
 import { toUserDTO } from "../../../mappers/user.mapper";
 
-export const GET: APIRoute = async ({ params }) => {
+export const GET: APIRoute = async ({ request, params }) => {
+  const auth = authMiddleware(request);
+  if (!auth.valid) {
+    return new Response(JSON.stringify(errorResponse(auth.error)), {
+      status: 401,
+    });
+  }
+  if (!roleMiddleware(auth.payload, ["Administrador"])) {
+    return new Response(JSON.stringify(errorResponse("FORBIDDEN")), {
+      status: 403,
+    });
+  }
+
   const id = Number(params.id);
 
   if (isNaN(id)) {

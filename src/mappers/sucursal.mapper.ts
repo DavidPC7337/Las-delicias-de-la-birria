@@ -1,7 +1,32 @@
 import type { SucursalDTO } from "../dtos/sucursal.dto";
 import type { SucursalMultimediaDTO } from "../dtos/sucursalMultimedia.dto";
 
-const toMultimediaDTO = (mm: any): SucursalMultimediaDTO => ({
+export type SucursalMultimediaRow = {
+  idSucursalMultimedia: number;
+  idSucursal: number;
+  nombre: string;
+  descripcion: string | null;
+  tipoArchivo: string;
+  urlRecurso: string;
+  altText: string | null;
+  esPrincipal: boolean;
+};
+
+export type SucursalRow = {
+  idSucursal: number;
+  idEmpresa: number;
+  nombre: string;
+  whatsapp: string;
+  calle: string;
+  colonia: string;
+  codigoPostal: string;
+  urlMaps: string | null;
+  estaActiva: boolean;
+  empresas?: { nombreComercial: string } | null;
+  multimedia?: SucursalMultimediaRow[];
+};
+
+const toMultimediaDTO = (mm: SucursalMultimediaRow): SucursalMultimediaDTO => ({
   idSucursalMultimedia: Number(mm.idSucursalMultimedia),
   idSucursal: Number(mm.idSucursal),
   nombre: mm.nombre,
@@ -12,8 +37,8 @@ const toMultimediaDTO = (mm: any): SucursalMultimediaDTO => ({
   esPrincipal: mm.esPrincipal ?? false,
 });
 
-export const toSucursalDTO = (sucursal: any): SucursalDTO => {
-  const multimediaList: any[] = sucursal.multimedia ?? [];
+export const toSucursalDTO = (sucursal: SucursalRow): SucursalDTO => {
+  const multimediaList = sucursal.multimedia ?? [];
 
   return {
     idSucursal: Number(sucursal.idSucursal),

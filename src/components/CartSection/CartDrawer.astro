@@ -196,6 +196,11 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
 </div>
 
 <script>
+  const cloudinaryUrl = (url) => {
+    if (!url || !/^https?:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(url)) return url
+    return url.replace('/image/upload/', '/image/upload/f_auto,q_auto/')
+  }
+
   document.addEventListener('astro:page-load', () => {
     const generateId = () => {
       if (typeof crypto !== 'undefined' && crypto.randomUUID) return crypto.randomUUID()
@@ -295,7 +300,7 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
         const unitPrice = (price + toppingTotal)
         const itemTotal = unitPrice * item.quantity
 
-        const imgSrc = item.image || item.multimedia?.[0]?.url || ''
+        const imgSrc = cloudinaryUrl(item.image || item.multimedia?.[0]?.url || '')
 
         const hasToppings = item.selectedToppings?.length > 0
         const toppingItems = hasToppings
@@ -524,7 +529,15 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
         }
       })
 
-      const body: Record<string, any> = {
+      const body: {
+        idSucursal: number
+        idCliente: number | null
+        tipoEntrega: string
+        numeroComensales: number
+        detalles: typeof detalles
+        idDireccion?: number | null
+        idPromocion?: number | null
+      } = {
         idSucursal: 1,
         idCliente: clientId,
         tipoEntrega,
@@ -544,7 +557,7 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
         body: JSON.stringify(body),
       })
       const text = await res.text()
-      let result
+      let result: Record<string, unknown>
       try { result = JSON.parse(text) } catch { result = { success: false, error: text } }
       if (!result.success) {
         console.error('API error:', res.status, result)

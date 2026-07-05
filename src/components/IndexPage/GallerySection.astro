@@ -1,11 +1,11 @@
 ---
 const galleryImages = [
-  "5-Burrito.jpg",
-  "11-BirriaTorta.jpg",
-  "17-Taco Suadero.jpg",
-  "13-Birria x Kilo.jpg",
-  "25-Torta de Arrachera.jpg",
-  "18-Torta al pastor con queso.jpg",
+  { src: "5-Burrito.jpg", webp: "5-Burrito.webp", alt: "Burrito de birria" },
+  { src: "11-BirriaTorta.jpg", webp: "11-BirriaTorta.webp", alt: "Torta de birria tradicional" },
+  { src: "17-Taco Suadero.jpg", webp: "17-Taco Suadero.webp", alt: "Taco de suadero" },
+  { src: "13-Birria x Kilo.jpg", webp: "13-Birria x Kilo.webp", alt: "Birria por kilo para llevar" },
+  { src: "25-Torta de Arrachera.jpg", webp: "25-Torta de Arrachera.webp", alt: "Torta de arrachera" },
+  { src: "18-Torta al pastor con queso.jpg", webp: "18-Torta al pastor con queso.webp", alt: "Torta al pastor con queso" },
 ];
 ---
 
@@ -28,14 +28,19 @@ const galleryImages = [
     </div>
 
     <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-      {galleryImages.map((src, index) => (
-        <div class="relative overflow-hidden rounded-xl cursor-pointer group transition-all duration-300 hover:scale-105 reveal-scale-in">
-          <img 
-            src={src}
-            alt={`Galería ${index + 1}`}
-            class="w-full h-48 md:h-56 object-cover"
-            loading="lazy"
-          />
+      {galleryImages.map((img, index) => (
+        <div class="relative overflow-hidden rounded-xl cursor-pointer group transition-all duration-300 hover:scale-105 reveal-scale-in aspect-[4/3]">
+          <picture>
+            <source srcset={img.webp} type="image/webp" />
+            <img 
+              src={img.src}
+              alt={img.alt}
+              class="absolute inset-0 w-full h-full object-cover"
+              loading="lazy"
+              width="800"
+              height="600"
+            />
+          </picture>
           <div class="absolute inset-0 bg-brand-red/0 group-hover:bg-brand-red/30 transition-colors duration-300" />
         </div>
       ))}

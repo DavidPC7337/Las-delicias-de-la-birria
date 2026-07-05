@@ -3,7 +3,7 @@ import { comboMultimedia } from "../db/schemas";
 import { eq } from "drizzle-orm";
 
 export const findMultimediaByComboId = async (comboId: number) => {
-  return await db
+  return db
     .select()
     .from(comboMultimedia)
     .where(eq(comboMultimedia.idCombo, comboId));

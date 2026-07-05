@@ -3,7 +3,7 @@ import { usuarios } from "../db/schemas";
 import { eq } from "drizzle-orm";
 
 export const findAllUsers = async () => {
-  return await db.select().from(usuarios);
+  return db.select().from(usuarios);
 };
 
 export const findUserById = async (id: number) => {
@@ -26,7 +26,7 @@ export const insertUser = async (data: {
   return user;
 };
 
-export const updateUserById = async (id: number, data: any) => {
+export const updateUserById = async (id: number, data: Record<string, unknown>) => {
   const [updated] = await db
     .update(usuarios)
     .set(data)
@@ -37,7 +37,7 @@ export const updateUserById = async (id: number, data: any) => {
 };
 
 export const updatePasswordById = async (id: number, passwordHash: string) => {
-  return await db
+  return db
     .update(usuarios)
     .set({
       passwordHash,

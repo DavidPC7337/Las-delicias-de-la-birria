@@ -1,6 +1,17 @@
 import type { AddressDTO } from "../dtos/address.dto";
 
-export const mapAddress = (addr: any): AddressDTO => {
+export const mapAddress = (addr: {
+  idDireccion: number;
+  aliasDireccion: string | null;
+  calle: string;
+  numeroExterior: string;
+  numeroInterior: string | null;
+  colonia: string;
+  codigoPostal: string;
+  referencias: string | null;
+  urlMaps: string | null;
+  esPrincipal: boolean;
+}): AddressDTO => {
   return {
     idDireccion: addr.idDireccion,
     aliasDireccion: addr.aliasDireccion,

@@ -3,7 +3,7 @@ import { comboDetalles, productos } from "../db/schemas";
 import { eq } from "drizzle-orm";
 
 export const findDetallesByComboId = async (comboId: number) => {
-  return await db
+  return db
     .select()
     .from(comboDetalles)
     .leftJoin(productos, eq(comboDetalles.idProducto, productos.idProducto))

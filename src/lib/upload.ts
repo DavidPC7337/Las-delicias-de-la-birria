@@ -5,7 +5,7 @@ import path from "path";
 dotenv.config({ path: path.resolve(process.cwd(), ".env") });
 
 const env = (name: string): string | undefined =>
-  process.env[name] || (import.meta as any).env?.[name];
+  process.env[name] || (import.meta as unknown as Record<string, Record<string, string>>).env?.[name];
 
 const getConfig = () => {
   const cloudName = env("CLOUDINARY_CLOUD_NAME");
@@ -41,7 +41,7 @@ export const uploadImage = async (file: File): Promise<string> => {
       },
       (err, result) => {
         if (err) reject(new Error(err.message));
-        else resolve(result!.secure_url);
+        else if (result) resolve(result.secure_url);
       },
     );
     stream.end(buffer);

@@ -1,6 +1,42 @@
 import type { PromocionDTO, PromocionDetalleDTO, PromocionMultimediaDTO } from "../dtos/promocion.dto";
 
-const toMultimediaDTO = (mm: any): PromocionMultimediaDTO => ({
+type PromocionMultimediaRow = {
+  idPromocionMultimedia: number;
+  idPromocion: number;
+  nombre: string;
+  descripcion: string | null;
+  tipoArchivo: string;
+  urlRecurso: string;
+  altText: string | null;
+  esPrincipal: boolean;
+};
+
+type PromocionDetalleRow = {
+  idPromocionDetalle: number;
+  idPromocion: number;
+  idProducto: number | null;
+  idCombo: number | null;
+  cantidad: number;
+  promocionesDetalles?: { idProducto: number | null; idCombo: number | null };
+  productos?: { nombre: string } | null;
+  combos?: { nombre: string } | null;
+  toppingGroups?: unknown;
+};
+
+type PromocionRow = {
+  idPromocion: number;
+  nombre: string;
+  descripcion: string | null;
+  tipoDescuento: string;
+  valorDescuento: string;
+  precioCalculado: string;
+  vigenciaInicio: string;
+  vigenciaFin: string;
+  multimedia?: PromocionMultimediaRow[];
+  detalles?: PromocionDetalleRow[];
+};
+
+const toMultimediaDTO = (mm: PromocionMultimediaRow): PromocionMultimediaDTO => ({
   idPromocionMultimedia: Number(mm.idPromocionMultimedia),
   idPromocion: Number(mm.idPromocion),
   nombre: mm.nombre,
@@ -11,7 +47,7 @@ const toMultimediaDTO = (mm: any): PromocionMultimediaDTO => ({
   esPrincipal: mm.esPrincipal ?? false,
 });
 
-const toDetalleDTO = (det: any): PromocionDetalleDTO => {
+const toDetalleDTO = (det: PromocionDetalleRow): PromocionDetalleDTO => {
   const row = det.promocionesDetalles ?? det;
   const producto = det.productos;
   const combo = det.combos;
@@ -28,9 +64,9 @@ const toDetalleDTO = (det: any): PromocionDetalleDTO => {
   };
 };
 
-export const toPromocionDTO = (promo: any): PromocionDTO => {
-  const multimediaList: any[] = promo.multimedia ?? [];
-  const detallesList: any[] = promo.detalles ?? [];
+export const toPromocionDTO = (promo: PromocionRow): PromocionDTO => {
+  const multimediaList = promo.multimedia ?? [];
+  const detallesList = promo.detalles ?? [];
 
   return {
     id: Number(promo.idPromocion),

@@ -1,19 +1,6 @@
-import type { UserDTO } from "../dtos/user.dto";
+import type { ServiceResponse } from "../types/serviceResponsesTypes";
 
-type ApiSuccess<T> = {
-  success: true;
-  data: T;
-};
-
-type ApiError = {
-  success: false;
-  error: string;
-  details?: unknown;
-};
-
-type ApiResponse<T> = ApiSuccess<T> | ApiError;
-
-export const successResponse = <T>(data: T): ApiResponse<T> => {
+export const successResponse = <T>(data: T): ServiceResponse<T> => {
   return {
     success: true,
     data,
@@ -23,7 +10,7 @@ export const successResponse = <T>(data: T): ApiResponse<T> => {
 export const errorResponse = (
   error: string,
   details?: unknown,
-): ApiResponse<never> => {
+): ServiceResponse<never> => {
   return {
     success: false,
     error,

@@ -1,5 +1,3 @@
-import { motion, AnimatePresence } from "framer-motion";
-
 export default function Sidebar({
   active,
   onNavigate,

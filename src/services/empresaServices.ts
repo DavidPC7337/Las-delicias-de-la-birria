@@ -8,16 +8,13 @@ import {
   updateEmpresaById,
   deleteEmpresaById,
 } from "../repositories/empresaRepository";
-import {
-  findSucursalesByEmpresaId,
-  findSucursalById,
-} from "../repositories/sucursalRepository";
+import { findSucursalesByEmpresaId } from "../repositories/sucursalRepository";
 import type { ServiceResponse } from "../types/serviceResponsesTypes";
 import type { EmpresaDTO } from "../dtos/empresa.dto";
 import { toEmpresaDTO } from "../mappers/empresa.mapper";
 import { toSucursalDTO } from "../mappers/sucursal.mapper";
 
-const enrichWithSucursales = async (empresa: any) => {
+const enrichWithSucursales = async <T extends { idEmpresa: number }>(empresa: T) => {
   const sucursalesRows = await findSucursalesByEmpresaId(empresa.idEmpresa);
 
   const sucursales = await Promise.all(

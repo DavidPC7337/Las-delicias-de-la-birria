@@ -162,7 +162,7 @@ export default function Productos() {
         credentials: "include",
       });
       const json = await res.json();
-      if (json.success) setSelectedGrupoIds(json.data.map((g: any) => g.idGrupo));
+      if (json.success) setSelectedGrupoIds(json.data.map((g: { idGrupo: number }) => g.idGrupo));
     } catch {
       setSelectedGrupoIds([]);
     }
@@ -281,7 +281,7 @@ export default function Productos() {
 
       if (!res.ok || !json.success) {
         if (json.error === "VALIDATION_ERROR" && Array.isArray(json.details)) {
-          const msgs = json.details.map((d: any) => d.message || d.path?.join(".")).join("\n");
+          const msgs = json.details.map((d: { message?: string; path?: string[] }) => d.message || d.path?.join(".")).join("\n");
           showError(msgs);
         } else {
           showError(json.error || `Error al ${editingProduct ? "actualizar" : "crear"} producto`);

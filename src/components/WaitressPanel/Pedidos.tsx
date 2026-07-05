@@ -257,15 +257,18 @@ export default function Pedidos() {
                   >
                     Detalle
                   </button>
-                  {nextStatus[order.estadoOrden] && (
-                    <button
-                      onClick={() => updateStatus(order.id, nextStatus[order.estadoOrden]!)}
-                      disabled={updating === order.id}
-                      className="px-4 py-2 rounded-xl bg-brand-red text-[10px] font-black uppercase text-white hover:bg-red-700 transition-colors disabled:opacity-50"
-                    >
-                      {updating === order.id ? "..." : `→ ${estadoLabels[nextStatus[order.estadoOrden]!]}`}
-                    </button>
-                  )}
+                  {(() => {
+                    const next = nextStatus[order.estadoOrden];
+                    return next ? (
+                      <button
+                        onClick={() => updateStatus(order.id, next)}
+                        disabled={updating === order.id}
+                        className="px-4 py-2 rounded-xl bg-brand-red text-[10px] font-black uppercase text-white hover:bg-red-700 transition-colors disabled:opacity-50"
+                      >
+                        {updating === order.id ? "..." : `→ ${estadoLabels[next]}`}
+                      </button>
+                    ) : null;
+                  })()}
                 </div>
               </div>
             </motion.div>
@@ -379,26 +382,31 @@ export default function Pedidos() {
               </div>
 
               {/* Status update buttons in modal */}
-              <div className="px-6 pb-4 pt-2 bg-gray-50/80 flex gap-2">
-                {nextStatus[selectedOrder.estadoOrden] && (
-                  <button
-                    onClick={() => {
-                      updateStatus(selectedOrder.id, nextStatus[selectedOrder.estadoOrden]!);
-                      setSelectedOrder(null);
-                    }}
-                    disabled={updating === selectedOrder.id}
-                    className="flex-1 py-3 rounded-xl bg-brand-red text-white text-sm font-black uppercase tracking-wider hover:bg-red-700 transition-colors disabled:opacity-50"
-                  >
-                    {updating === selectedOrder.id ? "..." : `Marcar como ${estadoLabels[nextStatus[selectedOrder.estadoOrden]!]}`}
-                  </button>
-                )}
-                <button
-                  onClick={() => setSelectedOrder(null)}
-                  className={`${nextStatus[selectedOrder.estadoOrden] ? "flex-shrink-0 px-4" : "flex-1"} py-3 rounded-xl bg-gray-900 text-white text-sm font-black uppercase tracking-wider hover:bg-gray-800 transition-colors`}
-                >
-                  Cerrar
-                </button>
-              </div>
+              {(() => {
+                const next = nextStatus[selectedOrder.estadoOrden];
+                return (
+                  <div className="px-6 pb-4 pt-2 bg-gray-50/80 flex gap-2">
+                    {next && (
+                      <button
+                        onClick={() => {
+                          updateStatus(selectedOrder.id, next);
+                          setSelectedOrder(null);
+                        }}
+                        disabled={updating === selectedOrder.id}
+                        className="flex-1 py-3 rounded-xl bg-brand-red text-white text-sm font-black uppercase tracking-wider hover:bg-red-700 transition-colors disabled:opacity-50"
+                      >
+                        {updating === selectedOrder.id ? "..." : `Marcar como ${estadoLabels[next]}`}
+                      </button>
+                    )}
+                    <button
+                      onClick={() => setSelectedOrder(null)}
+                      className={`${next ? "flex-shrink-0 px-4" : "flex-1"} py-3 rounded-xl bg-gray-900 text-white text-sm font-black uppercase tracking-wider hover:bg-gray-800 transition-colors`}
+                    >
+                      Cerrar
+                    </button>
+                  </div>
+                );
+              })()}
             </motion.div>
           </motion.div>
         )}

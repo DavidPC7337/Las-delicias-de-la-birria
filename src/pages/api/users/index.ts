@@ -3,8 +3,22 @@ import { getUsers, createUser } from "../../../services/usersServices";
 import { createUserSchema } from "../../../schemas/userSchema";
 import { successResponse, errorResponse } from "../../../lib/safeResponse";
 import { toUserDTO } from "../../../mappers/user.mapper";
+import { authMiddleware } from "../../../middlewares/authMiddleware";
+import { roleMiddleware } from "../../../middlewares/rolMiddleware";
 
-export const GET: APIRoute = async () => {
+export const GET: APIRoute = async ({ request }) => {
+  const auth = authMiddleware(request);
+  if (!auth.valid) {
+    return new Response(JSON.stringify(errorResponse(auth.error)), {
+      status: 401,
+    });
+  }
+  if (!roleMiddleware(auth.payload, ["Administrador"])) {
+    return new Response(JSON.stringify(errorResponse("FORBIDDEN")), {
+      status: 403,
+    });
+  }
+
   const users = await getUsers();
 
   const dtoUsers = users.map(toUserDTO);
@@ -15,6 +29,18 @@ export const GET: APIRoute = async () => {
 };
 
 export const POST: APIRoute = async ({ request }) => {
+  const auth = authMiddleware(request);
+  if (!auth.valid) {
+    return new Response(JSON.stringify(errorResponse(auth.error)), {
+      status: 401,
+    });
+  }
+  if (!roleMiddleware(auth.payload, ["Administrador"])) {
+    return new Response(JSON.stringify(errorResponse("FORBIDDEN")), {
+      status: 403,
+    });
+  }
+
   const body = await request.json();
   const result = createUserSchema.safeParse(body);
 

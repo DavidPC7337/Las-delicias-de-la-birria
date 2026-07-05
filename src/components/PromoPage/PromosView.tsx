@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { addToCart } from "../../lib/cart";
+import { transformCloudinaryUrl, getSrcSet } from "../../lib/cloudinary";
 
 type Multimedia = {
   urlRecurso: string;
@@ -210,10 +211,14 @@ export default function PromosView() {
                     <div className="relative overflow-hidden h-44">
                       {promo.image ? (
                         <img
-                          src={promo.image}
+                          src={transformCloudinaryUrl(promo.image)}
+                          srcSet={getSrcSet(promo.image)}
+                          sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
                           alt={promo.nombre}
                           className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500"
                           loading="lazy"
+                          width="800"
+                          height="600"
                         />
                       ) : (
                         <div className="w-full h-full bg-gradient-to-br from-brand-red/5 to-brand-orange/5 flex items-center justify-center">
@@ -287,7 +292,7 @@ export default function PromosView() {
                           <AnimatePresence mode="wait">
                             <motion.img
                               key={carouselIndex}
-                              src={mmList[carouselIndex].urlRecurso}
+                              src={transformCloudinaryUrl(mmList[carouselIndex].urlRecurso)}
                               alt={mmList[carouselIndex].altText ?? selectedPromo.nombre}
                               className="w-full h-full object-cover absolute"
                               initial={{ opacity: 0 }}
@@ -333,7 +338,7 @@ export default function PromosView() {
                     if (fallbackImg) {
                       return (
                         <>
-                          <img src={fallbackImg} alt={selectedPromo.nombre} className="w-full h-full object-cover" />
+                          <img src={transformCloudinaryUrl(fallbackImg)} alt={selectedPromo.nombre} className="w-full h-full object-cover" />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
                         </>
                       );

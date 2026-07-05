@@ -3,12 +3,12 @@ import { promociones } from "../db/schemas";
 import { eq, and, lte, gte } from "drizzle-orm";
 
 export const findAllPromociones = async () => {
-  return await db.select().from(promociones);
+  return db.select().from(promociones);
 };
 
 export const findActivePromociones = async () => {
   const now = new Date();
-  return await db
+  return db
     .select()
     .from(promociones)
     .where(
@@ -46,7 +46,7 @@ export const insertPromocion = async (data: {
   return promo;
 };
 
-export const updatePromocionById = async (id: number, data: any) => {
+export const updatePromocionById = async (id: number, data: Record<string, unknown>) => {
   const [updated] = await db
     .update(promociones)
     .set(data)

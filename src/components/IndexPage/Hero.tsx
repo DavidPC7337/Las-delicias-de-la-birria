@@ -4,17 +4,22 @@ export const IndexHero = () => {
   return (
     <section className="relative min-h-screen flex items-center justify-center bg-[#e8e8e3] overflow-hidden">
       <div className="absolute inset-0 opacity-15">
-        <img
-          src="/10-PlatoBirria.jpg"
-          alt=""
-          className="w-full h-full object-cover"
-          style={{
-            filter: "blur(8px) brightness(0.45)",
-            transform: "scale(1.2)",
-          }}
-          fetchPriority="high"
-          loading="eager"
-        />
+        <picture>
+          <source srcSet="/10-PlatoBirria.webp" type="image/webp" />
+          <img
+            src="/10-PlatoBirria.jpg"
+            alt=""
+            className="w-full h-full object-cover"
+            style={{
+              filter: "blur(8px) brightness(0.45)",
+              transform: "scale(1.2)",
+            }}
+            fetchPriority="high"
+            loading="eager"
+            width="1920"
+            height="1080"
+          />
+        </picture>
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#e8e8e3]" />
       </div>
 

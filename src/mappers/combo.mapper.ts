@@ -1,7 +1,37 @@
 import type { ComboDTO, ComboDetalleDTO } from "../dtos/combo.dto";
 import type { ComboMultimediaDTO } from "../dtos/comboMultimedia.dto";
 
-const toMultimediaDTO = (mm: any): ComboMultimediaDTO => ({
+type ComboMultimediaRow = {
+  idComboMultimedia: number;
+  idCombo: number;
+  nombre: string;
+  descripcion: string | null;
+  tipoArchivo: string;
+  urlRecurso: string;
+  altText: string | null;
+  esPrincipal: boolean;
+};
+
+type ComboDetalleRow = {
+  idComboDetalle: number;
+  idCombo: number;
+  idProducto: number;
+  cantidad: number;
+  producto?: { nombre: string } | null;
+  toppingGroups?: unknown;
+};
+
+type ComboRow = {
+  idCombo: number;
+  nombre: string;
+  descripcion: string | null;
+  precio: string;
+  vigenciaHasta: string | null;
+  multimedia?: ComboMultimediaRow[];
+  detalles?: ComboDetalleRow[];
+};
+
+const toMultimediaDTO = (mm: ComboMultimediaRow): ComboMultimediaDTO => ({
   idComboMultimedia: Number(mm.idComboMultimedia),
   idCombo: Number(mm.idCombo),
   nombre: mm.nombre,
@@ -12,7 +42,7 @@ const toMultimediaDTO = (mm: any): ComboMultimediaDTO => ({
   esPrincipal: mm.esPrincipal ?? false,
 });
 
-const toDetalleDTO = (det: any): ComboDetalleDTO => ({
+const toDetalleDTO = (det: ComboDetalleRow): ComboDetalleDTO => ({
   idComboDetalle: Number(det.idComboDetalle),
   idCombo: Number(det.idCombo),
   idProducto: Number(det.idProducto),
@@ -21,9 +51,9 @@ const toDetalleDTO = (det: any): ComboDetalleDTO => ({
   toppingGroups: det.toppingGroups,
 });
 
-export const toComboDTO = (combo: any): ComboDTO => {
-  const multimediaList: any[] = combo.multimedia ?? [];
-  const detallesList: any[] = combo.detalles ?? [];
+export const toComboDTO = (combo: ComboRow): ComboDTO => {
+  const multimediaList = combo.multimedia ?? [];
+  const detallesList = combo.detalles ?? [];
 
   return {
     id: Number(combo.idCombo),

@@ -1,6 +1,15 @@
 import type { ClientDTO } from "../dtos/client.dto";
 
-export const toClientDTO = (client: any): ClientDTO => {
+export const toClientDTO = (client: {
+  idCliente: number;
+  nombre: string;
+  apellidoPaterno: string;
+  apellidoMaterno: string | null;
+  correo: string;
+  telefono: string;
+  estaActivo: boolean;
+  createDate: string;
+}): ClientDTO => {
   return {
     id: client.idCliente,
     nombre: client.nombre,

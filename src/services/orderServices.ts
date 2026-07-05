@@ -11,15 +11,15 @@ import type { OrderDTO } from "../dtos/order.dto";
 import { toOrderDTO } from "../mappers/order.mapper";
 import { logger } from "./loggerService";
 
-const enrichWithRelations = async (order: any) => {
+const enrichWithRelations = async <T extends { idOrden: number; idDireccion?: number | null; idPromocion?: number | null }>(order: T) => {
   const detallesRaw = await findDetallesByOrderId(order.idOrden);
 
-  const padres = detallesRaw.filter((d: any) => !d.idDetallePadre);
-  const hijos = detallesRaw.filter((d: any) => d.idDetallePadre);
+  const padres = detallesRaw.filter((d) => !d.idDetallePadre);
+  const hijos = detallesRaw.filter((d) => d.idDetallePadre);
 
-  const detalles = padres.map((padre: any) => ({
+  const detalles = padres.map((padre) => ({
     ...padre,
-    hijos: hijos.filter((h: any) => h.idDetallePadre === padre.idDetalle),
+    hijos: hijos.filter((h) => h.idDetallePadre === padre.idDetalle),
   }));
 
   let direccion = null;
@@ -37,7 +37,7 @@ const enrichWithRelations = async (order: any) => {
   return { ...order, detalles, direccion, promocion };
 };
 
-const calculateTotals = (detallesInput: any[]) => {
+const calculateTotals = (detallesInput: Array<{ precioUnitario: string | number; cantidad: number; toppings?: Array<{ precioUnitario?: string | number; cantidad?: number }> }>) => {
   let subtotal = 0;
   for (const det of detallesInput) {
     const unitPrice = typeof det.precioUnitario === "string" ? parseFloat(det.precioUnitario) : det.precioUnitario;
@@ -103,7 +103,13 @@ export const createOrder = async (
   },
   userId: number,
 ) => {
-  const expandedDetalles: any[] = [];
+  const expandedDetalles: Array<{
+    idProducto?: number | null;
+    idCombo?: number | null;
+    cantidad: number;
+    precioUnitario: string | number;
+    toppings?: Array<{ idTopping: number; cantidad: number; precioUnitario?: string | number }>;
+  }> = [];
 
   for (const det of data.detalles) {
     if (data.idPromocion && det.idProducto == null && det.idCombo == null) {
@@ -221,7 +227,7 @@ export const createOrder = async (
 
 export const updateOrder = async (
   id: number,
-  data: any,
+  data: Record<string, unknown>,
 ): Promise<ServiceResponse<OrderDTO>> => {
   const existing = await findOrderById(id);
   if (!existing) {

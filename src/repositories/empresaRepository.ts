@@ -3,7 +3,7 @@ import { empresas } from "../db/schemas";
 import { eq } from "drizzle-orm";
 
 export const findAllEmpresas = async () => {
-  return await db.select().from(empresas);
+  return db.select().from(empresas);
 };
 
 export const findEmpresaById = async (id: number) => {

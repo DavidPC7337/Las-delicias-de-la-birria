@@ -36,7 +36,7 @@ export const DELETE: APIRoute = async ({ request, params }) => {
   const result = await deleteAddress(clientId, addressId);
 
   if (!result.success) {
-    return new Response(JSON.stringify(errorResponse(result.error!)), {
+    return new Response(JSON.stringify(errorResponse(result.error)), {
       status:
         result.error === "ADDRESS_NOT_FOUND"
           ? 404

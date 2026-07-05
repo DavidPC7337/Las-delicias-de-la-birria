@@ -31,10 +31,10 @@ export const POST: APIRoute = async ({ request }) => {
     }
   }
 
-  let body: any;
+  let body: unknown;
   try {
     body = await request.json();
-  } catch (e) {
+  } catch {
     logger.error("Invalid JSON in guest order body", { ip: clientIp });
     return new Response(JSON.stringify(errorResponse("INVALID_JSON")), { status: 400 });
   }
@@ -85,50 +85,54 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   let idPromocion = null;
-  const detalles: any[] = items.map((item: any) => {
-    if (item.isPromo) {
-      idPromocion = Number(item.id);
-      return {
-        idProducto: null,
-        idCombo: null,
-        cantidad: item.quantity,
-        precioUnitario: item.price,
-        toppings: (item.selectedToppings || []).map((t: any) => ({
-          idTopping: t.idTopping,
-          cantidad: 1,
-          precioUnitario: t.precioExtra,
-        })),
-      };
-    }
-    const toppings = (item.selectedToppings || []).map((t: any) => ({
+  const guestOrderItems = items.map((item) => ({
+    idProducto: item.isCombo ? null : item.isPromo ? null : item.id,
+    idCombo: item.isCombo ? item.id : null,
+    cantidad: item.quantity,
+    precioUnitario: item.price,
+    toppings: (item.selectedToppings || []).map((t) => ({
       idTopping: t.idTopping,
       cantidad: 1,
       precioUnitario: t.precioExtra,
-    }));
-    return {
-      idProducto: item.isCombo ? null : item.id,
-      idCombo: item.isCombo ? item.id : null,
-      cantidad: item.quantity,
-      precioUnitario: item.price,
-      toppings,
-    };
-  });
+    })),
+    isPromo: item.isPromo ?? false,
+    id: item.id,
+  }));
 
-  const orderData: Record<string, any> = {
+  const orderData = {
     idSucursal: 1,
     idCliente: guestClient.idCliente,
     idDireccion,
     tipoEntrega,
     numeroComensales: 1,
-    detalles,
+    detalles: guestOrderItems.map((item) => {
+      if (item.isPromo) {
+        idPromocion = Number(item.id);
+        return {
+          idProducto: null as number | null,
+          idCombo: null as number | null,
+          cantidad: item.cantidad,
+          precioUnitario: item.precioUnitario,
+          toppings: item.toppings,
+        };
+      }
+      return {
+        idProducto: item.isCombo ? null : item.id,
+        idCombo: item.isCombo ? item.id : null,
+        cantidad: item.cantidad,
+        precioUnitario: item.precioUnitario,
+        toppings: item.toppings,
+      };
+    }),
+    ...(idPromocion ? { idPromocion } : {}),
   };
-  if (idPromocion) orderData.idPromocion = idPromocion;
 
-  let order: any;
+  let order: Record<string, unknown>;
   try {
     order = await createOrder(orderData, 1);
-  } catch (e: any) {
-    logger.error("Guest order creation failed", { error: e.message, stack: e.stack, ip: clientIp });
+  } catch (e: unknown) {
+    const error = e as Error;
+    logger.error("Guest order creation failed", { error: error.message, stack: error.stack, ip: clientIp });
     const response = errorResponse("INTERNAL_ERROR", "Error al crear el pedido. Intenta de nuevo.");
     if (idempotencyKey) setIdempotencyKey(idempotencyKey, 500, response);
     return new Response(JSON.stringify(response), { status: 500 });

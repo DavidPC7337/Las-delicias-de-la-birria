@@ -3,7 +3,7 @@ import { productoGruposToppings } from "../db/schemas";
 import { and, eq } from "drizzle-orm";
 
 export const findGruposByProductId = async (productId: number) => {
-  return await db
+  return db
     .select()
     .from(productoGruposToppings)
     .where(eq(productoGruposToppings.idProducto, productId));

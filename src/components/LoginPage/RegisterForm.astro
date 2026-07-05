@@ -29,7 +29,7 @@ import TacoBirria from '../../../public/1-Taco de birria.jpg';
 
     <form id="register-form" class="space-y-4">
       <div class="flex flex-col space-y-1.5">
-        <label class="font-black text-xs uppercase text-gray-500 ml-1 tracking-wider">
+        <label for="nombre" class="font-black text-xs uppercase text-gray-500 ml-1 tracking-wider">
           Nombre(s) *
         </label>
         <input
@@ -42,7 +42,7 @@ import TacoBirria from '../../../public/1-Taco de birria.jpg';
 
       <div class="grid grid-cols-2 gap-3">
         <div class="flex flex-col space-y-1.5">
-          <label class="font-black text-xs uppercase text-gray-500 ml-1 tracking-wider">
+          <label for="apellido-paterno" class="font-black text-xs uppercase text-gray-500 ml-1 tracking-wider">
             Apellido Paterno *
           </label>
           <input
@@ -53,7 +53,7 @@ import TacoBirria from '../../../public/1-Taco de birria.jpg';
           />
         </div>
         <div class="flex flex-col space-y-1.5">
-          <label class="font-black text-xs uppercase text-gray-500 ml-1 tracking-wider">
+          <label for="apellido-materno" class="font-black text-xs uppercase text-gray-500 ml-1 tracking-wider">
             Apellido Materno
           </label>
           <input
@@ -66,7 +66,7 @@ import TacoBirria from '../../../public/1-Taco de birria.jpg';
       </div>
 
       <div class="flex flex-col space-y-1.5">
-        <label class="font-black text-xs uppercase text-gray-500 ml-1 tracking-wider">
+        <label for="telefono" class="font-black text-xs uppercase text-gray-500 ml-1 tracking-wider">
           Teléfono *
         </label>
         <input
@@ -78,19 +78,19 @@ import TacoBirria from '../../../public/1-Taco de birria.jpg';
       </div>
 
       <div class="flex flex-col space-y-1.5">
-        <label class="font-black text-xs uppercase text-gray-500 ml-1 tracking-wider">
+        <label for="email" class="font-black text-xs uppercase text-gray-500 ml-1 tracking-wider">
           Correo Electrónico *
         </label>
         <input
           id="email"
-          type="text"
+          type="email"
           placeholder="tu@email.com"
           class="w-full bg-gray-50 rounded-xl px-4 py-3 border border-gray-200 outline-none transition-all duration-300 text-sm font-semibold placeholder:text-gray-300 focus:border-brand-red/40 focus:ring-2 focus:ring-brand-red/10 focus:bg-white"
         />
       </div>
 
       <div class="flex flex-col space-y-1.5">
-        <label class="font-black text-xs uppercase text-gray-500 ml-1 tracking-wider">
+        <label for="password" class="font-black text-xs uppercase text-gray-500 ml-1 tracking-wider">
           Contraseña *
         </label>
         <input
@@ -102,7 +102,7 @@ import TacoBirria from '../../../public/1-Taco de birria.jpg';
       </div>
 
       <div class="flex flex-col space-y-1.5">
-        <label class="font-black text-xs uppercase text-gray-500 ml-1 tracking-wider">
+        <label for="confirm-password" class="font-black text-xs uppercase text-gray-500 ml-1 tracking-wider">
           Confirmar Contraseña *
         </label>
         <input
@@ -171,12 +171,12 @@ import TacoBirria from '../../../public/1-Taco de birria.jpg';
 </div>
 
 <script>
-  const form = document.getElementById("register-form")!;
+  const form = document.getElementById("register-form") as HTMLElement;
   const submitBtn = document.getElementById("submit-btn") as HTMLButtonElement;
-  const successModal = document.getElementById("register-success-modal")!;
-  const errorModal = document.getElementById("register-error-modal")!;
-  const errorMsg = document.getElementById("register-error-msg")!;
-  const errorClose = document.getElementById("register-error-close")!;
+  const successModal = document.getElementById("register-success-modal") as HTMLElement;
+  const errorModal = document.getElementById("register-error-modal") as HTMLElement;
+  const errorMsg = document.getElementById("register-error-msg") as HTMLElement;
+  const errorClose = document.getElementById("register-error-close") as HTMLElement;
 
   const showModal = (modal: HTMLElement) => {
     modal.classList.remove("hidden");

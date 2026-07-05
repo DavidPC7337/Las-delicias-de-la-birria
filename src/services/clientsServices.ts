@@ -6,10 +6,9 @@ import {
   insertClient,
 } from "../repositories/clientRespository";
 import type { CreateClient } from "../types/clientTypes";
-import { direccionesClientes } from "../db/schemas";
 
 export const getClients = async () => {
-  return await findAllClients();
+  return findAllClients();
 };
 
 export const updateClientStatusService = async (

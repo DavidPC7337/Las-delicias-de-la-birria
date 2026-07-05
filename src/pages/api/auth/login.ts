@@ -18,10 +18,10 @@ export const POST: APIRoute = async ({ request }) => {
     );
   }
 
-  let body: any;
+  let body: unknown;
   try {
     body = await request.json();
-  } catch (e) {
+  } catch {
     logger.error("Invalid JSON in login body", { ip: clientIp });
     return new Response(JSON.stringify(errorResponse("INVALID_JSON")), { status: 400 });
   }
@@ -41,7 +41,7 @@ export const POST: APIRoute = async ({ request }) => {
 
   if (!result.success) {
     logger.warn("Login failed", { error: result.error, ip: clientIp });
-    return new Response(JSON.stringify(errorResponse(result.error!)));
+    return new Response(JSON.stringify(errorResponse(result.error)));
   }
 
   logger.info("Login successful", { ip: clientIp });

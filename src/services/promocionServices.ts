@@ -4,18 +4,19 @@ import { findDetallesByPromocionId, insertPromocionDetalle, deleteDetallesByProm
 import type { ServiceResponse } from "../types/serviceResponsesTypes";
 import type { PromocionDTO } from "../dtos/promocion.dto";
 import { toPromocionDTO } from "../mappers/promocion.mapper";
+import { logger } from "./loggerService";
 
 import { findProductById } from "../repositories/productRepository";
 import { findComboById } from "../repositories/comboRepository";
 import { getGruposByProduct } from "./toppingServices";
 
-const enrichWithRelations = async (promo: any) => {
+const enrichWithRelations = async <T extends { idPromocion: number; tipoDescuento: string; valorDescuento: string }>(promo: T) => {
   const multimedia = await findMultimediaByPromocionId(promo.idPromocion);
-  let detalles: any[] = [];
+  let detalles: Array<Record<string, unknown>> = [];
   let subtotal = 0;
   try {
     const detallesRaw = await findDetallesByPromocionId(promo.idPromocion);
-    detalles = await Promise.all(detallesRaw.map(async (d: any) => {
+    detalles = await Promise.all(detallesRaw.map(async (d: Record<string, unknown>) => {
       const item = { ...d };
       if (d.idProducto != null) {
         const prod = await findProductById(d.idProducto);
@@ -34,7 +35,7 @@ const enrichWithRelations = async (promo: any) => {
       return item;
     }));
   } catch (e) {
-    console.error("Error al cargar detalles de promoción:", e);
+    logger.error("Error al cargar detalles de promoción:", e);
   }
 
   let precioCalculado = 0;
@@ -124,7 +125,7 @@ export const createPromocion = async (
 
 export const updatePromocion = async (
   id: number,
-  data: any,
+  data: Record<string, unknown>,
 ): Promise<ServiceResponse<PromocionDTO>> => {
   const existing = await findPromocionById(id);
   if (!existing) {

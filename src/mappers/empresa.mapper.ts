@@ -1,9 +1,21 @@
 import type { EmpresaDTO } from "../dtos/empresa.dto";
-import type { SucursalDTO } from "../dtos/sucursal.dto";
 import { toSucursalDTO } from "./sucursal.mapper";
+import type { SucursalMultimediaRow, SucursalRow } from "./sucursal.mapper";
 
-export const toEmpresaDTO = (empresa: any): EmpresaDTO => {
-  const sucursalesList: any[] = empresa.sucursales ?? [];
+type EmpresaRow = {
+  idEmpresa: number;
+  nombreComercial: string;
+  razonSocial: string | null;
+  rfc: string | null;
+  whatsapp: string;
+  domicilioFiscal: string | null;
+  createDate: string;
+  updateDate: string;
+  sucursales?: SucursalRow[];
+};
+
+export const toEmpresaDTO = (empresa: EmpresaRow): EmpresaDTO => {
+  const sucursalesList = empresa.sucursales ?? [];
 
   return {
     idEmpresa: Number(empresa.idEmpresa),

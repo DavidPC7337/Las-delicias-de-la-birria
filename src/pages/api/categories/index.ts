@@ -69,14 +69,15 @@ export const POST: APIRoute = async ({ request }) => {
     return new Response(JSON.stringify(successResponse(safeSerialize(category))), {
       status: 201,
     });
-  } catch (err: any) {
-    if (err?.code === "23505") {
+  } catch (err: unknown) {
+    const pgErr = err as { code?: string; message?: string; detail?: string };
+    if (pgErr?.code === "23505") {
       return new Response(
         JSON.stringify(errorResponse("CATEGORY_ALREADY_EXISTS")),
         { status: 409 },
       );
     }
-    const message = err?.message || err?.detail || String(err);
+    const message = pgErr?.message || pgErr?.detail || String(err);
     return new Response(
       JSON.stringify(errorResponse("INTERNAL_ERROR", { message })),
       { status: 500 },

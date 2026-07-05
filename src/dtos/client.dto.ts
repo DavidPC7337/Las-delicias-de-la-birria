@@ -9,13 +9,3 @@ export type ClientDTO = {
   estaActivo: boolean;
   createDate: string;
 };
-
-// export type ClientMeDTO = {
-//   id: number;
-//   nombre: string;
-//   apellidoPaterno: string;
-//   apellidoMaterno?: string;
-//   telefono: string;
-//   correo: string;
-//   direcciones: AddressDTO[];
-// };

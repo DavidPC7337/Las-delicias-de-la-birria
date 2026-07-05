@@ -1,6 +1,60 @@
 import type { OrderDTO, OrderDetailDTO, OrderDetailToppingDTO } from "../dtos/order.dto";
 
-const toToppingDTO = (det: any): OrderDetailToppingDTO => ({
+type OrderDetailToppingRow = {
+  idDetalle: number;
+  idTopping: number;
+  precioUnitario: string;
+  cantidad: number;
+  subtotal: string;
+  topping?: { nombre: string } | null;
+};
+
+type OrderDetailRow = {
+  idDetalle: number;
+  idProducto: number | null;
+  idCombo: number | null;
+  idTopping: number | null;
+  cantidad: number;
+  precioUnitario: string;
+  subtotal: string;
+  producto?: { nombre: string } | null;
+  combo?: { nombre: string } | null;
+  topping?: { nombre: string } | null;
+  hijos?: OrderDetailToppingRow[];
+};
+
+type OrderRow = {
+  idOrden: number;
+  idSucursal: number;
+  idCliente: number;
+  idDireccion: number | null;
+  idMesa: number | null;
+  idRepartidor: number | null;
+  idPromocion: number | null;
+  subtotal: string;
+  descuento: string;
+  total: string;
+  tipoEntrega: string;
+  estadoOrden: string;
+  numeroComensales: number;
+  createDate: string;
+  sucursal?: { nombre: string } | null;
+  cliente?: { nombre: string; nombreCompleto?: string } | null;
+  direccion?: {
+    calle: string | null;
+    numeroExterior: string | null;
+    numeroInterior: string | null;
+    colonia: string | null;
+    codigoPostal: string | null;
+    aliasDireccion: string | null;
+  } | null;
+  mesa?: { numeroMesa: string | null } | null;
+  repartidor?: { nombre: string | null } | null;
+  promocion?: { nombre: string | null } | null;
+  detalles?: OrderDetailRow[];
+};
+
+const toToppingDTO = (det: OrderDetailToppingRow): OrderDetailToppingDTO => ({
   idDetalle: Number(det.idDetalle),
   idTopping: Number(det.idTopping),
   nombreTopping: det.topping?.nombre ?? "",
@@ -9,8 +63,8 @@ const toToppingDTO = (det: any): OrderDetailToppingDTO => ({
   subtotal: det.subtotal,
 });
 
-const toDetalleDTO = (det: any): OrderDetailDTO => {
-  const hijos: any[] = det.hijos ?? [];
+const toDetalleDTO = (det: OrderDetailRow): OrderDetailDTO => {
+  const hijos = det.hijos ?? [];
   return {
     idDetalle: Number(det.idDetalle),
     idProducto: det.idProducto ? Number(det.idProducto) : null,
@@ -26,8 +80,8 @@ const toDetalleDTO = (det: any): OrderDetailDTO => {
   };
 };
 
-export const toOrderDTO = (order: any): OrderDTO => {
-  const detallesList: any[] = order.detalles ?? [];
+export const toOrderDTO = (order: OrderRow): OrderDTO => {
+  const detallesList = order.detalles ?? [];
   const dir = order.direccion;
   return {
     id: Number(order.idOrden),

@@ -238,7 +238,7 @@ export default function Combos() {
 
       if (!res.ok || !json.success) {
         if (json.error === "VALIDATION_ERROR" && Array.isArray(json.details)) {
-          const msgs = json.details.map((d: any) => d.message || d.path?.join(".")).join("\n");
+          const msgs = json.details.map((d: { message?: string; path?: string[] }) => d.message || d.path?.join(".")).join("\n");
           showError(msgs);
         } else {
           showError(json.error || `Error al ${editingCombo ? "actualizar" : "crear"} combo`);

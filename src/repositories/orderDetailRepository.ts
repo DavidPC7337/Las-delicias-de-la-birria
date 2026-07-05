@@ -3,7 +3,7 @@ import { detalleOrdenes } from "../db/schemas";
 import { eq } from "drizzle-orm";
 
 export const findDetallesByOrderId = async (idOrden: number) => {
-  return await db.query.detalleOrdenes.findMany({
+  return db.query.detalleOrdenes.findMany({
     where: eq(detalleOrdenes.idOrden, idOrden),
     with: {
       producto: true,
@@ -37,7 +37,7 @@ export const insertDetalle = async (data: {
   return detalle;
 };
 
-export const updateDetalleById = async (id: number, data: any) => {
+export const updateDetalleById = async (id: number, data: Record<string, unknown>) => {
   const [updated] = await db
     .update(detalleOrdenes)
     .set(data)

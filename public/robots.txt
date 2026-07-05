@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /waiter
+Disallow: /api/
+Disallow: /client
+
+# Sitemap: https://lasdeliciasdelabirria.com/sitemap.xml

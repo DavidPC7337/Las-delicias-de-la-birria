@@ -20,10 +20,10 @@ export const POST: APIRoute = async ({ request }) => {
     );
   }
 
-  let body: any;
+  let body: unknown;
   try {
     body = await request.json();
-  } catch (e) {
+  } catch {
     logger.error("Invalid JSON in register body", { ip: clientIp });
     return new Response(JSON.stringify(errorResponse("INVALID_JSON")), { status: 400 });
   }

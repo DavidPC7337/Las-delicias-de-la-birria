@@ -3,7 +3,7 @@ import { combos } from "../db/schemas";
 import { eq } from "drizzle-orm";
 
 export const findAllCombos = async () => {
-  return await db.select().from(combos);
+  return db.select().from(combos);
 };
 
 export const findComboById = async (id: number) => {
@@ -26,7 +26,7 @@ export const insertCombo = async (data: {
   return combo;
 };
 
-export const updateComboById = async (id: number, data: any) => {
+export const updateComboById = async (id: number, data: Record<string, unknown>) => {
   const [updated] = await db
     .update(combos)
     .set(data)

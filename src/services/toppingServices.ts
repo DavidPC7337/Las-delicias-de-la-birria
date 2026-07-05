@@ -134,7 +134,7 @@ export const editTopping = async (
   const existing = await findToppingById(id);
   if (!existing) return { success: false, error: "TOPPING_NOT_FOUND" };
 
-  const dbData: any = { ...data, updateUserId: userId, updateDate: new Date() };
+  const dbData: Record<string, unknown> = { ...data, updateUserId: userId, updateDate: new Date() };
   if (dbData.precioExtra !== undefined) {
     dbData.precioExtra = typeof dbData.precioExtra === "number" ? String(dbData.precioExtra) : dbData.precioExtra;
   }

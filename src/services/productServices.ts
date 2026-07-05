@@ -17,7 +17,7 @@ import type { ServiceResponse } from "../types/serviceResponsesTypes";
 import type { ProductDTO } from "../dtos/product.dto";
 import { toProductDTO } from "../mappers/product.mapper";
 
-const enrichWithMultimedia = async (product: any, categoria: any) => {
+const enrichWithMultimedia = async <T extends { idProducto: number }>(product: T, categoria: unknown) => {
   const multimedia = await findMultimediaByProductId(product.idProducto);
   return {
     ...product,
@@ -100,7 +100,7 @@ export const createProduct = async (
 
 export const updateProduct = async (
   id: number,
-  data: any,
+  data: Record<string, unknown>,
 ): Promise<ServiceResponse<ProductDTO>> => {
   const existing = await findProductById(id);
   if (!existing) {
@@ -134,9 +134,12 @@ export const updateProduct = async (
 
   const multimedia = await findMultimediaByProductId(id);
   const fullResult = await findProductById(id);
+  if (!fullResult) {
+    return { success: false, error: "PRODUCT_NOT_FOUND" };
+  }
   const product = {
-    ...fullResult!.productos,
-    categoria: fullResult!.categorias,
+    ...fullResult.productos,
+    categoria: fullResult.categorias,
     multimedia,
   };
 

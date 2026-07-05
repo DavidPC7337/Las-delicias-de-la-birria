@@ -1,7 +1,30 @@
 import type { ProductDTO } from "../dtos/product.dto";
 import type { ProductoMultimediaDTO } from "../dtos/productoMultimedia.dto";
 
-const toMultimediaDTO = (mm: any): ProductoMultimediaDTO => ({
+type ProductoMultimediaRow = {
+  idProductoMultimedia: number;
+  idProducto: number;
+  nombre: string;
+  descripcion: string | null;
+  tipoArchivo: string;
+  urlRecurso: string;
+  altText: string | null;
+  esPrincipal: boolean;
+};
+
+type ProductRow = {
+  idProducto: number;
+  idCategoria: number;
+  nombre: string;
+  descripcion: string | null;
+  gramaje: string | null;
+  precio: string;
+  vigenciaHasta: string | null;
+  categoria?: { nombre: string } | null;
+  multimedia?: ProductoMultimediaRow[];
+};
+
+const toMultimediaDTO = (mm: ProductoMultimediaRow): ProductoMultimediaDTO => ({
   idProductoMultimedia: Number(mm.idProductoMultimedia),
   idProducto: Number(mm.idProducto),
   nombre: mm.nombre,
@@ -12,9 +35,9 @@ const toMultimediaDTO = (mm: any): ProductoMultimediaDTO => ({
   esPrincipal: mm.esPrincipal ?? false,
 });
 
-export const toProductDTO = (product: any): ProductDTO => {
-  const multimediaList: any[] = product.multimedia ?? [];
-  const principal = multimediaList.find((m: any) => m.esPrincipal) ?? multimediaList[0];
+export const toProductDTO = (product: ProductRow): ProductDTO => {
+  const multimediaList = product.multimedia ?? [];
+  const principal = multimediaList.find((m) => m.esPrincipal) ?? multimediaList[0];
 
   return {
     id: product.idProducto,

@@ -1,6 +1,19 @@
 import type { GrupoToppingDTO, ToppingDTO } from "../dtos/toppingGroup.dto";
 
-export const toGrupoDTO = (grupo: any): GrupoToppingDTO => ({
+export const toGrupoDTO = (grupo: {
+  idGrupo: number;
+  nombre: string;
+  descripcion: string | null;
+  maxSeleccionados: number;
+  toppings?: Array<{
+    idTopping: number;
+    idGrupo: number;
+    nombre: string;
+    descripcion: string | null;
+    precioExtra: string;
+    vigenciaHasta: string | null;
+  }>;
+}): GrupoToppingDTO => ({
   idGrupo: grupo.idGrupo,
   nombre: grupo.nombre,
   descripcion: grupo.descripcion ?? null,
@@ -8,7 +21,14 @@ export const toGrupoDTO = (grupo: any): GrupoToppingDTO => ({
   toppings: grupo.toppings ? grupo.toppings.map(toToppingDTO) : undefined,
 });
 
-export const toToppingDTO = (topping: any): ToppingDTO => ({
+export const toToppingDTO = (topping: {
+  idTopping: number;
+  idGrupo: number;
+  nombre: string;
+  descripcion: string | null;
+  precioExtra: string;
+  vigenciaHasta: string | null;
+}): ToppingDTO => ({
   idTopping: topping.idTopping,
   idGrupo: topping.idGrupo,
   nombre: topping.nombre,

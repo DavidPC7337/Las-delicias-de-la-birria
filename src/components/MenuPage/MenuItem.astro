@@ -10,6 +10,8 @@ const { name, description, price, image } = Astro.props;
       alt={name}
       class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500"
       loading="lazy"
+      width="800"
+      height="600"
     />
     <div class="absolute top-3 right-3 z-20">
       <span class="bg-brand-red text-white text-xs font-black px-3 py-1.5 rounded-full shadow-lg shadow-brand-red/25">{price}</span>

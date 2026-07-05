@@ -1,6 +1,12 @@
 import type { UserDTO } from "../dtos/user.dto";
 
-export const toUserDTO = (user: any): UserDTO => {
+export const toUserDTO = (user: {
+  idUsuario: number;
+  nombre: string;
+  correo: string;
+  rol: string;
+  estaActivo: boolean | null;
+}): UserDTO => {
   return {
     id: user.idUsuario,
     nombre: user.nombre,

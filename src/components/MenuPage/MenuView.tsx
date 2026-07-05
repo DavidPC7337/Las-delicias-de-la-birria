@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { addToCart } from "../../lib/cart";
+import { transformCloudinaryUrl, getSrcSet } from "../../lib/cloudinary";
 
 type MultimediaItem = {
   urlRecurso: string;
@@ -278,10 +279,14 @@ export default function MenuView() {
                     <div className="relative overflow-hidden h-44">
                       {item.image ? (
                         <img
-                          src={item.image}
+                          src={transformCloudinaryUrl(item.image)}
+                          srcSet={getSrcSet(item.image)}
+                          sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
                           alt={item.name}
                           className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500"
                           loading="lazy"
+                          width="800"
+                          height="600"
                         />
                       ) : (
                         <div className={`w-full h-full bg-gradient-to-br ${gradient} flex items-center justify-center`}>
@@ -363,10 +368,14 @@ export default function MenuView() {
                   <div className="relative overflow-hidden h-44">
                     {combo.image ? (
                       <img
-                        src={combo.image}
+                        src={transformCloudinaryUrl(combo.image)}
+                        srcSet={getSrcSet(combo.image)}
+                        sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
                         alt={combo.name}
                         className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500"
                         loading="lazy"
+                        width="800"
+                        height="600"
                       />
                     ) : (
                       <div className="w-full h-full bg-gradient-to-br from-brand-red/5 to-brand-orange/5 flex items-center justify-center">
@@ -433,7 +442,7 @@ export default function MenuView() {
                 {/* Image carousel */}
                 <div className="relative h-64 sm:h-72 overflow-hidden bg-gray-50">
                   {(() => {
-                    const mmList = isCombo ? selectedCombo!.multimedia : (detailLoading ? [] : productDetail?.multimedia ?? []);
+                    const mmList = isCombo ? selectedCombo?.multimedia : (detailLoading ? [] : productDetail?.multimedia ?? []);
                     const hasMm = mmList.length > 0;
                     if (detailLoading) {
                       return (
@@ -451,8 +460,8 @@ export default function MenuView() {
                           <AnimatePresence mode="wait">
                             <motion.img
                               key={carouselIndex}
-                              src={mmList[carouselIndex].urlRecurso}
-                              alt={mmList[carouselIndex].altText ?? (isCombo ? selectedCombo!.name : productDetail!.nombre)}
+                              src={transformCloudinaryUrl(mmList[carouselIndex].urlRecurso)}
+                              alt={mmList[carouselIndex].altText ?? (isCombo ? selectedCombo?.name : productDetail?.nombre)}
                               className="w-full h-full object-cover absolute"
                               initial={{ opacity: 0 }}
                               animate={{ opacity: 1 }}
@@ -493,12 +502,12 @@ export default function MenuView() {
                         </>
                       );
                     }
-                    const fallbackImg = isCombo ? selectedCombo!.image : selectedItem?.image;
-                    const fallbackName = isCombo ? selectedCombo!.name : selectedItem?.name ?? "";
+                    const fallbackImg = isCombo ? selectedCombo?.image : selectedItem?.image;
+                    const fallbackName = isCombo ? selectedCombo?.name : selectedItem?.name ?? "";
                     if (fallbackImg) {
                       return (
                         <>
-                          <img src={fallbackImg} alt={fallbackName} className="w-full h-full object-cover" />
+                          <img src={transformCloudinaryUrl(fallbackImg)} alt={fallbackName} className="w-full h-full object-cover" />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
                         </>
                       );
@@ -528,23 +537,23 @@ export default function MenuView() {
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex-1 min-w-0">
                         <h3 className="text-xl font-black text-black leading-tight">
-                          {isCombo ? selectedCombo!.name : selectedItem!.name}
+                          {isCombo ? selectedCombo?.name : selectedItem?.name}
                         </h3>
                         <div className="w-10 h-1 bg-brand-red rounded-full mt-3" />
                       </div>
                       <span className="shrink-0 bg-gradient-to-br from-brand-red to-brand-dark-red text-white text-lg font-black px-5 py-2 rounded-xl shadow-lg shadow-brand-red/20">
-                        ${isCombo ? selectedCombo!.price : selectedItem!.price}
+                        ${isCombo ? selectedCombo?.price : selectedItem?.price}
                       </span>
                     </div>
 
-                    {(isCombo ? selectedCombo!.description : selectedItem!.description) && (
+                    {(isCombo ? selectedCombo?.description : selectedItem?.description) && (
                       <p className="text-sm text-gray-600 font-semibold leading-relaxed">
-                        {isCombo ? selectedCombo!.description : selectedItem!.description}
+                        {isCombo ? selectedCombo?.description : selectedItem?.description}
                       </p>
                     )}
 
                     {/* Combos: show products included */}
-                    {isCombo && selectedCombo!.detalles.length > 0 && (
+                    {isCombo && selectedCombo?.detalles.length > 0 && (
                       <div className="space-y-3">
                         <div className="w-full h-px bg-gray-100" />
                         <p className="text-[11px] font-black text-black uppercase tracking-wider flex items-center gap-2">
@@ -554,7 +563,7 @@ export default function MenuView() {
                           Incluye
                         </p>
                         <div className="bg-gray-50 rounded-xl p-4 space-y-3">
-                          {selectedCombo!.detalles.map((d, i) => (
+                          {selectedCombo?.detalles.map((d, i) => (
                             <div key={i} className="space-y-2">
                               <div className="flex items-center gap-3">
                                 <span className="w-6 h-6 rounded-full bg-brand-red/10 flex items-center justify-center text-[10px] font-black text-brand-red">{d.cantidad}</span>

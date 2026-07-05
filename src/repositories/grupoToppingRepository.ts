@@ -3,7 +3,7 @@ import { gruposToppings } from "../db/schemas";
 import { eq } from "drizzle-orm";
 
 export const findAllGrupos = async () => {
-  return await db.select().from(gruposToppings);
+  return db.select().from(gruposToppings);
 };
 
 export const findGrupoById = async (id: number) => {

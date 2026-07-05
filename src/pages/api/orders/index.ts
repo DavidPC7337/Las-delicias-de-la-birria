@@ -71,10 +71,10 @@ export const POST: APIRoute = async ({ request }) => {
     });
   }
 
-  let body: any;
+  let body: unknown;
   try {
     body = await request.json();
-  } catch (e) {
+  } catch {
     logger.error("Invalid JSON in order body", { ip: clientIp, userId: auth.payload.id });
     return new Response(JSON.stringify(errorResponse("INVALID_JSON")), { status: 400 });
   }
@@ -91,11 +91,12 @@ export const POST: APIRoute = async ({ request }) => {
   const data = resultSchema.data;
   const userId = auth.payload.accountType === "client" ? 1 : auth.payload.id;
 
-  let order: any;
+  let order: Record<string, unknown>;
   try {
     order = await createOrder(data, userId);
-  } catch (e: any) {
-    logger.error("Order creation failed", { error: e.message, stack: e.stack, userId: auth.payload.id, ip: clientIp });
+  } catch (e: unknown) {
+    const error = e as Error;
+    logger.error("Order creation failed", { error: error.message, stack: error.stack, userId: auth.payload.id, ip: clientIp });
     const response = errorResponse("INTERNAL_ERROR", "Error al crear el pedido. Intenta de nuevo.");
     if (idempotencyKey) setIdempotencyKey(idempotencyKey, 500, response);
     return new Response(JSON.stringify(response), { status: 500 });

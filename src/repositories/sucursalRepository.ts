@@ -3,11 +3,11 @@ import { sucursales } from "../db/schemas";
 import { eq } from "drizzle-orm";
 
 export const findAllSucursales = async () => {
-  return await db.select().from(sucursales);
+  return db.select().from(sucursales);
 };
 
 export const findSucursalesByEmpresaId = async (idEmpresa: number) => {
-  return await db
+  return db
     .select()
     .from(sucursales)
     .where(eq(sucursales.idEmpresa, idEmpresa));

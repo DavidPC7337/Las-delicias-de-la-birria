@@ -3,7 +3,7 @@ import { mesas } from "../db/schemas";
 import { eq } from "drizzle-orm";
 
 export const findAllMesas = async () => {
-  return await db.select().from(mesas);
+  return db.select().from(mesas);
 };
 
 export const findMesaById = async (id: number) => {

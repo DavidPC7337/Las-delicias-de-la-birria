@@ -56,8 +56,8 @@ export const POST: APIRoute = async ({ request }) => {
     return new Response(JSON.stringify(successResponse({ url })), {
       status: 200,
     });
-  } catch (err: any) {
-    const message = err?.message || String(err);
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
     return new Response(
       JSON.stringify(errorResponse("UPLOAD_FAILED", { message })),
       { status: 500 },

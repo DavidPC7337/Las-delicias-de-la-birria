@@ -64,7 +64,7 @@ export const PATCH: APIRoute = async ({ request, params }) => {
     );
   }
 
-  const data: any = {
+  const data: Record<string, unknown> = {
     ...result.data,
     updateDate: new Date(),
     updateUserId: auth.payload.id,

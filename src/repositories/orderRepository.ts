@@ -3,11 +3,11 @@ import { ordenes } from "../db/schemas";
 import { eq, desc } from "drizzle-orm";
 
 export const findAllOrders = async () => {
-  return await db.select().from(ordenes).orderBy(desc(ordenes.idOrden));
+  return db.select().from(ordenes).orderBy(desc(ordenes.idOrden));
 };
 
 export const findAllOrdersByClientId = async (clientId: number) => {
-  return await db
+  return db
     .select()
     .from(ordenes)
     .where(eq(ordenes.idCliente, clientId))
@@ -42,7 +42,7 @@ export const insertOrder = async (data: {
   return order;
 };
 
-export const updateOrderById = async (id: number, data: any) => {
+export const updateOrderById = async (id: number, data: Record<string, unknown>) => {
   const [updated] = await db
     .update(ordenes)
     .set(data)

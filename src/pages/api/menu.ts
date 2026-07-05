@@ -16,7 +16,7 @@ export const GET: APIRoute = async () => {
       description: p.descripcion,
       price: p.precio,
       image: p.imagen,
-      multimedia: p.multimedia.map((m: any) => ({ urlRecurso: m.urlRecurso, altText: m.altText })),
+      multimedia: p.multimedia.map((m) => ({ urlRecurso: m.urlRecurso, altText: m.altText })),
     });
   }
 

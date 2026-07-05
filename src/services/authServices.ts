@@ -77,13 +77,13 @@ export const login = async (correo: string, password: string) => {
   const user = await findUserByEmail(correo);
 
   if (user) {
-    return await validateUserSession(user, password);
+    return validateUserSession(user, password);
   }
 
   const client = await findClientByEmail(correo);
 
   if (client) {
-    return await validateClientSession(client, password);
+    return validateClientSession(client, password);
   }
 
   return { success: false, error: "INVALID_CREDENTIALS" };

@@ -3,11 +3,18 @@
 
 <section class="relative min-h-[60vh] flex items-center justify-center bg-[#e8e8e3] overflow-hidden">
   <div class="absolute inset-0 opacity-15">
-    <img
-      src="/10-PlatoBirria.jpg"
-      alt="Plato de birria"
-      class="w-full h-full object-cover scale-[1.2] blur-[8px] brightness-[0.5]"
-    />
+    <picture>
+      <source srcset="/10-PlatoBirria.webp" type="image/webp" />
+      <img
+        src="/10-PlatoBirria.jpg"
+        alt="Plato de birria"
+        class="w-full h-full object-cover scale-[1.2] blur-[8px] brightness-[0.5]"
+        fetchpriority="high"
+        loading="eager"
+        width="1920"
+        height="1080"
+      />
+    </picture>
     <div class="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#e8e8e3]" />
   </div>
 

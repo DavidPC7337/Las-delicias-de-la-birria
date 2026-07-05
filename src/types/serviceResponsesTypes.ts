@@ -6,6 +6,7 @@ export type ServiceSuccess<T> = {
 export type ServiceError = {
   success: false;
   error: string;
+  details?: unknown;
 };
 
 export type ServiceResponse<T> = ServiceSuccess<T> | ServiceError;

@@ -1,5 +1,5 @@
 import { db } from "../db";
-import { sucursales, sucursalMultimedia, empresas } from "../db/schemas";
+import { sucursales } from "../db/schemas";
 import { eq } from "drizzle-orm";
 import {
   findAllSucursales,
@@ -17,11 +17,6 @@ import {
 import type { ServiceResponse } from "../types/serviceResponsesTypes";
 import type { SucursalDTO } from "../dtos/sucursal.dto";
 import { toSucursalDTO } from "../mappers/sucursal.mapper";
-
-const enrichWithMultimedia = async (sucursal: any) => {
-  const multimedia = await findMultimediaBySucursalId(sucursal.idSucursal);
-  return { ...sucursal, multimedia };
-};
 
 export const getSucursales = async (): Promise<SucursalDTO[]> => {
   const results = await findAllSucursales();
@@ -117,7 +112,7 @@ export const createSucursal = async (
 
 export const updateSucursal = async (
   id: number,
-  data: any,
+  data: Record<string, unknown>,
 ): Promise<ServiceResponse<SucursalDTO>> => {
   const existing = await findSucursalById(id);
   if (!existing) {

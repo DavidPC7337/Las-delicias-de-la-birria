@@ -3,7 +3,7 @@ import { promocionesMultimedia } from "../db/schemas";
 import { eq } from "drizzle-orm";
 
 export const findMultimediaByPromocionId = async (promocionId: number) => {
-  return await db
+  return db
     .select()
     .from(promocionesMultimedia)
     .where(eq(promocionesMultimedia.idPromocion, promocionId));

@@ -506,8 +506,8 @@ export default function Empresas() {
                             <div className={`w-2 h-2 rounded-full shrink-0 ${s.estaActiva ? "bg-green-500" : "bg-gray-300"}`} />
                             {(s.multimedia?.length ?? 0) > 0 && (
                               <img
-                                src={s.multimedia!.find((m) => m.esPrincipal)?.urlRecurso ?? s.multimedia![0].urlRecurso}
-                                alt={s.multimedia!.find((m) => m.esPrincipal)?.altText ?? s.nombre}
+                                src={s.multimedia?.find((m) => m.esPrincipal)?.urlRecurso ?? s.multimedia?.[0]?.urlRecurso ?? ''}
+                                alt={s.multimedia?.find((m) => m.esPrincipal)?.altText ?? s.nombre}
                                 className="w-10 h-10 rounded-lg object-cover shrink-0"
                                 onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
                               />
@@ -695,7 +695,7 @@ export default function Empresas() {
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
-                              setSucursalCarouselIndex((prev) => (prev === 0 ? selectedSucursal.multimedia!.length - 1 : prev - 1));
+                              setSucursalCarouselIndex((prev) => (prev === 0 ? (selectedSucursal.multimedia?.length ?? 0) - 1 : prev - 1));
                             }}
                             className="absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center text-gray-700 hover:bg-white transition-all shadow-lg z-10"
                           >
@@ -706,7 +706,7 @@ export default function Empresas() {
                           <button
                             onClick={(e) => {
                               e.stopPropagation();
-                              setSucursalCarouselIndex((prev) => (prev === selectedSucursal.multimedia!.length - 1 ? 0 : prev + 1));
+                              setSucursalCarouselIndex((prev) => (prev === (selectedSucursal.multimedia?.length ?? 0) - 1 ? 0 : prev + 1));
                             }}
                             className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center text-gray-700 hover:bg-white transition-all shadow-lg z-10"
                           >

@@ -6,12 +6,12 @@ import type { ComboDTO } from "../dtos/combo.dto";
 import { toComboDTO } from "../mappers/combo.mapper";
 import { getGruposByProduct } from "./toppingServices";
 
-const enrichWithRelations = async (combo: any) => {
+const enrichWithRelations = async <T extends { idCombo: number }>(combo: T) => {
   const multimedia = await findMultimediaByComboId(combo.idCombo);
   const detallesRaw = await findDetallesByComboId(combo.idCombo);
-  const detalles = await Promise.all(detallesRaw.map(async (d: any) => {
-    const detalleRow = d.combo_detalles ?? d.comboDetalles;
-    const item: any = { ...detalleRow, producto: d.productos };
+  const detalles = await Promise.all(detallesRaw.map(async (d: Record<string, unknown>) => {
+    const detalleRow = (d.combo_detalles ?? d.comboDetalles) as Record<string, unknown> | undefined;
+    const item: Record<string, unknown> = { ...detalleRow, producto: d.productos };
     if (detalleRow?.idProducto != null) {
       const toppingGroups = await getGruposByProduct(detalleRow.idProducto);
       item.toppingGroups = toppingGroups.length > 0 ? toppingGroups : undefined;
@@ -93,7 +93,7 @@ export const createCombo = async (
 
 export const updateCombo = async (
   id: number,
-  data: any,
+  data: Record<string, unknown>,
 ): Promise<ServiceResponse<ComboDTO>> => {
   const existing = await findComboById(id);
   if (!existing) {

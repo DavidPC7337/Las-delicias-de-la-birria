@@ -1,13 +1,24 @@
 import { defineConfig } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@astrojs/react";
-import { output } from "framer-motion/client";
 import icon from "astro-icon";
+import node from "@astrojs/node";
+import sitemap from "@astrojs/sitemap";
 
 export default defineConfig({
+  site: "https://lasdeliciasdelabirria.com",
   vite: {
     plugins: [tailwindcss(), icon()],
   },
   output: "server",
-  integrations: [react()],
+  adapter: node({ mode: "standalone" }),
+  integrations: [
+    react(),
+    sitemap({
+      filter: (page) =>
+        !page.includes("/dashboard") &&
+        !page.includes("/waiter") &&
+        !page.includes("/client"),
+    }),
+  ],
 });
