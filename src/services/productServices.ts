@@ -16,6 +16,7 @@ import {
 import type { ServiceResponse } from "../types/serviceResponsesTypes";
 import type { ProductDTO } from "../dtos/product.dto";
 import { toProductDTO } from "../mappers/product.mapper";
+import { findProductosDisponiblesBySucursal, findSucursalesByProducto, setProductoSucursal } from "../repositories/productoSucursalRepository";
 
 const enrichWithMultimedia = async <T extends { idProducto: number }>(product: T, categoria: unknown) => {
   const multimedia = await findMultimediaByProductId(product.idProducto);
@@ -26,17 +27,36 @@ const enrichWithMultimedia = async <T extends { idProducto: number }>(product: T
   };
 };
 
-export const getProducts = async () => {
+export const getProducts = async (idSucursal?: number) => {
   const results = await findAllProducts();
+
+  let allowedIds: Set<number> | null = null;
+  if (idSucursal) {
+    const ids = await findProductosDisponiblesBySucursal(idSucursal);
+    allowedIds = new Set(ids);
+  }
 
   const products = await Promise.all(
     results.map(async (r) => {
+      if (allowedIds && !allowedIds.has(Number(r.productos.idProducto))) return null;
       const enriched = await enrichWithMultimedia(r.productos, r.categorias);
       return toProductDTO(enriched);
     }),
   );
 
-  return products;
+  return products.filter(Boolean) as ProductDTO[];
+};
+
+export const setProductDisponibilidad = async (
+  idProducto: number,
+  idSucursales: number[],
+  userId: number,
+) => {
+  await setProductoSucursal(idProducto, idSucursales, userId);
+};
+
+export const getProductDisponibilidad = async (idProducto: number) => {
+  return findSucursalesByProducto(idProducto);
 };
 
 export const getProductById = async (id: number) => {

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import SucursalSelector from "./SucursalSelector";
 
 type MultimediaItem = {
   idPromocionMultimedia: number;
@@ -69,11 +70,12 @@ export default function Promociones() {
 
   const [imagenFiles, setImagenFiles] = useState<File[]>([]);
   const [existingMultimedia, setExistingMultimedia] = useState<MultimediaItem[]>([]);
+  const [sucursalIds, setSucursalIds] = useState<number[]>([]);
 
   const [allProducts, setAllProducts] = useState<ProductOption[]>([]);
   const [allCombos, setAllCombos] = useState<ComboOption[]>([]);
   const [selectedTipo, setSelectedTipo] = useState<"producto" | "combo">("producto");
-  const [selectedDetalles, setSelectedDetalles] = useState<{ idProducto?: number; idCombo?: number; cantidad: number; tipo: "producto" | "combo" }[]>([]);
+  const [selectedDetalles, setSelectedDetalles] = useState<{ idProducto?: number; idCombo?: number; nombreItem: string; cantidad: number; tipo: "producto" | "combo" }[]>([]);
   const [selectedItemId, setSelectedItemId] = useState("");
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -134,6 +136,7 @@ export default function Promociones() {
     setSuccessMsg("");
     setErrorModalOpen(false);
     setErrorModalMessage("");
+    setSucursalIds([]);
   };
 
   const openEdit = async (promo: Promocion) => {
@@ -148,6 +151,7 @@ export default function Promociones() {
     setSelectedDetalles(promo.detalles.map((d) => ({
       idProducto: d.idProducto ?? undefined,
       idCombo: d.idCombo ?? undefined,
+      nombreItem: d.nombreItem,
       cantidad: d.cantidad,
       tipo: d.tipo,
     })));
@@ -185,10 +189,12 @@ export default function Promociones() {
     const id = parseInt(selectedItemId);
     if (selectedTipo === "producto") {
       if (selectedDetalles.some((d) => d.idProducto === id)) return;
-      setSelectedDetalles([...selectedDetalles, { idProducto: id, cantidad: 1, tipo: "producto" }]);
+      const nombreItem = allProducts.find((p) => p.id === id)?.nombre ?? "Producto";
+      setSelectedDetalles([...selectedDetalles, { idProducto: id, nombreItem, cantidad: 1, tipo: "producto" }]);
     } else {
       if (selectedDetalles.some((d) => d.idCombo === id)) return;
-      setSelectedDetalles([...selectedDetalles, { idCombo: id, cantidad: 1, tipo: "combo" }]);
+      const nombreItem = allCombos.find((c) => c.id === id)?.nombre ?? "Combo";
+      setSelectedDetalles([...selectedDetalles, { idCombo: id, nombreItem, cantidad: 1, tipo: "combo" }]);
     }
     setSelectedItemId("");
   };
@@ -205,11 +211,8 @@ export default function Promociones() {
     setImagenFiles(imagenFiles.filter((_, i) => i !== index));
   };
 
-  const getDetalleNombre = (det: { idProducto?: number; idCombo?: number; tipo: "producto" | "combo" }) => {
-    if (det.tipo === "producto") {
-      return allProducts.find((p) => p.id === det.idProducto)?.nombre ?? "Producto";
-    }
-    return allCombos.find((c) => c.id === det.idCombo)?.nombre ?? "Combo";
+  const getDetalleNombre = (det: { nombreItem?: string; tipo: "producto" | "combo" }) => {
+    return det.nombreItem || (det.tipo === "producto" ? "Producto" : "Combo");
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -304,6 +307,16 @@ export default function Promociones() {
           showError(json.error || `Error al ${editingPromo ? "actualizar" : "crear"} promoción`);
         }
         return;
+      }
+
+      const savedPromo = json.data;
+      if (savedPromo?.id) {
+        await fetch("/api/admin/disponibilidad", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ tipo: "promocion", id: savedPromo.id, idSucursales: sucursalIds }),
+        });
       }
 
       setSuccessMsg(editingPromo ? "Promoción actualizada correctamente" : "Promoción creada correctamente");
@@ -634,6 +647,14 @@ export default function Promociones() {
                 </div>
               </div>
             )}
+          </div>
+
+          <div className="border-t border-gray-100 pt-4">
+            <SucursalSelector
+              tipo="promocion"
+              itemId={editingPromo?.id ?? null}
+              onChange={setSucursalIds}
+            />
           </div>
 
           <div className="flex items-center gap-3 pt-2">

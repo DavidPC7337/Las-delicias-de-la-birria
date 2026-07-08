@@ -31,9 +31,12 @@ export const createToppingSchema = z.object({
     .default("0"),
   vigenciaHasta: z
     .string()
-    .min(1, "La fecha de vigencia no puede estar vacía")
+    .optional()
+    .nullable()
+    .transform((v) => (v === "" ? null : v))
     .refine(
       (v) => {
+        if (!v) return true;
         const today = new Date();
         today.setHours(0, 0, 0, 0);
         return new Date(v) >= today;

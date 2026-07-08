@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import SucursalSelector from "./SucursalSelector";
 
 type MultimediaItem = {
   idProductoMultimedia: number;
@@ -74,6 +75,7 @@ export default function Productos() {
 
   const [allGrupos, setAllGrupos] = useState<{ idGrupo: number; nombre: string }[]>([]);
   const [selectedGrupoIds, setSelectedGrupoIds] = useState<number[]>([]);
+  const [sucursalIds, setSucursalIds] = useState<number[]>([]);
 
   const fetchProducts = async () => {
     try {
@@ -141,6 +143,7 @@ export default function Productos() {
     setNewCatNombre("");
     setNewCatDescripcion("");
     setCatError("");
+    setSucursalIds([]);
   };
 
   const openEdit = async (product: Product) => {
@@ -216,16 +219,14 @@ export default function Productos() {
       showError("Ingresa un precio válido");
       return;
     }
-    if (!vigenciaHasta) {
-      showError("La fecha de vigencia es requerida");
-      return;
-    }
-    const vigenciaDate = new Date(vigenciaHasta + "T23:59:59");
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    if (vigenciaDate < today) {
-      showError("La fecha de vigencia debe ser igual o posterior a hoy");
-      return;
+    if (vigenciaHasta) {
+      const vigenciaDate = new Date(vigenciaHasta + "T23:59:59");
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      if (vigenciaDate < today) {
+        showError("La fecha de vigencia debe ser igual o posterior a hoy");
+        return;
+      }
     }
 
     setSubmitting(true);
@@ -261,7 +262,7 @@ export default function Productos() {
         descripcion: descripcion.trim(),
         gramaje: gramaje.trim(),
         precio,
-        vigenciaHasta,
+        vigenciaHasta: vigenciaHasta || null,
         multimedia,
       };
 
@@ -302,6 +303,15 @@ export default function Productos() {
           showError("Producto guardado, pero error al asignar grupos de toppings");
           return;
         }
+      }
+
+      if (savedProduct?.id) {
+        await fetch("/api/admin/disponibilidad", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ tipo: "producto", id: savedProduct.id, idSucursales: sucursalIds }),
+        });
       }
 
       setSuccessMsg(editingProduct ? "Producto actualizado correctamente" : "Producto creado correctamente");
@@ -669,6 +679,14 @@ export default function Productos() {
               </div>
             </div>
           )}
+
+          <div className="border-t border-gray-100 pt-4">
+            <SucursalSelector
+              tipo="producto"
+              itemId={editingProduct?.id ?? null}
+              onChange={setSucursalIds}
+            />
+          </div>
 
           <div className="flex items-center gap-3 pt-2">
             <button

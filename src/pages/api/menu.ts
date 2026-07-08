@@ -3,8 +3,9 @@ import { successResponse } from "../../lib/safeResponse";
 import { safeSerialize } from "../../lib/serialize";
 import { getProducts } from "../../services/productServices";
 
-export const GET: APIRoute = async () => {
-  const products = await getProducts();
+export const GET: APIRoute = async ({ url }) => {
+  const sucursalId = Number(url.searchParams.get("sucursalId")) || undefined;
+  const products = await getProducts(sucursalId);
 
   const grouped: Record<string, { id: number; name: string; description: string | null; price: string; image: string | null; multimedia: { urlRecurso: string; altText: string | null }[] }[]> = {};
 

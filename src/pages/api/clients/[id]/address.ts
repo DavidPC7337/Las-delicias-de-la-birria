@@ -83,7 +83,7 @@ export const GET: APIRoute = async ({ request, params }) => {
   const result = await getAllAddresses(idCliente);
 
   if (!result.success) {
-    return new Response(JSON.stringify(errorResponse(result.error)), {
+    return new Response(JSON.stringify(errorResponse(result.error!)), {
       status: result.error === "CLIENT_NOT_FOUND" ? 404 : 400,
     });
   }
@@ -121,7 +121,7 @@ export const PATCH: APIRoute = async ({ params, request }) => {
   const result = await changePrincipalAddress(clientId, Number(addressId));
 
   if (!result.success) {
-    return new Response(JSON.stringify(errorResponse(result.error)), {
+    return new Response(JSON.stringify(errorResponse(result.error!)), {
       status:
         result.error === "ADDRESS_NOT_FOUND"
           ? 404

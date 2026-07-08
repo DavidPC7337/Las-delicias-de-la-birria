@@ -3,17 +3,28 @@ import { login } from "../../../services/authServices";
 import { loginSchema } from "../../../schemas/authSchema";
 import { errorResponse, successResponse } from "../../../lib/safeResponse";
 import { getTokenMaxAge } from "../../../lib/jwt";
-import { checkRateLimit, getClientIp } from "../../../services/rateLimiterService";
+import {
+  checkRateLimit,
+  getClientIp,
+} from "../../../services/rateLimiterService";
 import { logger } from "../../../services/loggerService";
 
 export const POST: APIRoute = async ({ request }) => {
   const clientIp = getClientIp(request);
-  const rateLimitResult = checkRateLimit(`login:${clientIp}`, { maxRequests: 5, windowMs: 60_000 });
+  const rateLimitResult = checkRateLimit(`login:${clientIp}`, {
+    maxRequests: 5,
+    windowMs: 60_000,
+  });
 
   if (!rateLimitResult.allowed) {
     logger.warn("Rate limit exceeded for login", { ip: clientIp });
     return new Response(
-      JSON.stringify(errorResponse("TOO_MANY_REQUESTS", "Demasiados intentos. Intenta de nuevo en un minuto.")),
+      JSON.stringify(
+        errorResponse(
+          "TOO_MANY_REQUESTS",
+          "Demasiados intentos. Intenta de nuevo en un minuto.",
+        ),
+      ),
       { status: 429, headers: { "Retry-After": "60" } },
     );
   }
@@ -23,15 +34,28 @@ export const POST: APIRoute = async ({ request }) => {
     body = await request.json();
   } catch {
     logger.error("Invalid JSON in login body", { ip: clientIp });
-    return new Response(JSON.stringify(errorResponse("INVALID_JSON")), { status: 400 });
+    return new Response(JSON.stringify(errorResponse("INVALID_JSON")), {
+      status: 400,
+    });
   }
 
   const resultSchema = loginSchema.safeParse(body);
 
   if (!resultSchema.success) {
-    logger.warn("Login validation failed", { issues: resultSchema.error.issues, ip: clientIp });
+    logger.warn("Login validation failed", {
+      issues: resultSchema.error.issues,
+      ip: clientIp,
+    });
     return new Response(
-      JSON.stringify(errorResponse("VALIDATION_ERROR", resultSchema.error.issues.map(i => ({ path: i.path, message: i.message })))),
+      JSON.stringify(
+        errorResponse(
+          "VALIDATION_ERROR",
+          resultSchema.error.issues.map((i) => ({
+            path: i.path,
+            message: i.message,
+          })),
+        ),
+      ),
       { status: 400 },
     );
   }
@@ -41,7 +65,7 @@ export const POST: APIRoute = async ({ request }) => {
 
   if (!result.success) {
     logger.warn("Login failed", { error: result.error, ip: clientIp });
-    return new Response(JSON.stringify(errorResponse(result.error)));
+    return new Response(JSON.stringify(errorResponse(result.error!)));
   }
 
   logger.info("Login successful", { ip: clientIp });

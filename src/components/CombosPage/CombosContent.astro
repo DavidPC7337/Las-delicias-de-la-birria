@@ -1,0 +1,118 @@
+---
+import CombosView from "./CombosView";
+---
+
+<section class="relative min-h-[60vh] flex items-center justify-center bg-[#e8e8e3] overflow-hidden">
+  <div class="absolute inset-0 opacity-15">
+    <picture>
+      <source srcset="/10-PlatoBirria.webp" type="image/webp" />
+      <img
+        src="/10-PlatoBirria.jpg"
+        alt="Plato de birria"
+        class="w-full h-full object-cover scale-[1.2] blur-[8px] brightness-[0.5]"
+        fetchpriority="high"
+        loading="eager"
+        width="1920"
+        height="1080"
+      />
+    </picture>
+    <div class="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#e8e8e3]" />
+  </div>
+
+  <div class="absolute top-0 right-0 w-80 h-80 bg-brand-red/[0.06] rounded-full -translate-y-1/2 translate-x-1/3 animate-fade-in-scale"></div>
+  <div class="absolute bottom-0 left-0 w-64 h-64 bg-brand-red/[0.06] rounded-full translate-y-1/2 -translate-x-1/3 animate-fade-in-scale-delayed"></div>
+
+  <div class="relative z-10 text-center max-w-3xl px-6">
+    <div class="inline-block bg-white/70 backdrop-blur-sm text-brand-red text-[0.65rem] font-black px-4 py-1.5 rounded-full tracking-[0.35em] uppercase shadow-sm border border-white/50 mb-6 animate-fade-in-up">
+      COMBOS
+    </div>
+    <h1 class="text-[clamp(2.5rem,10vw,6rem)] font-black text-black leading-[0.85] tracking-tighter animate-fade-in-up-delayed">
+      COMBOS
+    </h1>
+    <div class="w-16 h-1 bg-brand-red rounded-full mx-auto mt-4 animate-fade-in-up" />
+    <p class="text-[0.75rem] text-gray-500 font-semibold mt-6 tracking-[0.3em] animate-fade-in-up-delayed">
+      LA MEJOR COMBINACIÓN
+    </p>
+
+    <div class="mt-10 animate-fade-in-up-delayed">
+      <div class="inline-flex flex-col items-center gap-2 px-6 py-3 rounded-2xl bg-white/60 backdrop-blur-sm border border-white/60 shadow-sm hover:shadow-md transition-all duration-300 group">
+        <span class="flex items-center gap-1.5 text-[0.6rem] font-black text-gray-400 uppercase tracking-[0.25em]">
+          <svg class="w-3 h-3 text-brand-red" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z"/><path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"/></svg>
+          VER POR SUCURSAL
+        </span>
+        <div class="relative">
+          <select id="sucursal-dropdown-combos" class="appearance-none text-sm font-bold text-gray-700 bg-white border border-gray-200 rounded-xl px-5 py-3 pr-10 cursor-pointer hover:border-brand-red/50 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-red/20 min-w-[220px] shadow-sm" aria-label="Seleccionar sucursal">
+            <option value="">Cargando...</option>
+          </select>
+          <svg class="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const dd = document.getElementById("sucursal-dropdown-combos")
+    if (!dd) return
+
+    const populate = async () => {
+      try {
+        const res = await fetch("/api/sucursales?tipo=public")
+        const json = await res.json()
+        if (!json.success) throw new Error()
+        const sucursales = json.data || []
+        const saved = localStorage.getItem("las-delicias-sucursal")
+        dd.innerHTML = '<option value="">Todas las sucursales</option>'
+        sucursales.forEach(s => {
+          const opt = document.createElement("option")
+          opt.value = s.id
+          opt.textContent = s.nombre
+          dd.appendChild(opt)
+        })
+        if (saved) dd.value = saved
+      } catch {
+        dd.innerHTML = '<option value="">Sucursal no disponible</option>'
+      }
+    }
+
+    populate()
+
+    dd.addEventListener("change", () => {
+      const val = dd.value
+      localStorage.setItem("las-delicias-sucursal", val)
+      window.dispatchEvent(new CustomEvent("sucursal-changed", { detail: val ? Number(val) : null }))
+    })
+  })
+</script>
+
+<CombosView client:load />
+
+<style is:global>
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeInScale {
+    from { opacity: 0; transform: scale(0.5) translateY(-50%) translateX(33%); }
+    to { opacity: 1; transform: scale(1) translateY(-50%) translateX(33%); }
+  }
+
+  .animate-fade-in-up { animation: fadeInUp 0.5s ease-out forwards; }
+  .animate-fade-in-up-delayed { animation: fadeInUp 0.5s ease-out 0.2s forwards; opacity: 0; animation-fill-mode: forwards; }
+  .animate-fade-in-scale { animation: fadeInScale 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.2s forwards; opacity: 0; animation-fill-mode: forwards; }
+  
+  @keyframes reveal {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .reveal-effect {
+    view-timeline-name: --item;
+    view-timeline-axis: block;
+    animation-name: reveal;
+    animation-fill-mode: both;
+    animation-timeline: --item;
+    animation-range: entry 10% cover 30%;
+  }
+</style>

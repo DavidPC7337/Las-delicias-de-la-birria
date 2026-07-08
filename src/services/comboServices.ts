@@ -5,6 +5,7 @@ import type { ServiceResponse } from "../types/serviceResponsesTypes";
 import type { ComboDTO } from "../dtos/combo.dto";
 import { toComboDTO } from "../mappers/combo.mapper";
 import { getGruposByProduct } from "./toppingServices";
+import { findCombosDisponiblesBySucursal, findSucursalesByCombo, setComboSucursal } from "../repositories/comboSucursalRepository";
 
 const enrichWithRelations = async <T extends { idCombo: number }>(combo: T) => {
   const multimedia = await findMultimediaByComboId(combo.idCombo);
@@ -21,15 +22,35 @@ const enrichWithRelations = async <T extends { idCombo: number }>(combo: T) => {
   return { ...combo, multimedia, detalles };
 };
 
-export const getCombos = async () => {
+export const getCombos = async (idSucursal?: number) => {
   const results = await findAllCombos();
+
+  let allowedIds: Set<number> | null = null;
+  if (idSucursal) {
+    const ids = await findCombosDisponiblesBySucursal(idSucursal);
+    allowedIds = new Set(ids);
+  }
+
   const combos = await Promise.all(
     results.map(async (r) => {
+      if (allowedIds && !allowedIds.has(Number(r.idCombo))) return null;
       const enriched = await enrichWithRelations(r);
       return toComboDTO(enriched);
     }),
   );
-  return combos;
+  return combos.filter(Boolean) as ComboDTO[];
+};
+
+export const setComboDisponibilidad = async (
+  idCombo: number,
+  idSucursales: number[],
+  userId: number,
+) => {
+  await setComboSucursal(idCombo, idSucursales, userId);
+};
+
+export const getComboDisponibilidad = async (idCombo: number) => {
+  return findSucursalesByCombo(idCombo);
 };
 
 export const getComboById = async (id: number) => {

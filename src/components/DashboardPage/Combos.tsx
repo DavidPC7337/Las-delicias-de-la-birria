@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import SucursalSelector from "./SucursalSelector";
 
 type MultimediaItem = {
   idComboMultimedia: number;
@@ -63,6 +64,7 @@ export default function Combos() {
   const [existingMultimedia, setExistingMultimedia] = useState<MultimediaItem[]>([]);
 
   const [carouselIndex, setCarouselIndex] = useState(0);
+  const [sucursalIds, setSucursalIds] = useState<number[]>([]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -115,6 +117,7 @@ export default function Combos() {
     setSuccessMsg("");
     setErrorModalOpen(false);
     setErrorModalMessage("");
+    setSucursalIds([]);
   };
 
   const openEdit = async (combo: Combo) => {
@@ -181,11 +184,12 @@ export default function Combos() {
     if (!nombre.trim()) { showError("El nombre es requerido"); return; }
     if (!descripcion.trim()) { showError("La descripción es requerida"); return; }
     if (!precio || isNaN(parseFloat(precio)) || parseFloat(precio) < 0) { showError("Ingresa un precio válido"); return; }
-    if (!vigenciaHasta) { showError("La fecha de vigencia es requerida"); return; }
-    const vigenciaDate = new Date(vigenciaHasta + "T23:59:59");
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    if (vigenciaDate < today) { showError("La fecha de vigencia debe ser igual o posterior a hoy"); return; }
+    if (vigenciaHasta) {
+      const vigenciaDate = new Date(vigenciaHasta + "T23:59:59");
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      if (vigenciaDate < today) { showError("La fecha de vigencia debe ser igual o posterior a hoy"); return; }
+    }
     if (selectedDetalles.length === 0) { showError("Debe agregar al menos un producto al combo"); return; }
 
     setSubmitting(true);
@@ -219,7 +223,7 @@ export default function Combos() {
         nombre: nombre.trim(),
         descripcion: descripcion.trim(),
         precio,
-        vigenciaHasta,
+        vigenciaHasta: vigenciaHasta || null,
         multimedia,
         detalles: selectedDetalles,
       };
@@ -244,6 +248,16 @@ export default function Combos() {
           showError(json.error || `Error al ${editingCombo ? "actualizar" : "crear"} combo`);
         }
         return;
+      }
+
+      const savedCombo = json.data;
+      if (savedCombo?.id) {
+        await fetch("/api/admin/disponibilidad", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ tipo: "combo", id: savedCombo.id, idSucursales: sucursalIds }),
+        });
       }
 
       setSuccessMsg(editingCombo ? "Combo actualizado correctamente" : "Combo creado correctamente");
@@ -513,6 +527,14 @@ export default function Combos() {
                 </div>
               </div>
             )}
+          </div>
+
+          <div className="border-t border-gray-100 pt-4">
+            <SucursalSelector
+              tipo="combo"
+              itemId={editingCombo?.id ?? null}
+              onChange={setSucursalIds}
+            />
           </div>
 
           <div className="flex items-center gap-3 pt-2">

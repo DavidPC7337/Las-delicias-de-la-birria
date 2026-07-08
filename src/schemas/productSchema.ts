@@ -49,7 +49,7 @@ export const createProductSchema = z.object({
   descripcion: descripcionSchema,
   gramaje: gramajeSchema,
   precio: precioSchema,
-  vigenciaHasta: vigenciaHastaSchema,
+  vigenciaHasta: vigenciaHastaSchema.optional().nullable(),
   multimedia: z.array(multimediaItemSchema).optional(),
 });
 

@@ -41,6 +41,11 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   const body = await request.json();
+
+  if (body.vigenciaHasta === "") {
+    body.vigenciaHasta = null;
+  }
+
   const resultSchema = createProductSchema.safeParse(body);
 
   if (!resultSchema.success) {

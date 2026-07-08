@@ -1,5 +1,6 @@
-import { useState, useEffect } from "react";
+  import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import SucursalSelector from "./SucursalSelector";
 
 type Grupo = {
   idGrupo: number;
@@ -40,6 +41,7 @@ export default function ToppingGroups() {
   const [toppingDescripcion, setToppingDescripcion] = useState("");
   const [toppingPrecio, setToppingPrecio] = useState("0");
   const [toppingVigencia, setToppingVigencia] = useState("");
+  const [toppingSucursalIds, setToppingSucursalIds] = useState<number[]>([]);
 
   const fetchGrupos = async () => {
     try {
@@ -70,6 +72,7 @@ export default function ToppingGroups() {
     setToppingDescripcion("");
     setToppingPrecio("0");
     setToppingVigencia("");
+    setToppingSucursalIds([]);
     setEditingTopping(null);
     setShowToppingForm(false);
     setErrorModalOpen(false);
@@ -138,7 +141,7 @@ export default function ToppingGroups() {
         nombre: toppingNombre.trim(),
         descripcion: toppingDescripcion.trim() || null,
         precioExtra: toppingPrecio,
-        vigenciaHasta: toppingVigencia,
+        vigenciaHasta: toppingVigencia || null,
       };
       const res = await fetch(url, {
         method,
@@ -156,6 +159,18 @@ export default function ToppingGroups() {
         setErrorModalOpen(true);
         return;
       }
+
+      const savedTopping = json.data;
+      const toppingId = savedTopping?.idTopping || editingTopping?.idTopping;
+      if (toppingId) {
+        await fetch("/api/admin/disponibilidad", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ tipo: "topping", id: toppingId, idSucursales: toppingSucursalIds }),
+        });
+      }
+
       resetToppingForm();
       setLoading(true);
       fetchGrupos();
@@ -555,6 +570,14 @@ export default function ToppingGroups() {
                                           className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-white text-sm font-semibold text-black shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red focus:shadow-md transition-all" />
                                       </div>
                                     </div>
+                                    <div className="pt-2">
+                                      <SucursalSelector
+                                        tipo="topping"
+                                        itemId={editingTopping?.idTopping ?? null}
+                                        onChange={setToppingSucursalIds}
+                                      />
+                                    </div>
+
                                     <div className="flex flex-col sm:flex-row gap-2 pt-2 mt-2 border-t border-gray-100">
                                       <button type="submit" disabled={submitting}
                                         className="relative w-full sm:w-auto px-5 py-2.5 bg-gradient-to-r from-brand-red to-red-600 text-white text-[10px] font-black uppercase tracking-wider rounded-xl hover:from-red-700 hover:to-red-800 transition-all disabled:opacity-50 shadow-lg shadow-brand-red/25 active:scale-[0.97] overflow-hidden">

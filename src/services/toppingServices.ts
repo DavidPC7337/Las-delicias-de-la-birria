@@ -24,6 +24,7 @@ import {
 import type { GrupoToppingDTO, ToppingDTO } from "../dtos/toppingGroup.dto";
 import { toGrupoDTO, toToppingDTO } from "../mappers/topping.mapper";
 import type { ServiceResponse } from "../types/serviceResponsesTypes";
+import { findToppingsDisponiblesBySucursal, findSucursalesByTopping, setToppingSucursal } from "../repositories/toppingSucursalRepository";
 
 // ── Grupo Topping ──
 
@@ -90,9 +91,25 @@ export const removeGrupo = async (id: number): Promise<ServiceResponse<null>> =>
 
 // ── Topping ──
 
-export const getToppingsByGrupo = async (grupoId: number): Promise<ToppingDTO[]> => {
+export const getToppingsByGrupo = async (grupoId: number, idSucursal?: number): Promise<ToppingDTO[]> => {
   const tops = await findToppingsByGrupoId(grupoId);
-  return tops.map(toToppingDTO);
+
+  if (!idSucursal) return tops.map(toToppingDTO);
+
+  const allowedIds = new Set(await findToppingsDisponiblesBySucursal(idSucursal));
+  return tops.filter((t) => allowedIds.has(Number(t.idTopping))).map(toToppingDTO);
+};
+
+export const setToppingDisponibilidad = async (
+  idTopping: number,
+  idSucursales: number[],
+  userId: number,
+) => {
+  await setToppingSucursal(idTopping, idSucursales, userId);
+};
+
+export const getToppingDisponibilidad = async (idTopping: number) => {
+  return findSucursalesByTopping(idTopping);
 };
 
 export const createTopping = async (

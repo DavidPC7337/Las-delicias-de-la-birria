@@ -9,6 +9,7 @@ import { logger } from "./loggerService";
 import { findProductById } from "../repositories/productRepository";
 import { findComboById } from "../repositories/comboRepository";
 import { getGruposByProduct } from "./toppingServices";
+import { findPromocionesDisponiblesBySucursal, findSucursalesByPromocion, setPromocionSucursal } from "../repositories/promocionSucursalRepository";
 
 const enrichWithRelations = async <T extends { idPromocion: number; tipoDescuento: string; valorDescuento: string }>(promo: T) => {
   const multimedia = await findMultimediaByPromocionId(promo.idPromocion);
@@ -20,8 +21,8 @@ const enrichWithRelations = async <T extends { idPromocion: number; tipoDescuent
       const item = { ...d };
       if (d.idProducto != null) {
         const prod = await findProductById(d.idProducto);
-        item.productos = prod ?? null;
-        const precio = Number(prod?.productos?.precio ?? 0);
+        item.productos = prod?.productos ?? prod ?? null;
+        const precio = Number((prod?.productos ?? prod)?.precio ?? 0);
         subtotal += precio * Number(d.cantidad);
         const toppingGroups = await getGruposByProduct(d.idProducto);
         item.toppingGroups = toppingGroups.length > 0 ? toppingGroups : undefined;
@@ -48,15 +49,35 @@ const enrichWithRelations = async <T extends { idPromocion: number; tipoDescuent
   return { ...promo, multimedia, detalles, precioCalculado };
 };
 
-export const getPromociones = async (activeOnly = false) => {
+export const getPromociones = async (activeOnly = false, idSucursal?: number) => {
   const results = activeOnly ? await findActivePromociones() : await findAllPromociones();
+
+  let allowedIds: Set<number> | null = null;
+  if (idSucursal) {
+    const ids = await findPromocionesDisponiblesBySucursal(idSucursal);
+    allowedIds = new Set(ids);
+  }
+
   const promos = await Promise.all(
     results.map(async (r) => {
+      if (allowedIds && !allowedIds.has(Number(r.idPromocion))) return null;
       const enriched = await enrichWithRelations(r);
       return toPromocionDTO(enriched);
     }),
   );
-  return promos;
+  return promos.filter(Boolean) as PromocionDTO[];
+};
+
+export const setPromocionDisponibilidad = async (
+  idPromocion: number,
+  idSucursales: number[],
+  userId: number,
+) => {
+  await setPromocionSucursal(idPromocion, idSucursales, userId);
+};
+
+export const getPromocionDisponibilidad = async (idPromocion: number) => {
+  return findSucursalesByPromocion(idPromocion);
 };
 
 export const getPromocionById = async (id: number) => {

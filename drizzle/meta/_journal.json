@@ -50,6 +50,27 @@
       "when": 1783000000000,
       "tag": "0006_seed_mesero",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1784000000000,
+      "tag": "0007_create_promociones_multimedia",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1784000000001,
+      "tag": "0008_create_promociones_detalles",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1785000000000,
+      "tag": "0009_seed_mesero_credenciales",
+      "breakpoints": true
     }
   ]
 }

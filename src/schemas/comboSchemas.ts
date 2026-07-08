@@ -46,7 +46,7 @@ export const createComboSchema = z.object({
   nombre: nombreSchema,
   descripcion: descripcionSchema,
   precio: precioSchema,
-  vigenciaHasta: vigenciaHastaSchema,
+  vigenciaHasta: vigenciaHastaSchema.optional().nullable(),
   multimedia: z.array(multimediaItemSchema).optional(),
   detalles: z.array(detalleItemSchema).min(1, "Debe agregar al menos un producto al combo"),
 });

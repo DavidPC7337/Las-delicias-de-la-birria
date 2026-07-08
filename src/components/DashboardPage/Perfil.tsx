@@ -15,7 +15,9 @@ export default function Perfil() {
   useEffect(() => {
     const loadUser = async () => {
       try {
-        const response = await fetch("/api/auth/me", { credentials: "include" });
+        const response = await fetch("/api/auth/me", {
+          credentials: "include",
+        });
         const result = await response.json();
         if (!result.success) return;
         setUser(result.data);
@@ -193,7 +195,10 @@ export default function Perfil() {
               <div className="space-y-2">
                 <button
                   onClick={async () => {
-                    await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
+                    await fetch("/api/auth/logout", {
+                      method: "POST",
+                      credentials: "include",
+                    });
                     localStorage.removeItem("user");
                     window.location.href = "/";
                   }}

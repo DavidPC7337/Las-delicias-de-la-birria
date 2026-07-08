@@ -538,7 +538,7 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
         idDireccion?: number | null
         idPromocion?: number | null
       } = {
-        idSucursal: 1,
+        idSucursal: Number(localStorage.getItem("las-delicias-sucursal")) || 1,
         idCliente: clientId,
         tipoEntrega,
         numeroComensales: 1,

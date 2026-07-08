@@ -1,43 +1,39 @@
 import {
   pgTable,
+  serial,
   integer,
   boolean,
   timestamp,
   bigserial,
-  primaryKey,
 } from "drizzle-orm/pg-core";
 import { productos } from "./productos";
 import { sucursales } from "./sucursales";
 import { usuarios } from "./usuarios";
 
-export const productoSucursal = pgTable(
-  "producto_sucursal",
-  {
-    idProducto: integer("id_producto")
-      .references(() => productos.idProducto, { onDelete: "cascade" })
-      .notNull(),
+export const productoSucursal = pgTable("producto_sucursal", {
+  idProductoSucursal: serial("id_producto_sucursal").primaryKey(),
 
-    idSucursal: integer("id_sucursal")
-      .references(() => sucursales.idSucursal, { onDelete: "cascade" })
-      .notNull(),
+  idProducto: integer("id_producto")
+    .references(() => productos.idProducto, { onDelete: "cascade" })
+    .notNull(),
 
-    estaActivo: boolean("esta_activo").default(true),
+  idSucursal: integer("id_sucursal")
+    .references(() => sucursales.idSucursal, { onDelete: "cascade" })
+    .notNull(),
 
-    createDate: timestamp("create_date").defaultNow().notNull(),
+  disponible: boolean("disponible").default(true).notNull(),
 
-    createUserId: integer("create_user_id")
-      .references(() => usuarios.idUsuario)
-      .notNull(),
+  createDate: timestamp("create_date").defaultNow().notNull(),
 
-    updateDate: timestamp("update_date").defaultNow().notNull(),
+  createUserId: integer("create_user_id")
+    .references(() => usuarios.idUsuario)
+    .notNull(),
 
-    updateUserId: integer("update_user_id")
-      .references(() => usuarios.idUsuario)
-      .notNull(),
+  updateDate: timestamp("update_date").defaultNow().notNull(),
 
-    rowId: bigserial("row_id", { mode: "bigint" }).notNull(),
-  },
-  (table) => ({
-    pk: primaryKey({ columns: [table.idProducto, table.idSucursal] }),
-  }),
-);
+  updateUserId: integer("update_user_id")
+    .references(() => usuarios.idUsuario)
+    .notNull(),
+
+  rowId: bigserial("row_id", { mode: "bigint" }).notNull(),
+});

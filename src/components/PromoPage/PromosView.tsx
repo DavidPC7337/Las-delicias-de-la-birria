@@ -54,7 +54,9 @@ export default function PromosView() {
   useEffect(() => {
     const fetchPromos = async () => {
       try {
-        const res = await fetch("/api/promociones");
+        const sucursalId = localStorage.getItem("las-delicias-sucursal");
+        const params = sucursalId ? `?sucursalId=${sucursalId}` : "";
+        const res = await fetch(`/api/promociones${params}`);
         const json = await res.json();
         if (json.success) setPromos(json.data);
       } catch {
@@ -64,6 +66,13 @@ export default function PromosView() {
       }
     };
     fetchPromos();
+
+    const onSucursalChange = () => {
+      setLoading(true);
+      fetchPromos();
+    };
+    window.addEventListener("sucursal-changed", onSucursalChange);
+    return () => window.removeEventListener("sucursal-changed", onSucursalChange);
   }, []);
 
   const openDetail = (promo: PromoItem) => {
@@ -168,12 +177,16 @@ export default function PromosView() {
           </motion.div>
 
           {promos.length === 0 ? (
-            <div className="text-center py-16">
-              <svg className="w-16 h-16 mx-auto text-gray-200 mb-4" fill="none" viewBox="0 0 24 24" strokeWidth={1} stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
+            <div className="flex flex-col items-center justify-center py-16 text-center">
+              <svg className="w-20 h-20 text-gray-300 mb-5" fill="none" viewBox="0 0 24 24" strokeWidth={1} stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
               </svg>
-              <p className="text-sm font-semibold text-gray-400">No hay promociones disponibles</p>
-              <p className="text-xs text-gray-300 font-semibold mt-1">Vuelve a consultar más tarde</p>
+              <p className="text-xl font-black text-gray-400 uppercase tracking-wide">
+                Sin promociones en esta sucursal
+              </p>
+              <p className="text-sm text-gray-400 font-semibold mt-2">
+                Intenta seleccionar otra sucursal
+              </p>
             </div>
           ) : (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">

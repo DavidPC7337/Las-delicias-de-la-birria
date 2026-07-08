@@ -6,8 +6,9 @@ import { safeSerialize } from "../../../lib/serialize";
 import { authMiddleware } from "../../../middlewares/authMiddleware";
 import { roleMiddleware } from "../../../middlewares/rolMiddleware";
 
-export const GET: APIRoute = async () => {
-  const promociones = await getPromociones(true);
+export const GET: APIRoute = async ({ url }) => {
+  const sucursalId = Number(url.searchParams.get("sucursalId")) || undefined;
+  const promociones = await getPromociones(true, sucursalId);
 
   const data = promociones.map((p) => ({
     id: p.id,

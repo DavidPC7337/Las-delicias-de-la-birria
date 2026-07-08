@@ -3,8 +3,9 @@ import { successResponse } from "../../../lib/safeResponse";
 import { safeSerialize } from "../../../lib/serialize";
 import { getCombos } from "../../../services/comboServices";
 
-export const GET: APIRoute = async () => {
-  const combos = await getCombos();
+export const GET: APIRoute = async ({ url }) => {
+  const sucursalId = Number(url.searchParams.get("sucursalId")) || undefined;
+  const combos = await getCombos(sucursalId);
 
   const data = combos.map((c) => ({
     id: c.id,

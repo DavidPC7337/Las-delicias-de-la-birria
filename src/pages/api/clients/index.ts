@@ -50,7 +50,10 @@ export const POST: APIRoute = async ({ request }) => {
   const result = await createClient(data, 1);
 
   return new Response(
-    JSON.stringify(successResponse(safeSerialize(toClientDTO(result)))),
+    JSON.stringify(successResponse(safeSerialize(toClientDTO({
+      ...result,
+      createDate: String(result.createDate)
+    })))),
     {
       status: 201,
     },
