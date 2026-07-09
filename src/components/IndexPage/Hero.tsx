@@ -90,7 +90,7 @@ export const IndexHero = () => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.6 }}
-          className="text-[0.75rem] text-gray-500 font-semibold mb-8 tracking-[0.3em]"
+          className="text-[0.75rem] text-gray-500 font-semibold my-8 tracking-[0.3em]"
         >
           TRADICIÓN EN CADA BOCADO
         </motion.p>

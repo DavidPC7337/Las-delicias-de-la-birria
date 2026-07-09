@@ -1,13 +1,23 @@
-@import "@fontsource/work-sans/400.css";
-@import "@fontsource/work-sans/600.css";
-@import "@fontsource/work-sans/700.css";
-@import "@fontsource/work-sans/900.css";
-/* @import url('https://fonts.cdnfonts.com/css/cooper-black'); */
+@font-face {
+  font-family: "Cooper*";
+  src: url("/fonts/Cooper[wght].woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cooper*";
+  src: url("/fonts/Cooper-Italic[wght].woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: italic;
+  font-display: swap;
+}
+
 @import "tailwindcss";
 
 @theme {
-  /* --font-archivo: "cooper black", sans-serif; */
-  --font-archivo: "Work Sans", sans-serif;
+  --font-archivo: "Cooper*", sans-serif;
 
   --color-brand-red: #dc2626;
   --color-brand-dark-red: #922b21;
