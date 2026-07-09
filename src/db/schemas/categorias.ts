@@ -15,6 +15,8 @@ export const categorias = pgTable("categorias", {
 
   descripcion: varchar("descripcion", { length: 255 }),
 
+  tipoCategoria: varchar("tipo_categoria", { length: 10 }).notNull().default("comida"),
+
   createDate: timestamp("create_date").defaultNow().notNull(),
 
   createUserId: integer("create_user_id")

@@ -3,6 +3,7 @@ import {
   bigserial,
   integer,
   numeric,
+  varchar,
   timestamp,
   foreignKey,
 } from "drizzle-orm/pg-core";
@@ -37,6 +38,10 @@ export const detalleOrdenes = pgTable(
     precioUnitario: numeric("precio_unitario", { precision: 10, scale: 2 }).notNull(),
 
     subtotal: numeric("subtotal", { precision: 10, scale: 2 }).notNull(),
+
+    estadoItem: varchar("estado_item", { length: 20 }).default("Pendiente").notNull(),
+
+    tipoItem: varchar("tipo_item", { length: 10 }).default("comida").notNull(),
 
     createDate: timestamp("create_date").defaultNow().notNull(),
 

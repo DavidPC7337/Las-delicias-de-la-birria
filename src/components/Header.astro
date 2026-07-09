@@ -121,8 +121,8 @@ document.addEventListener('astro:page-load', () => {
     }
 
     const updateUI = (user) => {
-        const isWaiter = user?.rol === "Mesero"
-        const isAdmin = !!user?.rol && user?.rol !== "Mesero"
+        const isStaff = ["Mesero", "Cocinero Comida", "Cocinero Bebidas"].includes(user?.rol)
+        const isAdmin = !!user?.rol && !isStaff
 
         if (isAdmin) {
             document.getElementById("header-menu-link")?.classList.add("hidden")
@@ -142,7 +142,7 @@ document.addEventListener('astro:page-load', () => {
             if (profileLinkMobile) profileLinkMobile.classList.remove("hidden")
         }
 
-        if (isWaiter) {
+        if (isStaff) {
             document.getElementById("header-menu-link")?.classList.add("hidden")
             document.getElementById("header-combos-link")?.classList.add("hidden")
             document.getElementById("header-promos-link")?.classList.add("hidden")
@@ -155,8 +155,8 @@ document.addEventListener('astro:page-load', () => {
             document.getElementById("header-cart-btn")?.classList.add("hidden")
             document.getElementById("header-cart-btn-mobile")?.classList.add("hidden")
             document.getElementById("header-divider")?.classList.add("hidden")
-            if (profileLink) profileLink.href = "/waiter"
-            if (profileLinkMobile) profileLinkMobile.href = "/waiter"
+            if (profileLink) profileLink.href = user?.rol === "Mesero" ? "/waiter" : "/cocina"
+            if (profileLinkMobile) profileLinkMobile.href = user?.rol === "Mesero" ? "/waiter" : "/cocina"
         }
 
         if (authLink) {

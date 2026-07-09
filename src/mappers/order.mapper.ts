@@ -17,6 +17,8 @@ type OrderDetailRow = {
   cantidad: number;
   precioUnitario: string;
   subtotal: string;
+  estadoItem?: string;
+  tipoItem?: string;
   producto?: { nombre: string } | null;
   combo?: { nombre: string } | null;
   topping?: { nombre: string } | null;
@@ -37,6 +39,8 @@ type OrderRow = {
   tipoEntrega: string;
   estadoOrden: string;
   numeroComensales: number;
+  metodoPago?: string | null;
+  pagaCon?: string | null;
   createDate: string;
   sucursal?: { nombre: string } | null;
   cliente?: { nombre: string; nombreCompleto?: string } | null;
@@ -76,6 +80,8 @@ const toDetalleDTO = (det: OrderDetailRow): OrderDetailDTO => {
     cantidad: Number(det.cantidad),
     precioUnitario: det.precioUnitario,
     subtotal: det.subtotal,
+    estadoItem: det.estadoItem ?? "Pendiente",
+    tipoItem: det.tipoItem ?? "comida",
     toppings: hijos.map(toToppingDTO),
   };
 };
@@ -107,6 +113,9 @@ export const toOrderDTO = (order: OrderRow): OrderDTO => {
     total: order.total,
     tipoEntrega: order.tipoEntrega,
     estadoOrden: order.estadoOrden,
+    metodoPago: order.metodoPago ?? null,
+    pagaCon: order.pagaCon ?? null,
+    cambio: order.pagaCon && order.total ? (Number(order.pagaCon) - Number(order.total)).toFixed(2) : null,
     numeroComensales: Number(order.numeroComensales),
     detalles: detallesList.map(toDetalleDTO),
     createDate: order.createDate,

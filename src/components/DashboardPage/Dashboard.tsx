@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Sidebar from "./Sidebar";
 import Resumen from "./Resumen";
 import Clientes from "./Clientes";
+import Personal from "./Personal";
 import Productos from "./Productos";
 import Combos from "./Combos";
 import Promociones from "./Promociones";
@@ -21,6 +22,8 @@ export const DashboardPage = () => {
         return <Resumen />;
       case "clientes":
         return <Clientes />;
+      case "personal":
+        return <Personal />;
       case "productos":
         return <Productos />;
       case "combos":
@@ -45,6 +48,10 @@ export const DashboardPage = () => {
     clientes: {
       title: "Clientes",
       subtitle: "Gestión de clientes registrados",
+    },
+    personal: {
+      title: "Personal",
+      subtitle: "Gestión de cuentas de empleados",
     },
     productos: {
       title: "Productos",

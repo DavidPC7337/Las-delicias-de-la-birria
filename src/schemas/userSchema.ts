@@ -22,7 +22,7 @@ const passwordSchema = z
   .regex(/[0-9]/, "Debe contener un número")
   .regex(/[!@#$%^&*(),.?":{}|<>]/, "Debe contener un carácter especial");
 
-const rolSchema = z.enum(["Administrador"]);
+const rolSchema = z.enum(["Administrador", "Mesero", "Cocinero Comida", "Cocinero Bebidas"]);
 
 const estaActivo = z.boolean().optional().default(true);
 

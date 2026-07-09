@@ -50,6 +50,13 @@ export const updateOrderSchema = z.object({
   numeroComensales: z.number().int().positive().optional(),
 });
 
+const metodoPagoEnum = z.enum(["efectivo", "transferencia", "tarjeta"]);
+
+export const updateOrderPaymentSchema = z.object({
+  metodoPago: metodoPagoEnum,
+  pagaCon: z.number().positive().optional().nullable(),
+});
+
 export const updateOrderStatusSchema = z.object({
   estadoOrden: estadoOrdenSchema,
 });

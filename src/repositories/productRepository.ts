@@ -19,6 +19,24 @@ export const findProductById = async (id: number) => {
   return result;
 };
 
+export const findProductCategoryName = async (id: number) => {
+  const [result] = await db
+    .select({ nombre: categorias.nombre })
+    .from(productos)
+    .leftJoin(categorias, eq(productos.idCategoria, categorias.idCategoria))
+    .where(eq(productos.idProducto, id));
+  return result?.nombre ?? null;
+};
+
+export const findProductCategoryType = async (id: number) => {
+  const [result] = await db
+    .select({ tipoCategoria: categorias.tipoCategoria })
+    .from(productos)
+    .leftJoin(categorias, eq(productos.idCategoria, categorias.idCategoria))
+    .where(eq(productos.idProducto, id));
+  return result?.tipoCategoria ?? null;
+};
+
 export const insertProduct = async (data: {
   idCategoria: number;
   nombre: string;

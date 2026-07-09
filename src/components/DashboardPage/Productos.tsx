@@ -64,6 +64,7 @@ export default function Productos() {
   const [showNewCategory, setShowNewCategory] = useState(false);
   const [newCatNombre, setNewCatNombre] = useState("");
   const [newCatDescripcion, setNewCatDescripcion] = useState("");
+  const [newCatTipo, setNewCatTipo] = useState<"comida" | "bebida">("comida");
   const [creatingCategory, setCreatingCategory] = useState(false);
   const [catError, setCatError] = useState("");
 
@@ -341,6 +342,7 @@ export default function Productos() {
         body: JSON.stringify({
           nombre: newCatNombre.trim(),
           descripcion: newCatDescripcion.trim() || undefined,
+          tipoCategoria: newCatTipo,
         }),
       });
 
@@ -494,6 +496,33 @@ export default function Productos() {
                     placeholder="Descripción (opcional)"
                     className="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red"
                   />
+                  <div>
+                    <label className="text-[10px] font-black text-black uppercase tracking-wider mb-1 block">Tipo</label>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setNewCatTipo("comida")}
+                        className={`flex-1 px-3 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider border-2 transition-all ${
+                          newCatTipo === "comida"
+                            ? "bg-brand-red/10 border-brand-red text-brand-red"
+                            : "bg-gray-50 border-gray-200 text-gray-500 hover:border-gray-300"
+                        }`}
+                      >
+                        Comida
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setNewCatTipo("bebida")}
+                        className={`flex-1 px-3 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider border-2 transition-all ${
+                          newCatTipo === "bebida"
+                            ? "bg-brand-red/10 border-brand-red text-brand-red"
+                            : "bg-gray-50 border-gray-200 text-gray-500 hover:border-gray-300"
+                        }`}
+                      >
+                        Bebida
+                      </button>
+                    </div>
+                  </div>
                   <div className="flex gap-2">
                     <button
                       type="button"
@@ -505,7 +534,7 @@ export default function Productos() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => { setShowNewCategory(false); setNewCatNombre(""); setNewCatDescripcion(""); setCatError(""); }}
+                      onClick={() => { setShowNewCategory(false); setNewCatNombre(""); setNewCatDescripcion(""); setNewCatTipo("comida"); setCatError(""); }}
                       className="px-4 py-2 bg-gray-200 text-gray-600 text-[10px] font-black uppercase tracking-wider rounded-lg hover:bg-gray-300 transition-colors"
                     >
                       Cancelar

@@ -21,6 +21,8 @@ type OrderDetail = {
   cantidad: number;
   precioUnitario: string;
   subtotal: string;
+  estadoItem: string;
+  tipoItem: string;
   toppings: OrderDetailTopping[];
 };
 
@@ -35,6 +37,9 @@ type Order = {
   total: string;
   tipoEntrega: string;
   estadoOrden: string;
+  metodoPago: string | null;
+  pagaCon: string | null;
+  cambio: string | null;
   numeroComensales: number;
   detalles: OrderDetail[];
   createDate: string;
@@ -79,10 +84,95 @@ const statusFilters = [
 
 const nextStatus: Record<string, string | null> = {
   Recibida: "En Preparacion",
-  "En Preparacion": "Lista",
   Lista: "Enviada",
   Enviada: "Entregada",
 };
+
+const confirmMessages: Record<string, { title: string; message: string }> = {
+  "En Preparacion": {
+    title: "¿Enviar a cocina?",
+    message: "Confirma que deseas enviar este pedido a la cocina para que comiencen a prepararlo.",
+  },
+  Lista: {
+    title: "¿Marcar como Lista?",
+    message: "El pedido está completamente preparado y listo para servir o enviar.",
+  },
+  Enviada: {
+    title: "¿Marcar como Enviada?",
+    message: "Confirma que el pedido ha sido enviado para su entrega.",
+  },
+  Entregada: {
+    title: "¿Marcar como Entregada?",
+    message: "Confirma que el pedido ha sido entregado al cliente.",
+  },
+};
+
+function ConfirmModal({
+  open,
+  title,
+  message,
+  confirmLabel,
+  onConfirm,
+  onCancel,
+  loading,
+}: {
+  open: boolean;
+  title: string;
+  message: string;
+  confirmLabel: string;
+  onConfirm: () => void;
+  onCancel: () => void;
+  loading: boolean;
+}) {
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm"
+          onClick={onCancel}
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.92, y: 30 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.92, y: 30 }}
+            transition={{ type: "spring", duration: 0.5 }}
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-gray-200/60 overflow-hidden"
+          >
+            <div className="p-8 text-center">
+              <div className="w-14 h-14 rounded-2xl bg-amber-50 flex items-center justify-center mx-auto mb-5">
+                <svg className="w-7 h-7 text-amber-600" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
+                </svg>
+              </div>
+              <h3 className="text-lg font-black text-black uppercase tracking-tight mb-2">{title}</h3>
+              <p className="text-sm text-gray-500 font-semibold mb-6">{message}</p>
+              <div className="flex gap-3">
+                <button
+                  onClick={onCancel}
+                  disabled={loading}
+                  className="flex-1 py-3 bg-gray-100 text-gray-600 text-xs font-black uppercase tracking-wider rounded-xl hover:bg-gray-200 transition-colors disabled:opacity-50"
+                >
+                  Cancelar
+                </button>
+                <button
+                  onClick={onConfirm}
+                  disabled={loading}
+                  className="flex-1 py-3 bg-brand-red text-white text-xs font-black uppercase tracking-wider rounded-xl hover:bg-red-700 transition-colors disabled:opacity-50 shadow-lg shadow-brand-red/20"
+                >
+                  {loading ? "..." : confirmLabel}
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
 
 export default function Pedidos() {
   const [orders, setOrders] = useState<Order[]>([]);
@@ -90,6 +180,10 @@ export default function Pedidos() {
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [filter, setFilter] = useState("todos");
   const [updating, setUpdating] = useState<number | null>(null);
+
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [confirmOrderId, setConfirmOrderId] = useState<number | null>(null);
+  const [confirmNewStatus, setConfirmNewStatus] = useState<string | null>(null);
 
   const fetchOrders = async () => {
     try {
@@ -107,6 +201,8 @@ export default function Pedidos() {
 
   useEffect(() => {
     fetchOrders();
+    const interval = setInterval(fetchOrders, 15000);
+    return () => clearInterval(interval);
   }, []);
 
   const filteredOrders =
@@ -116,6 +212,7 @@ export default function Pedidos() {
 
   const updateStatus = async (orderId: number, newStatus: string) => {
     setUpdating(orderId);
+    setConfirmOpen(false);
     try {
       const res = await fetch(`/api/orders/${orderId}/status`, {
         method: "PATCH",
@@ -138,7 +235,15 @@ export default function Pedidos() {
       console.error("Error al actualizar estado:", err);
     } finally {
       setUpdating(null);
+      setConfirmOrderId(null);
+      setConfirmNewStatus(null);
     }
+  };
+
+  const requestConfirm = (orderId: number, newStatus: string) => {
+    setConfirmOrderId(orderId);
+    setConfirmNewStatus(newStatus);
+    setConfirmOpen(true);
   };
 
   const formatDate = (dateStr: string) => {
@@ -150,6 +255,8 @@ export default function Pedidos() {
       minute: "2-digit",
     });
   };
+
+  const confirmData = confirmNewStatus ? confirmMessages[confirmNewStatus] : null;
 
   if (loading) {
     return (
@@ -198,7 +305,8 @@ export default function Pedidos() {
               layout
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-white rounded-2xl shadow-xl border border-gray-200/60 p-5"
+              onClick={() => setSelectedOrder(order)}
+              className="bg-white rounded-2xl shadow-xl border border-gray-200/60 p-5 cursor-pointer hover:border-gray-300 transition-colors"
             >
               <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-3">
@@ -230,42 +338,87 @@ export default function Pedidos() {
                 <span className="text-[10px] font-bold text-gray-500 bg-gray-100 px-2.5 py-1 rounded-full">
                   {order.detalles.length} artículo{order.detalles.length !== 1 ? "s" : ""}
                 </span>
+                {["Recibida", "En Preparacion", "Lista"].includes(order.estadoOrden) && (
+                  <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-600 border border-emerald-200">
+                    {order.detalles.filter((d) => d.estadoItem === "Listo").length}/{order.detalles.filter((d) => !d.idTopping).length} listo
+                  </span>
+                )}
               </div>
 
+              {/* Progress bar */}
+              {["Recibida", "En Preparacion", "Lista"].includes(order.estadoOrden) && (
+                <div className="mb-3">
+                  <div className="w-full h-1 rounded-full bg-gray-100 overflow-hidden">
+                    <div
+                      className="h-full rounded-full bg-emerald-400 transition-all"
+                      style={{ width: `${(order.detalles.filter((d) => d.estadoItem === "Listo").length / Math.max(order.detalles.filter((d) => !d.idTopping).length, 1)) * 100}%` }}
+                    />
+                  </div>
+                </div>
+              )}
+
               <div className="space-y-1 mb-3">
-                {order.detalles.slice(0, 3).map((det) => (
+                {order.detalles.filter((d) => !d.idTopping).slice(0, 3).map((det) => (
                   <p key={det.idDetalle} className="text-xs text-gray-600 font-semibold flex items-center gap-1.5">
-                    <span className="w-1 h-1 rounded-full bg-gray-300 flex-shrink-0" />
-                    {det.cantidad}x {det.nombreProducto ?? det.nombreCombo}
+                    <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${
+                      det.tipoItem === "bebida" ? "bg-sky-400" : "bg-amber-400"
+                    }`} />
+                    {det.cantidad}x {det.nombreProducto ?? det.nombreCombo ?? "Producto"}
+                    <span className={`ml-auto text-[9px] font-black uppercase px-1.5 py-0.5 rounded-full border ${
+                      det.estadoItem === "Listo"
+                        ? "text-emerald-600 bg-emerald-50 border-emerald-200"
+                        : det.estadoItem === "En Preparacion"
+                          ? "text-sky-600 bg-sky-50 border-sky-200"
+                          : "text-amber-600 bg-amber-50 border-amber-200"
+                    }`}>
+                      {det.estadoItem === "En Preparacion" ? "Prep." : det.estadoItem}
+                    </span>
                   </p>
                 ))}
-                {order.detalles.length > 3 && (
+                {order.detalles.filter((d) => !d.idTopping).length > 3 && (
                   <p className="text-xs text-gray-400 font-semibold ml-3">
-                    +{order.detalles.length - 3} más
+                    +{order.detalles.filter((d) => !d.idTopping).length - 3} más
                   </p>
                 )}
               </div>
+
+              {/* Payment info */}
+              {order.metodoPago && (
+                <div className="mb-3 text-xs font-semibold flex items-center gap-1.5">
+                  <span className="text-gray-400">💳</span>
+                  <span className="text-gray-600 capitalize">{order.metodoPago === "efectivo" ? "Efectivo" : order.metodoPago === "transferencia" ? "Transferencia" : "Tarjeta"}</span>
+                  {order.metodoPago === "efectivo" && order.pagaCon && (
+                    <span className="text-gray-500">
+                      · Paga con ${parseFloat(order.pagaCon).toFixed(2)}
+                      {order.cambio && ` · Cambio $${parseFloat(order.cambio).toFixed(2)}`}
+                    </span>
+                  )}
+                  {order.metodoPago === "transferencia" && <span className="text-emerald-600">· Transferido ✅</span>}
+                  {order.metodoPago === "tarjeta" && <span className="text-indigo-600">· Terminal 💳</span>}
+                </div>
+              )}
 
               <div className="flex items-center justify-between pt-3 border-t border-gray-100">
                 <span className="text-base font-black text-black">
                   ${parseFloat(order.total).toFixed(2)}
                 </span>
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => setSelectedOrder(order)}
-                    className="px-4 py-2 rounded-xl border-2 border-gray-200 text-[10px] font-black uppercase text-gray-600 hover:bg-gray-50 transition-colors"
-                  >
-                    Detalle
-                  </button>
+                <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
                   {(() => {
                     const next = nextStatus[order.estadoOrden];
+                    if (order.estadoOrden === "En Preparacion") {
+                      return (
+                        <span className="px-4 py-2 rounded-xl bg-amber-50 border border-amber-200 text-[10px] font-black uppercase text-amber-600">
+                          En cocina
+                        </span>
+                      );
+                    }
                     return next ? (
                       <button
-                        onClick={() => updateStatus(order.id, next)}
+                        onClick={() => requestConfirm(order.id, next)}
                         disabled={updating === order.id}
                         className="px-4 py-2 rounded-xl bg-brand-red text-[10px] font-black uppercase text-white hover:bg-red-700 transition-colors disabled:opacity-50"
                       >
-                        {updating === order.id ? "..." : `→ ${estadoLabels[next]}`}
+                        {updating === order.id ? "..." : order.estadoOrden === "Recibida" ? "Enviar a cocina" : `→ ${estadoLabels[next]}`}
                       </button>
                     ) : null;
                   })()}
@@ -328,6 +481,31 @@ export default function Pedidos() {
                   </span>
                 </div>
 
+                {selectedOrder.metodoPago && (
+                  <div className="mt-3 p-3 rounded-xl bg-emerald-50/80 border border-emerald-100">
+                    <p className="text-[10px] font-bold text-emerald-500 uppercase tracking-wider mb-1">Método de pago</p>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-black text-gray-800 capitalize">
+                        {selectedOrder.metodoPago === "efectivo" ? "💵 Efectivo" : selectedOrder.metodoPago === "transferencia" ? "🏦 Transferencia" : "💳 Tarjeta"}
+                      </span>
+                    </div>
+                    {selectedOrder.metodoPago === "efectivo" && selectedOrder.pagaCon && (
+                      <div className="mt-1 space-y-0.5">
+                        <p className="text-xs font-semibold text-gray-600">Paga con: ${parseFloat(selectedOrder.pagaCon).toFixed(2)}</p>
+                        {selectedOrder.cambio && (
+                          <p className="text-xs font-bold text-amber-600">⚠️ Cambio: $${parseFloat(selectedOrder.cambio).toFixed(2)} — El repartidor debe llevar cambio</p>
+                        )}
+                      </div>
+                    )}
+                    {selectedOrder.metodoPago === "transferencia" && (
+                      <p className="text-xs font-semibold text-emerald-600 mt-1">✅ El repartidor solo entrega (ya pagado)</p>
+                    )}
+                    {selectedOrder.metodoPago === "tarjeta" && (
+                      <p className="text-xs font-semibold text-indigo-600 mt-1">💳 El repartidor debe llevar terminal</p>
+                    )}
+                  </div>
+                )}
+
                 {selectedOrder.tipoEntrega === "Domicilio" && selectedOrder.direccionCalle && (
                   <div className="mt-3 p-3 rounded-xl bg-indigo-50/80 border border-indigo-100">
                     <p className="text-[10px] font-bold text-indigo-500 uppercase tracking-wider mb-1">Dirección</p>
@@ -343,17 +521,35 @@ export default function Pedidos() {
               </div>
 
               <div className="overflow-y-auto px-6 py-4 flex-1 space-y-3">
-                {selectedOrder.detalles.map((det) => (
+                {selectedOrder.detalles.filter((d) => !d.idTopping).map((det) => (
                   <div key={det.idDetalle} className="bg-gray-50 rounded-xl p-4 space-y-3">
                     <div className="flex items-start justify-between">
                       <div className="flex items-start gap-3">
                         <span className="text-lg font-black text-brand-red leading-none mt-0.5">{det.cantidad}x</span>
                         <div>
-                          <p className="text-sm font-black text-black">{det.nombreProducto ?? det.nombreCombo}</p>
+                          <div className="flex items-center gap-2">
+                            <p className="text-sm font-black text-black">{det.nombreProducto ?? det.nombreCombo ?? "Producto"}</p>
+                            <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded-full ${
+                              det.tipoItem === "bebida" ? "bg-sky-100 text-sky-600" : "bg-amber-100 text-amber-600"
+                            }`}>
+                              {det.tipoItem === "bebida" ? "Bebida" : "Comida"}
+                            </span>
+                          </div>
                           <p className="text-[10px] font-semibold text-gray-400 mt-0.5">${parseFloat(det.precioUnitario).toFixed(2)} c/u</p>
                         </div>
                       </div>
-                      <span className="text-sm font-black text-brand-red">${parseFloat(det.subtotal).toFixed(2)}</span>
+                      <div className="flex items-center gap-2">
+                        <span className={`inline-flex px-2 py-0.5 text-[9px] font-black uppercase tracking-wider rounded-full border ${
+                          det.estadoItem === "Listo"
+                            ? "text-emerald-600 bg-emerald-50 border-emerald-200"
+                            : det.estadoItem === "En Preparacion"
+                              ? "text-sky-600 bg-sky-50 border-sky-200"
+                              : "text-amber-600 bg-amber-50 border-amber-200"
+                        }`}>
+                          {det.estadoItem === "En Preparacion" ? "En Preparación" : det.estadoItem}
+                        </span>
+                        <span className="text-sm font-black text-brand-red">${parseFloat(det.subtotal).toFixed(2)}</span>
+                      </div>
                     </div>
                     {det.toppings.length > 0 && (
                       <div className="border-t border-gray-200 pt-2">
@@ -381,6 +577,22 @@ export default function Pedidos() {
                 </div>
               </div>
 
+              {/* Per-item progress summary */}
+              {["Recibida", "En Preparacion", "Lista"].includes(selectedOrder.estadoOrden) && (
+                <div className="px-6 py-2 bg-gray-50/80 border-t border-gray-100">
+                  <div className="flex items-center gap-2 text-[10px] font-bold text-gray-500">
+                    <span>Progreso:</span>
+                    <div className="flex-1 h-1.5 rounded-full bg-gray-200 overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-emerald-500 transition-all"
+                        style={{ width: `${(selectedOrder.detalles.filter((d) => d.estadoItem === "Listo" && !d.idTopping).length / Math.max(selectedOrder.detalles.filter((d) => !d.idTopping).length, 1)) * 100}%` }}
+                      />
+                    </div>
+                    <span className="text-emerald-600">{selectedOrder.detalles.filter((d) => d.estadoItem === "Listo" && !d.idTopping).length}/{selectedOrder.detalles.filter((d) => !d.idTopping).length}</span>
+                  </div>
+                </div>
+              )}
+
               {/* Status update buttons in modal */}
               {(() => {
                 const next = nextStatus[selectedOrder.estadoOrden];
@@ -389,8 +601,7 @@ export default function Pedidos() {
                     {next && (
                       <button
                         onClick={() => {
-                          updateStatus(selectedOrder.id, next);
-                          setSelectedOrder(null);
+                          requestConfirm(selectedOrder.id, next);
                         }}
                         disabled={updating === selectedOrder.id}
                         className="flex-1 py-3 rounded-xl bg-brand-red text-white text-sm font-black uppercase tracking-wider hover:bg-red-700 transition-colors disabled:opacity-50"
@@ -411,6 +622,24 @@ export default function Pedidos() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <ConfirmModal
+        open={confirmOpen}
+        title={confirmData?.title ?? "¿Cambiar estado?"}
+        message={confirmData?.message ?? "¿Estás seguro de cambiar el estado de este pedido?"}
+        confirmLabel={confirmNewStatus ? `Sí, ${estadoLabels[confirmNewStatus]?.toLowerCase() ?? "cambiar"}` : "Sí"}
+        onConfirm={() => {
+          if (confirmOrderId != null && confirmNewStatus) {
+            updateStatus(confirmOrderId, confirmNewStatus);
+          }
+        }}
+        onCancel={() => {
+          setConfirmOpen(false);
+          setConfirmOrderId(null);
+          setConfirmNewStatus(null);
+        }}
+        loading={updating === confirmOrderId}
+      />
     </motion.div>
   );
 }

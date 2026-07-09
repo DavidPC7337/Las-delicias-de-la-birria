@@ -10,6 +10,7 @@ import { roleMiddleware } from "../../../middlewares/rolMiddleware";
 const createCategorySchema = z.object({
   nombre: z.string().trim().min(1, "El nombre es requerido").max(100),
   descripcion: z.string().trim().optional(),
+  tipoCategoria: z.enum(["comida", "bebida"]).default("comida"),
 });
 
 export const GET: APIRoute = async ({ request }) => {
@@ -53,7 +54,7 @@ export const POST: APIRoute = async ({ request }) => {
     );
   }
 
-  const { nombre, descripcion } = result.data;
+  const { nombre, descripcion, tipoCategoria } = result.data;
 
   try {
     const [category] = await db
@@ -61,6 +62,7 @@ export const POST: APIRoute = async ({ request }) => {
       .values({
         nombre,
         descripcion: descripcion ?? null,
+        tipoCategoria,
         createUserId: auth.payload.id,
         updateUserId: auth.payload.id,
       })

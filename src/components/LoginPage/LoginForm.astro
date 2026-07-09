@@ -187,6 +187,8 @@ import TacoBirria from '../../../public/1-Taco de birria.jpg';
         if (user && "rol" in user) {
           if (user.rol === "Mesero") {
             window.location.href = "/waiter";
+          } else if (user.rol === "Cocinero Comida" || user.rol === "Cocinero Bebidas") {
+            window.location.href = "/cocina";
           } else {
             window.location.href = "/dashboard";
           }

@@ -102,6 +102,132 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
   </div>
 </div>
 
+<!-- Payment method modal -->
+<div
+  id="payment-modal"
+  class="fixed inset-0 z-[75] flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-200"
+  style="background: rgba(0,0,0,0.6)"
+>
+  <div class="bg-white rounded-3xl w-[90%] max-w-sm p-6 shadow-2xl max-h-[80vh] overflow-y-auto">
+    <div class="flex items-center justify-between mb-1">
+      <h3 class="text-lg font-black text-gray-800 uppercase tracking-tight">Método de pago</h3>
+      <button id="payment-close-btn" class="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-200 transition-all cursor-pointer">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <p class="text-xs text-gray-500 font-semibold mb-4">Selecciona cómo deseas pagar tu pedido</p>
+
+    <div class="space-y-3">
+      <button id="pay-efectivo"
+        class="pay-option w-full text-left p-4 rounded-xl border-2 border-gray-200 hover:border-brand-red hover:bg-red-50/30 transition-all cursor-pointer"
+        data-metodo="efectivo"
+      >
+        <div class="flex items-center gap-3">
+          <span class="text-2xl">💵</span>
+          <div>
+            <p class="text-sm font-black uppercase text-gray-800">Efectivo</p>
+            <p class="text-xs font-semibold text-gray-500">Paga en efectivo al recibir</p>
+          </div>
+        </div>
+      </button>
+
+      <button id="pay-transferencia"
+        class="pay-option w-full text-left p-4 rounded-xl border-2 border-gray-200 hover:border-brand-red hover:bg-red-50/30 transition-all cursor-pointer"
+        data-metodo="transferencia"
+      >
+        <div class="flex items-center gap-3">
+          <span class="text-2xl">🏦</span>
+          <div>
+            <p class="text-sm font-black uppercase text-gray-800">Transferencia</p>
+            <p class="text-xs font-semibold text-gray-500">Transfiere desde tu banco</p>
+          </div>
+        </div>
+      </button>
+
+      <button id="pay-tarjeta"
+        class="pay-option w-full text-left p-4 rounded-xl border-2 border-gray-200 hover:border-brand-red hover:bg-red-50/30 transition-all cursor-pointer"
+        data-metodo="tarjeta"
+      >
+        <div class="flex items-center gap-3">
+          <span class="text-2xl">💳</span>
+          <div>
+            <p class="text-sm font-black uppercase text-gray-800">Tarjeta</p>
+            <p class="text-xs font-semibold text-gray-500">Paga con débito o crédito</p>
+          </div>
+        </div>
+      </button>
+    </div>
+
+    <!-- Dynamic content -->
+    <div id="payment-content" class="hidden mt-4 p-4 rounded-xl bg-gray-50 space-y-3">
+      <div id="payment-efectivo-content" class="hidden space-y-3">
+        <div class="flex justify-between items-center">
+          <span class="text-sm font-bold text-gray-600">Total a pagar:</span>
+          <span class="text-lg font-black text-brand-red" id="pay-total-display">$0.00</span>
+        </div>
+        <div>
+          <label class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1 block">¿Con cuánto pagará?</label>
+          <input id="pay-cash-input" type="number" step="0.01" min="0" placeholder="0.00" class="w-full px-4 py-3 rounded-xl bg-white border border-gray-200 text-sm font-semibold text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red" />
+          <p id="pay-cambio-display" class="mt-2 text-xs font-bold text-emerald-600 hidden"></p>
+        </div>
+      </div>
+
+      <div id="payment-transferencia-content" class="hidden space-y-3">
+        <div class="flex justify-between items-center">
+          <span class="text-sm font-bold text-gray-600">Total a transferir:</span>
+          <span class="text-lg font-black text-brand-red" id="pay-transfer-total">$0.00</span>
+        </div>
+        <div class="bg-white rounded-xl p-3 border border-gray-200 space-y-1">
+          <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Transferir a:</p>
+          <p id="pay-clabe" class="text-sm font-black text-gray-800 font-mono tracking-wider">---- ---- ---- ---- --</p>
+          <p id="pay-banco" class="text-xs font-semibold text-gray-500"></p>
+        </div>
+        <div class="space-y-1.5">
+          <p class="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Instrucciones:</p>
+          <ol class="space-y-1.5 text-xs text-gray-600 font-semibold list-decimal list-inside">
+            <li>Transfiere el monto solicitado a la cuenta CLABE de arriba</li>
+            <li>Envía la captura al WhatsApp <span id="pay-whatsapp" class="font-black"></span></li>
+            <li>Espera unos momentos para confirmar tu pedido</li>
+            <li>Se te enviará la confirmación a tu WhatsApp</li>
+          </ol>
+        </div>
+      </div>
+
+      <div id="payment-tarjeta-content" class="hidden">
+        <div class="flex items-start gap-3 p-2">
+          <span class="text-xl">💳</span>
+          <p class="text-sm font-semibold text-gray-600 leading-relaxed">Asegúrate de tener fondos suficientes para cuando el repartidor llegue y pagues en terminal.</p>
+        </div>
+      </div>
+
+      <button id="payment-confirm-btn"
+        class="w-full py-3.5 rounded-xl bg-brand-red text-sm font-black uppercase text-white hover:bg-red-700 transition-colors shadow-lg shadow-brand-red/20 cursor-pointer disabled:opacity-50"
+        disabled
+      >
+        Selecciona un método
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Payment success modal -->
+<div
+  id="pay-success-modal"
+  class="fixed inset-0 z-[85] flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-200"
+  style="background: rgba(0,0,0,0.6)"
+>
+  <div class="bg-white rounded-3xl w-[90%] max-w-sm p-8 shadow-2xl text-center">
+    <div id="pay-success-icon" class="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-5"></div>
+    <h4 id="pay-success-title" class="text-lg font-black text-gray-800 uppercase mb-3"></h4>
+    <p id="pay-success-msg" class="text-sm font-semibold text-gray-500 leading-relaxed mb-7"></p>
+    <button id="pay-success-btn"
+      class="w-full py-3.5 rounded-xl bg-brand-red text-sm font-black uppercase text-white hover:bg-red-700 transition-colors shadow-lg shadow-brand-red/20 cursor-pointer"
+    >
+      Aceptar
+    </button>
+  </div>
+</div>
+
 <!-- Address selection modal -->
 <div
   id="address-modal"
@@ -254,10 +380,35 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
     const addressPickupBtn = document.getElementById('address-pickup-btn')
     const addressCloseBtn = document.getElementById('address-close-btn')
 
+    const paymentModal = document.getElementById('payment-modal')
+    const paymentCloseBtn = document.getElementById('payment-close-btn')
+    const paymentContent = document.getElementById('payment-content')
+    const paymentConfirmBtn = document.getElementById('payment-confirm-btn')
+    const payEfectivo = document.getElementById('pay-efectivo')
+    const payTransferencia = document.getElementById('pay-transferencia')
+    const payTarjeta = document.getElementById('pay-tarjeta')
+    const payEfectivoContent = document.getElementById('payment-efectivo-content')
+    const payTransferenciaContent = document.getElementById('payment-transferencia-content')
+    const payTarjetaContent = document.getElementById('payment-tarjeta-content')
+    const payCashInput = document.getElementById('pay-cash-input')
+    const payCambioDisplay = document.getElementById('pay-cambio-display')
+    const payTotalDisplay = document.getElementById('pay-total-display')
+    const payTransferTotal = document.getElementById('pay-transfer-total')
+    const payClabe = document.getElementById('pay-clabe')
+    const payBanco = document.getElementById('pay-banco')
+    const payWhatsapp = document.getElementById('pay-whatsapp')
+    const paySuccessModal = document.getElementById('pay-success-modal')
+    const paySuccessIcon = document.getElementById('pay-success-icon')
+    const paySuccessTitle = document.getElementById('pay-success-title')
+    const paySuccessMsg = document.getElementById('pay-success-msg')
+    const paySuccessBtn = document.getElementById('pay-success-btn')
+
     if (!overlay || !drawer) return
 
     let pendingRemoveIndex = null
     let pendingClientId = null
+    let pendingPaymentOrder = null
+    let pendingPaymentRedirect = null
 
     const updateBadges = (cart) => {
       const count = cart.reduce((sum, item) => sum + (item.quantity || 0), 0)
@@ -480,9 +631,13 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
         const order = await createOrderForClient(clientId, { tipoEntrega: 'Domicilio', idDireccion })
         localStorage.removeItem('las-delicias-cart')
         clearIdempotencyKey()
+        updateBadges([])
+        window.dispatchEvent(new CustomEvent('cart-updated', { detail: [] }))
+        confirmOrderBtn.textContent = 'Confirmar Orden'
+        confirmOrderBtn.disabled = false
         if (order) {
-          const text = formatWhatsAppMessage(order)
-          window.open(`https://wa.me/${WA_PHONE}?text=${text}`, '_blank')
+          showPaymentModal(order, '/client?tab=pedidos')
+          return
         }
         window.location.href = '/client?tab=pedidos'
       } catch (err) {
@@ -594,9 +749,13 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
         const order = await createOrderForClient(pendingClientId, { tipoEntrega: 'Para Llevar' })
         localStorage.removeItem('las-delicias-cart')
         clearIdempotencyKey()
+        updateBadges([])
+        window.dispatchEvent(new CustomEvent('cart-updated', { detail: [] }))
+        confirmOrderBtn.textContent = 'Confirmar Orden'
+        confirmOrderBtn.disabled = false
         if (order) {
-          const text = formatWhatsAppMessage(order)
-          window.open(`https://wa.me/${WA_PHONE}?text=${text}`, '_blank')
+          showPaymentModal(order, '/client?tab=pedidos')
+          return
         }
         window.location.href = '/client?tab=pedidos'
       } catch (err) {
@@ -747,14 +906,9 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
         localStorage.removeItem('las-delicias-cart')
         clearIdempotencyKey()
         updateBadges([])
+        window.dispatchEvent(new CustomEvent('cart-updated', { detail: [] }))
 
-        if (guestPrompt) guestPrompt.classList.add('hidden')
-        if (guestForm) guestForm.classList.add('hidden')
-        if (guestSuccess) guestSuccess.classList.remove('hidden')
-        if (guestWhatsappBtn) {
-          const text = formatWhatsAppMessage(order)
-          guestWhatsappBtn.href = `https://wa.me/${WA_PHONE}?text=${text}`
-        }
+        showPaymentModal(order)
         guestConfirmBtn.textContent = 'Confirmar Pedido'
         guestConfirmBtn.disabled = false
       } catch (err) {
@@ -764,6 +918,201 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
         guestConfirmBtn.disabled = false
       }
     }
+
+    let paymentInfoCache = null
+    const getPaymentInfo = async () => {
+      if (paymentInfoCache) return paymentInfoCache
+      try {
+        const res = await fetch('/api/payment/info')
+        const json = await res.json()
+        if (json.success) paymentInfoCache = json.data
+        return paymentInfoCache
+      } catch { return null }
+    }
+
+    const showPaymentModal = async (order, redirectUrl) => {
+      pendingPaymentOrder = order
+      pendingPaymentRedirect = redirectUrl || null
+
+      const info = await getPaymentInfo()
+      const total = parseFloat(order.total).toFixed(2)
+
+      payTotalDisplay.textContent = `$${total}`
+      payTransferTotal.textContent = `$${total}`
+      if (payClabe) payClabe.textContent = info?.clabe || '---- ---- ---- ---- --'
+      if (payBanco) payBanco.textContent = info?.banco || ''
+      if (payWhatsapp) payWhatsapp.textContent = info?.whatsappPhone || ''
+
+      payEfectivo.classList.remove('border-brand-red', 'bg-red-50/30')
+      payTransferencia.classList.remove('border-brand-red', 'bg-red-50/30')
+      payTarjeta.classList.remove('border-brand-red', 'bg-red-50/30')
+      payEfectivo.classList.add('border-gray-200')
+      payTransferencia.classList.add('border-gray-200')
+      payTarjeta.classList.add('border-gray-200')
+
+      payEfectivoContent.classList.add('hidden')
+      payTransferenciaContent.classList.add('hidden')
+      payTarjetaContent.classList.add('hidden')
+      paymentContent.classList.add('hidden')
+      paySuccessModal.classList.add('opacity-0', 'pointer-events-none')
+      paySuccessModal.classList.remove('opacity-100')
+      paymentConfirmBtn.disabled = true
+      paymentConfirmBtn.textContent = 'Selecciona un método'
+
+      if (payCashInput) payCashInput.value = ''
+      if (payCambioDisplay) payCambioDisplay.classList.add('hidden')
+
+      guestModal.classList.remove('opacity-100')
+      guestModal.classList.add('opacity-0', 'pointer-events-none')
+
+      paymentModal.classList.remove('opacity-0', 'pointer-events-none')
+      paymentModal.classList.add('opacity-100')
+    }
+
+    const hidePaymentModal = () => {
+      pendingPaymentOrder = null
+      pendingPaymentRedirect = null
+      paymentContent.classList.remove('hidden')
+      paymentConfirmBtn.classList.remove('hidden')
+      paymentConfirmBtn.disabled = true
+      paymentConfirmBtn.textContent = 'Selecciona un método'
+      paymentModal.classList.add('opacity-0', 'pointer-events-none')
+      paymentModal.classList.remove('opacity-100')
+    }
+
+    let selectedMetodo = null
+
+    document.querySelectorAll('.pay-option').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const metodo = btn.dataset.metodo
+        selectedMetodo = metodo
+
+        document.querySelectorAll('.pay-option').forEach((b) => {
+          b.classList.remove('border-brand-red', 'bg-red-50/30')
+          b.classList.add('border-gray-200')
+        })
+        btn.classList.remove('border-gray-200')
+        btn.classList.add('border-brand-red', 'bg-red-50/30')
+
+        payEfectivoContent.classList.add('hidden')
+        payTransferenciaContent.classList.add('hidden')
+        payTarjetaContent.classList.add('hidden')
+
+        paymentContent.classList.remove('hidden')
+
+        if (metodo === 'efectivo') {
+          payEfectivoContent.classList.remove('hidden')
+          paymentConfirmBtn.textContent = 'Confirmar pago en efectivo'
+          paymentConfirmBtn.disabled = true
+        } else if (metodo === 'transferencia') {
+          payTransferenciaContent.classList.remove('hidden')
+          paymentConfirmBtn.textContent = 'Ya transferí, confirmar'
+          paymentConfirmBtn.disabled = false
+        } else if (metodo === 'tarjeta') {
+          payTarjetaContent.classList.remove('hidden')
+          paymentConfirmBtn.textContent = 'Confirmar pago con tarjeta'
+          paymentConfirmBtn.disabled = false
+        }
+      })
+    })
+
+    if (payCashInput) {
+      payCashInput.addEventListener('input', () => {
+        const total = parseFloat(pendingPaymentOrder?.total || 0)
+        const pagaCon = parseFloat(payCashInput.value || '0')
+        if (pagaCon >= total && pagaCon > 0) {
+          const cambio = pagaCon - total
+          payCambioDisplay.textContent = `Cambio sugerido: $${cambio.toFixed(2)}`
+          payCambioDisplay.classList.remove('hidden')
+          paymentConfirmBtn.disabled = false
+        } else {
+          payCambioDisplay.classList.add('hidden')
+          paymentConfirmBtn.disabled = true
+        }
+      })
+    }
+
+    paymentConfirmBtn.addEventListener('click', async () => {
+      if (!pendingPaymentOrder || !selectedMetodo) return
+
+      let pagaCon = null
+      if (selectedMetodo === 'efectivo') {
+        const val = parseFloat(payCashInput?.value || '0')
+        const total = parseFloat(pendingPaymentOrder.total)
+        if (val < total || val <= 0) {
+          showErrorModal('La cantidad debe ser mayor o igual al total')
+          return
+        }
+        pagaCon = val
+      }
+
+      paymentConfirmBtn.textContent = 'Guardando...'
+      paymentConfirmBtn.disabled = true
+
+      try {
+        const res = await fetch(`/api/orders/${pendingPaymentOrder.id}/payment`, {
+          method: 'PATCH',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ metodoPago: selectedMetodo, pagaCon }),
+        })
+        const json = await res.json()
+        if (!json.success) {
+          showErrorModal('Error al guardar método de pago')
+          paymentConfirmBtn.textContent = 'Intentar de nuevo'
+          paymentConfirmBtn.disabled = false
+          return
+        }
+
+        hidePaymentModal()
+
+        const icon = paySuccessIcon
+        const title = paySuccessTitle
+        const msg = paySuccessMsg
+
+        if (selectedMetodo === 'efectivo') {
+          icon.className = 'w-16 h-16 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-5'
+          icon.innerHTML = '<svg class="w-8 h-8 text-emerald-500" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>'
+          title.textContent = 'Pago en efectivo'
+          msg.textContent = 'Paga con el monto exacto al recibir tu pedido. El repartidor llevará cambio suficiente.'
+        } else if (selectedMetodo === 'transferencia') {
+          icon.className = 'w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-5'
+          icon.innerHTML = '<svg class="w-8 h-8 text-blue-500" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15a2.25 2.25 0 012.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25zM6.75 12h.008v.008H6.75V12zm0 3h.008v.008H6.75V15zm0 3h.008v.008H6.75V18z"/></svg>'
+          title.textContent = 'Transferencia registrada'
+          msg.textContent = 'Hemos registrado tu método de pago. Envía la captura de tu transferencia al WhatsApp indicado para confirmar tu pedido.'
+        } else if (selectedMetodo === 'tarjeta') {
+          icon.className = 'w-16 h-16 bg-purple-50 rounded-full flex items-center justify-center mx-auto mb-5'
+          icon.innerHTML = '<svg class="w-8 h-8 text-purple-500" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z"/></svg>'
+          title.textContent = 'Pago con tarjeta'
+          msg.textContent = 'Asegúrate de tener fondos suficientes. El repartidor llevará terminal para que pagues al recibir tu pedido.'
+        }
+
+        paySuccessModal.classList.remove('opacity-0', 'pointer-events-none')
+        paySuccessModal.classList.add('opacity-100')
+      } catch (err) {
+        console.error('Error al guardar pago:', err)
+        showErrorModal('Error de conexión. Intenta de nuevo.')
+        paymentConfirmBtn.textContent = 'Intentar de nuevo'
+        paymentConfirmBtn.disabled = false
+      }
+    })
+
+    paySuccessBtn.addEventListener('click', () => {
+      paySuccessModal.classList.add('opacity-0', 'pointer-events-none')
+      paySuccessModal.classList.remove('opacity-100')
+
+      if (pendingPaymentRedirect) {
+        window.location.href = pendingPaymentRedirect
+      } else {
+        guestModal.classList.remove('opacity-0', 'pointer-events-none')
+        guestModal.classList.add('opacity-100')
+        if (guestPrompt) guestPrompt.classList.add('hidden')
+        if (guestForm) guestForm.classList.add('hidden')
+        if (guestSuccess) guestSuccess.classList.remove('hidden')
+      }
+    })
+
+    paymentCloseBtn?.addEventListener('click', hidePaymentModal)
 
     confirmCancel.addEventListener('click', hideConfirmModal)
     confirmOk.addEventListener('click', () => {

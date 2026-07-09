@@ -262,6 +262,7 @@ export const categorias = pgTable("categorias", {
 	idCategoria: bigserial("id_categoria", { mode: "bigint" }).primaryKey().notNull(),
 	nombre: varchar({ length: 100 }).notNull(),
 	descripcion: varchar({ length: 255 }),
+	tipoCategoria: varchar("tipo_categoria", { length: 10 }).default('comida').notNull(),
 	createDate: timestamp("create_date", { mode: 'string' }).defaultNow().notNull(),
 	// You can use { mode: "bigint" } if numbers are exceeding js number limitations
 	createUserId: bigint("create_user_id", { mode: "number" }).notNull(),

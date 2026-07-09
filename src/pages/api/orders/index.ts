@@ -27,7 +27,7 @@ export const GET: APIRoute = async ({ request }) => {
     );
   }
 
-  if (!roleMiddleware(auth.payload, ["Administrador", "Repartidor", "Mesero"])) {
+  if (!roleMiddleware(auth.payload, ["Administrador", "Mesero", "Cocinero Comida", "Cocinero Bebidas"])) {
     logger.warn("Forbidden order list access", { userId: auth.payload.id, role: auth.payload.rol });
     return new Response(JSON.stringify(errorResponse("FORBIDDEN")), {
       status: 403,

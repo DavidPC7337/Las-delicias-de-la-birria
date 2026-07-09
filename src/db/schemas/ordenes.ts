@@ -46,6 +46,10 @@ export const ordenes = pgTable("ordenes", {
 
   estadoOrden: varchar("estado_orden", { length: 30 }).default("Recibida").notNull(),
 
+  metodoPago: varchar("metodo_pago", { length: 20 }),
+
+  pagaCon: numeric("paga_con", { precision: 10, scale: 2 }),
+
   numeroComensales: integer("numero_comensales").default(1).notNull(),
 
   createDate: timestamp("create_date").defaultNow().notNull(),

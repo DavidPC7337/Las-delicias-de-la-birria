@@ -17,7 +17,7 @@ export const GET: APIRoute = async ({ request, params }) => {
       status: 401,
     });
   }
-  if (!roleMiddleware(auth.payload, ["Administrador", "Repartidor"])) {
+  if (!roleMiddleware(auth.payload, ["Administrador", "Mesero", "Cocinero Comida", "Cocinero Bebidas"])) {
     return new Response(JSON.stringify(errorResponse("FORBIDDEN")), {
       status: 403,
     });
@@ -50,7 +50,7 @@ export const PATCH: APIRoute = async ({ request, params }) => {
       status: 401,
     });
   }
-  if (!roleMiddleware(auth.payload, ["Administrador", "Repartidor"])) {
+  if (!roleMiddleware(auth.payload, ["Administrador", "Mesero", "Cocinero Comida", "Cocinero Bebidas"])) {
     return new Response(JSON.stringify(errorResponse("FORBIDDEN")), {
       status: 403,
     });

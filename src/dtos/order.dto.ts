@@ -18,6 +18,8 @@ export type OrderDetailDTO = {
   cantidad: number;
   precioUnitario: string;
   subtotal: string;
+  estadoItem: string;
+  tipoItem: string;
   toppings: OrderDetailToppingDTO[];
 };
 
@@ -45,6 +47,9 @@ export type OrderDTO = {
   total: string;
   tipoEntrega: string;
   estadoOrden: string;
+  metodoPago: string | null;
+  pagaCon: string | null;
+  cambio: string | null;
   numeroComensales: number;
   detalles: OrderDetailDTO[];
   createDate: string;

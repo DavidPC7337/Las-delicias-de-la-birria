@@ -1,11 +1,12 @@
 import { findAllOrders, findAllOrdersByClientId, findOrderById, insertOrder, updateOrderById, deleteOrderById } from "../repositories/orderRepository";
-import { findDetallesByOrderId, insertDetalle, deleteDetallesByOrderId } from "../repositories/orderDetailRepository";
+import { findDetallesByOrderId, findDetallesByOrderIdWithCategory, findDetalleById, insertDetalle, updateDetalleById, deleteDetallesByOrderId } from "../repositories/orderDetailRepository";
 import { findAddressById } from "../repositories/addressRepository";
 import { updateMesaEstado } from "../repositories/mesaRepository";
 import { findPromocionById } from "../repositories/promocionRepository";
 import { findDetallesByPromocionId } from "../repositories/promocionesDetalleRepository";
-import { findProductById } from "../repositories/productRepository";
+import { findProductById, findProductCategoryType } from "../repositories/productRepository";
 import { findComboById } from "../repositories/comboRepository";
+import { findDetallesByComboId } from "../repositories/comboDetalleRepository";
 import type { ServiceResponse } from "../types/serviceResponsesTypes";
 import type { OrderDTO } from "../dtos/order.dto";
 import { toOrderDTO } from "../mappers/order.mapper";
@@ -140,9 +141,34 @@ export const createOrder = async (
     }
   }
 
+  const finalDetalles: Array<{
+    idProducto?: number | null;
+    idCombo?: number | null;
+    cantidad: number;
+    precioUnitario: string | number;
+    toppings?: Array<{ idTopping: number; cantidad: number; precioUnitario?: string | number }>;
+  }> = [];
+
+  for (const det of expandedDetalles) {
+    if (det.idCombo != null) {
+      const comboItems = await findDetallesByComboId(det.idCombo);
+      for (const item of comboItems) {
+        finalDetalles.push({
+          idProducto: item.combo_detalles.idProducto,
+          idCombo: null,
+          cantidad: Number(item.combo_detalles.cantidad) * Number(det.cantidad),
+          precioUnitario: Number(item.productos?.precio ?? 0),
+          toppings: det.toppings ?? [],
+        });
+      }
+    } else {
+      finalDetalles.push(det);
+    }
+  }
+
   let totalDescuento = 0;
 
-  const subtotalValue = calculateTotals(expandedDetalles);
+  const subtotalValue = calculateTotals(finalDetalles);
 
   if (data.idPromocion) {
     const promo = await findPromocionById(data.idPromocion);
@@ -178,9 +204,18 @@ export const createOrder = async (
     updateUserId: userId,
   });
 
-  for (const det of expandedDetalles) {
+  const getTipoItem = async (idProducto?: number | null): Promise<string> => {
+    if (idProducto != null) {
+      const tipo = await findProductCategoryType(idProducto);
+      if (tipo === "bebida") return "bebida";
+    }
+    return "comida";
+  };
+
+  for (const det of finalDetalles) {
     const unitPrice = typeof det.precioUnitario === "string" ? parseFloat(det.precioUnitario) : det.precioUnitario;
     const detSubtotal = (unitPrice * det.cantidad).toFixed(2);
+    const tipoItem = await getTipoItem(det.idProducto);
 
     const parentDetail = await insertDetalle({
       idOrden: order.idOrden,
@@ -191,6 +226,8 @@ export const createOrder = async (
       cantidad: det.cantidad,
       precioUnitario: unitPrice.toFixed(2),
       subtotal: detSubtotal,
+      estadoItem: "Pendiente",
+      tipoItem,
       createUserId: userId,
       updateUserId: userId,
     });
@@ -309,6 +346,66 @@ export const updateOrderStatus = async (
 
   const enriched = await enrichWithRelations(updated);
   logger.info("Order status updated", { orderId: id, newStatus: estadoOrden });
+  return { success: true, data: toOrderDTO(enriched) };
+};
+
+export const updateItemStatus = async (
+  detalleId: number,
+  estadoItem: string,
+  userId: number,
+): Promise<ServiceResponse<{ detalleId: number; estadoItem: string; orderId: number }>> => {
+  const detalle = await findDetalleById(detalleId);
+  if (!detalle) {
+    return { success: false, error: "ITEM_NOT_FOUND" };
+  }
+
+  const updated = await updateDetalleById(detalleId, { estadoItem, updateDate: new Date(), updateUserId: userId });
+  if (!updated) {
+    return { success: false, error: "UPDATE_FAILED" };
+  }
+
+  const detalles = await findDetallesByOrderId(detalle.idOrden);
+  const padres = detalles.filter((d) => !d.idDetallePadre);
+  const order = await findOrderById(detalle.idOrden);
+
+  if (estadoItem === "Listo" && order) {
+    const allDone = padres.every((d) => d.estadoItem === "Listo");
+    if (allDone && order.estadoOrden === "En Preparacion") {
+      await updateOrderById(detalle.idOrden, { estadoOrden: "Lista", updateDate: new Date() });
+      logger.info("Order auto-advanced to Lista", { orderId: detalle.idOrden });
+    }
+  }
+
+  return { success: true, data: { detalleId, estadoItem, orderId: detalle.idOrden } };
+};
+
+export const updateOrderPayment = async (
+  id: number,
+  metodoPago: string,
+  pagaCon?: number | null,
+): Promise<ServiceResponse<OrderDTO>> => {
+  const existing = await findOrderById(id);
+  if (!existing) {
+    return { success: false, error: "ORDER_NOT_FOUND" };
+  }
+
+  const data: Record<string, unknown> = {
+    metodoPago,
+    updateDate: new Date(),
+    updateUserId: existing.updateUserId,
+  };
+
+  if (pagaCon != null) {
+    data.pagaCon = pagaCon.toFixed(2);
+  }
+
+  const updated = await updateOrderById(id, data);
+  if (!updated) {
+    return { success: false, error: "ORDER_NOT_FOUND" };
+  }
+
+  const enriched = await enrichWithRelations(updated);
+  logger.info("Order payment method updated", { orderId: id, metodoPago, pagaCon });
   return { success: true, data: toOrderDTO(enriched) };
 };
 
