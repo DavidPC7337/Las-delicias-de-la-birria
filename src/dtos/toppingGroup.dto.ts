@@ -2,6 +2,7 @@ export type GrupoToppingDTO = {
   idGrupo: number;
   nombre: string;
   descripcion: string | null;
+  tipoCategoria: string;
   maxSeleccionados: number;
   toppings?: ToppingDTO[];
 };

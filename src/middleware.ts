@@ -19,7 +19,7 @@ const protectedRoutes: {
 }[] = [
   { pattern: /^\/dashboard$/, requireAccountType: "user", allowedRoles: ["Administrador"] },
   { pattern: /^\/waiter$/, requireAccountType: "user", allowedRoles: ["Mesero", "Administrador"] },
-  { pattern: /^\/cocina$/, requireAccountType: "user", allowedRoles: ["Cocinero", "Administrador"] },
+  { pattern: /^\/cocina$/, requireAccountType: "user", allowedRoles: ["Cocinero Comida", "Cocinero Bebidas", "Administrador"] },
   { pattern: /^\/client$/, requireAccountType: "client" },
 ];
 

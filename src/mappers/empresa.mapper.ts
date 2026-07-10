@@ -9,8 +9,8 @@ type EmpresaRow = {
   rfc: string | null;
   whatsapp: string;
   domicilioFiscal: string | null;
-  createDate: string;
-  updateDate: string;
+  createDate: Date | string;
+  updateDate: Date | string;
   sucursales?: SucursalRow[];
 };
 
@@ -24,8 +24,8 @@ export const toEmpresaDTO = (empresa: EmpresaRow): EmpresaDTO => {
     rfc: empresa.rfc ?? null,
     whatsapp: empresa.whatsapp,
     domicilioFiscal: empresa.domicilioFiscal ?? null,
-    createDate: empresa.createDate,
-    updateDate: empresa.updateDate,
+    createDate: String(empresa.createDate),
+    updateDate: String(empresa.updateDate),
     sucursales: sucursalesList.length > 0
       ? sucursalesList.map(toSucursalDTO)
       : undefined,

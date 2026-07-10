@@ -58,7 +58,10 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   const data = resultSchema.data;
-  const combo = await createCombo(data, auth.payload.id);
+  const combo = await createCombo({
+    ...data,
+    vigenciaHasta: data.vigenciaHasta ?? "",
+  }, auth.payload.id);
 
   return new Response(
     JSON.stringify(successResponse(safeSerialize(combo))),

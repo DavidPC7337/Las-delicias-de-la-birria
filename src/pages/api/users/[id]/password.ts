@@ -4,6 +4,7 @@ import { updatePasswordForUser } from "../../../../services/usersServices";
 import { errorResponse, successResponse } from "../../../../lib/safeResponse";
 import { authMiddleware } from "../../../../middlewares/authMiddleware";
 import { roleMiddleware } from "../../../../middlewares/rolMiddleware";
+import type { AuthType } from "../../../../types/authTypes";
 
 export const PATCH: APIRoute = async ({ request, params }) => {
   const auth = authMiddleware(request);
@@ -21,7 +22,7 @@ export const PATCH: APIRoute = async ({ request, params }) => {
     });
   }
 
-  const userAuth = auth.payload as { id: number; rol: string };
+  const userAuth = auth.payload as AuthType;
   const isAdmin = roleMiddleware(userAuth, ["Administrador"]);
   const isOwnAccount = "id" in userAuth && userAuth.id === id;
 
@@ -43,7 +44,7 @@ export const PATCH: APIRoute = async ({ request, params }) => {
   const updated = await updatePasswordForUser(id, result.data);
 
   if (updated.success === false) {
-    return new Response(JSON.stringify(errorResponse(updated.error)), {
+    return new Response(JSON.stringify(errorResponse(updated.error ?? "UNKNOWN_ERROR")), {
       status: 400,
     });
   }

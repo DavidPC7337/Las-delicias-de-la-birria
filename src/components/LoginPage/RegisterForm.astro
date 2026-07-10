@@ -244,8 +244,6 @@ import TacoBirria from '../../../public/1-Taco de birria.jpg';
       }
 
       localStorage.setItem("user", JSON.stringify(data.data.user));
-      localStorage.removeItem("las-delicias-cart");
-      window.dispatchEvent(new CustomEvent("cart-updated", { detail: [] }));
 
       showModal(successModal);
 

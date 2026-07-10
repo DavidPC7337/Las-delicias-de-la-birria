@@ -30,6 +30,7 @@ type Category = {
   idCategoria: number;
   nombre: string;
   descripcion: string | null;
+  tipoCategoria: string;
 };
 
 const categoryColors: Record<string, { badge: string; bg: string }> = {
@@ -107,9 +108,12 @@ export default function Productos() {
 
   useEffect(() => {
     if (view === "form") {
+      setSelectedGrupoIds([]);
+      const selectedCat = categories.find((c) => String(c.idCategoria) === idCategoria);
+      const tipo = selectedCat?.tipoCategoria ?? "comida";
       const fetchGrupos = async () => {
         try {
-          const res = await fetch("/api/topping-groups", { credentials: "include" });
+          const res = await fetch(`/api/topping-groups?tipoCategoria=${tipo}`, { credentials: "include" });
           const json = await res.json();
           if (json.success) setAllGrupos(json.data);
         } catch {
@@ -118,7 +122,7 @@ export default function Productos() {
       };
       fetchGrupos();
     }
-  }, [view]);
+  }, [view, idCategoria, categories]);
 
   const showError = (msg: string) => {
     setErrorModalMessage(msg);

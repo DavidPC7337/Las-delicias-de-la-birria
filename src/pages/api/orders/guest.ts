@@ -50,7 +50,10 @@ export const POST: APIRoute = async ({ request }) => {
   const { items, tipoEntrega, nombre, telefono, direccion } = resultSchema.data;
 
   const guestNombre = nombre.trim();
-  const guestTelefono = telefono.trim();
+  let guestTelefono = telefono.trim().replace(/[^0-9]/g, "");
+  if (!guestTelefono.startsWith("52") && guestTelefono.length === 10) {
+    guestTelefono = `52${guestTelefono}`;
+  }
   const guestEmail = `invitado_${Date.now()}_${Math.random().toString(36).substring(2, 6)}@temp.com`;
   const tempPassword = await bcrypt.hash(Math.random().toString(36), 10);
 
@@ -86,7 +89,7 @@ export const POST: APIRoute = async ({ request }) => {
 
   let idPromocion = null;
   const guestOrderItems = items.map((item) => ({
-    idProducto: item.isCombo ? null : item.isPromo ? null : item.id,
+    idProducto: item.isCombo ? null : (item.isPromo ? null : item.id),
     idCombo: item.isCombo ? item.id : null,
     cantidad: item.quantity,
     precioUnitario: item.price,
@@ -117,8 +120,8 @@ export const POST: APIRoute = async ({ request }) => {
         };
       }
       return {
-        idProducto: item.isCombo ? null : item.id,
-        idCombo: item.isCombo ? item.id : null,
+        idProducto: item.idCombo != null ? null : item.id,
+        idCombo: item.idCombo ?? null,
         cantidad: item.cantidad,
         precioUnitario: item.precioUnitario,
         toppings: item.toppings,

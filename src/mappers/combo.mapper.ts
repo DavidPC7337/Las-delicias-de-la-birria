@@ -9,7 +9,12 @@ type ComboMultimediaRow = {
   tipoArchivo: string;
   urlRecurso: string;
   altText: string | null;
-  esPrincipal: boolean;
+  esPrincipal: boolean | null;
+  createDate: Date;
+  createUserId: number;
+  updateDate: Date;
+  updateUserId: number;
+  rowId: number;
 };
 
 type ComboDetalleRow = {
@@ -18,7 +23,17 @@ type ComboDetalleRow = {
   idProducto: number;
   cantidad: number;
   producto?: { nombre: string } | null;
-  toppingGroups?: unknown;
+  toppingGroups?: {
+    idGrupo: number;
+    nombre: string;
+    descripcion: string | null;
+    maxSeleccionados: number;
+    toppings: {
+      idTopping: number;
+      nombre: string;
+      precioExtra: string;
+    }[];
+  }[];
 };
 
 type ComboRow = {
@@ -27,6 +42,11 @@ type ComboRow = {
   descripcion: string | null;
   precio: string;
   vigenciaHasta: string | null;
+  createDate: Date;
+  createUserId: number;
+  updateDate: Date;
+  updateUserId: number;
+  rowId: bigint;
   multimedia?: ComboMultimediaRow[];
   detalles?: ComboDetalleRow[];
 };

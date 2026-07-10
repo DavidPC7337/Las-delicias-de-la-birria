@@ -6,6 +6,7 @@ type Grupo = {
   idGrupo: number;
   nombre: string;
   descripcion: string | null;
+  tipoCategoria: string;
   maxSeleccionados: number;
   toppings?: Topping[];
 };
@@ -27,6 +28,7 @@ export default function ToppingGroups() {
   const [editingGrupo, setEditingGrupo] = useState<Grupo | null>(null);
   const [nombre, setNombre] = useState("");
   const [descripcion, setDescripcion] = useState("");
+  const [tipoCategoria, setTipoCategoria] = useState<"comida" | "bebida">("comida");
   const [maxSeleccionados, setMaxSeleccionados] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [errorModalOpen, setErrorModalOpen] = useState(false);
@@ -60,6 +62,7 @@ export default function ToppingGroups() {
   const resetForm = () => {
     setNombre("");
     setDescripcion("");
+    setTipoCategoria("comida");
     setMaxSeleccionados(0);
     setEditingGrupo(null);
     setShowForm(false);
@@ -90,7 +93,7 @@ export default function ToppingGroups() {
         method,
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ nombre: nombre.trim(), descripcion: descripcion.trim() || null, maxSeleccionados }),
+        body: JSON.stringify({ nombre: nombre.trim(), descripcion: descripcion.trim() || null, tipoCategoria, maxSeleccionados }),
       });
       const json = await res.json();
       if (!res.ok || !json.success) {
@@ -297,6 +300,23 @@ export default function ToppingGroups() {
                     <input type="number" value={maxSeleccionados} onChange={(e) => setMaxSeleccionados(parseInt(e.target.value) || 0)}
                       className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-white text-sm font-semibold text-black shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red focus:shadow-md transition-all" />
                   </div>
+                  <div className="space-y-1.5">
+                    <label className="flex items-center gap-1.5 text-[11px] font-black text-black uppercase tracking-wider">
+                      <svg className="w-3 h-3 text-brand-red" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z" />
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M6 6h.008v.008H6V6z" />
+                      </svg>
+                      Tipo de categoría
+                    </label>
+                    <select
+                      value={tipoCategoria}
+                      onChange={(e) => setTipoCategoria(e.target.value as "comida" | "bebida")}
+                      className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-white text-sm font-semibold text-black shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red focus:shadow-md transition-all appearance-none"
+                    >
+                      <option value="comida">Comida</option>
+                      <option value="bebida">Bebida</option>
+                    </select>
+                  </div>
                 </div>
                 <div className="flex flex-col sm:flex-row gap-3 pt-6 mt-2 border-t border-gray-100">
                   <button type="submit" disabled={submitting}
@@ -388,7 +408,7 @@ export default function ToppingGroups() {
                       </span>
                     </div>
                     <button
-                      onClick={(e) => { e.stopPropagation(); setEditingGrupo(grupo); setNombre(grupo.nombre); setDescripcion(grupo.descripcion ?? ""); setMaxSeleccionados(grupo.maxSeleccionados); setShowForm(true); }}
+                      onClick={(e) => { e.stopPropagation(); setEditingGrupo(grupo); setNombre(grupo.nombre); setDescripcion(grupo.descripcion ?? ""); setTipoCategoria((grupo.tipoCategoria as "comida" | "bebida") ?? "comida"); setMaxSeleccionados(grupo.maxSeleccionados); setShowForm(true); }}
                       className="p-2 rounded-xl hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-all active:scale-90"
                       title="Editar grupo"
                     >

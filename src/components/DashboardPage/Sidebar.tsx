@@ -11,7 +11,7 @@ export default function Sidebar({
   mobileOpen: boolean;
   onToggle: () => void;
 }) {
-  const [expanded, setExpanded] = useState("usuarios");
+  const [expanded, setExpanded] = useState("");
 
   const isUsersActive = active === "clientes" || active === "personal";
 
@@ -135,7 +135,7 @@ export default function Sidebar({
           {expanded === "usuarios" && (
             <div className="ml-4 mt-1 space-y-1">
               <button
-                onClick={() => onNavigate("clientes")}
+                onClick={() => { setExpanded("usuarios"); onNavigate("clientes"); }}
                 className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-200 ${
                   active === "clientes"
                     ? "bg-brand-red/10 text-brand-red"
@@ -146,7 +146,7 @@ export default function Sidebar({
                 Clientes
               </button>
               <button
-                onClick={() => onNavigate("personal")}
+                onClick={() => { setExpanded("usuarios"); onNavigate("personal"); }}
                 className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-200 ${
                   active === "personal"
                     ? "bg-brand-red/10 text-brand-red"

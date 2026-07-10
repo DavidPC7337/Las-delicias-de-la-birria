@@ -46,7 +46,7 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
         Inicia sesión para dar seguimiento a tus pedidos, guardar tus direcciones y acceder a promociones exclusivas.
       </p>
       <div class="flex flex-col gap-3 mt-7">
-        <a id="guest-login-btn" href="/login" class="w-full py-3.5 rounded-xl bg-brand-red text-sm font-black uppercase text-white hover:bg-red-700 transition-colors shadow-lg shadow-brand-red/20 cursor-pointer inline-block">
+        <a id="guest-login-btn" href="/login?returnTo=/menu" class="w-full py-3.5 rounded-xl bg-brand-red text-sm font-black uppercase text-white hover:bg-red-700 transition-colors shadow-lg shadow-brand-red/20 cursor-pointer inline-block">
           Iniciar Sesión
         </a>
         <button id="guest-continue-btn" class="w-full py-3.5 rounded-xl border-2 border-gray-200 text-sm font-black uppercase text-gray-600 hover:bg-gray-50 transition-colors cursor-pointer">
@@ -766,22 +766,21 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
       }
     }
 
-    const WA_PHONE = '5611153866'
     const formatWhatsAppMessage = (order) => {
       const items = order.detalles.map(d => {
-        const base = `▸ *${d.cantidad}x ${d.nombreProducto ?? d.nombreCombo}* — $${parseFloat(d.subtotal).toFixed(2)}`
+        const base = `▸ ${d.cantidad}x ${d.nombreProducto ?? d.nombreCombo} — $${parseFloat(d.subtotal).toFixed(2)}`
         const toppings = d.toppings.map(t =>
           `   └ ${t.nombreTopping} — $${parseFloat(t.subtotal).toFixed(2)}`
         ).join('\n')
         return toppings ? `${base}\n${toppings}` : base
-      }).join('\n\n')
+      }).join('\n')
 
       const addressText = order.tipoEntrega === 'Domicilio' && order.direccionCalle
-        ? `📍 *Dirección:* ${order.direccionCalle} #${order.direccionNumeroExterior}${order.direccionNumeroInterior ? ` Int. ${order.direccionNumeroInterior}` : ''}, ${order.direccionColonia}${order.direccionCodigoPostal ? `, CP ${order.direccionCodigoPostal}` : ''}\n\n`
+        ? `📍 Dirección: ${order.direccionCalle} #${order.direccionNumeroExterior}${order.direccionNumeroInterior ? ` Int. ${order.direccionNumeroInterior}` : ''}, ${order.direccionColonia}${order.direccionCodigoPostal ? `, CP ${order.direccionCodigoPostal}` : ''}\n`
         : ''
 
       const discountText = parseFloat(order.descuento) > 0
-        ? `🏷️ *Descuento: -$${parseFloat(order.descuento).toFixed(2)}*\n`
+        ? `🏷️ Descuento: -$${parseFloat(order.descuento).toFixed(2)}\n`
         : ''
 
       const now = new Date()
@@ -791,20 +790,20 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
       })
 
       return encodeURIComponent(
-        `🔥 *NUEVO PEDIDO — LAS DELICIAS DE LA BIRRIA* 🔥\n\n` +
-        `📋 *Pedido #${order.id}*\n` +
-        `👤 *Cliente:* ${order.nombreCliente}\n` +
-        `🕐 *${fecha}*\n` +
-        `📍 *${order.tipoEntrega === 'Domicilio' ? 'A Domicilio 🏠' : 'Para Llevar 🥡'}*\n\n` +
+        `📋 *PEDIDO — LAS DELICIAS DE LA BIRRIA*\n\n` +
+        `Pedido #${order.id}\n` +
+        `Cliente: ${order.nombreCliente}\n` +
+        `Teléfono: ${order.telefonoCliente || 'No proporcionado'}\n` +
+        `🕐 ${fecha}\n` +
+        `📍 ${order.tipoEntrega === 'Domicilio' ? 'A Domicilio 🏠' : 'Para Llevar 🥡'}\n\n` +
         addressText +
         `🛒 *Productos:*\n${items}\n\n` +
         `┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄\n` +
-        `💰 *SUBTOTAL: $${parseFloat(order.subtotal).toFixed(2)}*\n` +
+        `💰 SUBTOTAL: $${parseFloat(order.subtotal).toFixed(2)}\n` +
         discountText +
-        `┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄\n` +
-        `💵 *TOTAL: $${parseFloat(order.total).toFixed(2)}*\n` +
+        `💵 TOTAL: $${parseFloat(order.total).toFixed(2)}\n` +
         `┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄\n\n` +
-        `✅ ¡Gracias por tu preferencia!`
+        `📞 Confirmar pedido`
       )
     }
 
@@ -942,6 +941,11 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
       if (payClabe) payClabe.textContent = info?.clabe || '---- ---- ---- ---- --'
       if (payBanco) payBanco.textContent = info?.banco || ''
       if (payWhatsapp) payWhatsapp.textContent = info?.whatsappPhone || ''
+      const waPhone = info?.whatsappPhone || ''
+      if (guestWhatsappBtn && pendingPaymentOrder) {
+        const message = formatWhatsAppMessage(pendingPaymentOrder)
+        guestWhatsappBtn.href = `https://wa.me/${waPhone}?text=${message}`
+      }
 
       payEfectivo.classList.remove('border-brand-red', 'bg-red-50/30')
       payTransferencia.classList.remove('border-brand-red', 'bg-red-50/30')

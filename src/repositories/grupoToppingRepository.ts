@@ -2,7 +2,10 @@ import { db } from "../db";
 import { gruposToppings } from "../db/schemas";
 import { eq } from "drizzle-orm";
 
-export const findAllGrupos = async () => {
+export const findAllGrupos = async (tipoCategoria?: string) => {
+  if (tipoCategoria) {
+    return db.select().from(gruposToppings).where(eq(gruposToppings.tipoCategoria, tipoCategoria));
+  }
   return db.select().from(gruposToppings);
 };
 
@@ -17,6 +20,7 @@ export const findGrupoById = async (id: number) => {
 export const insertGrupo = async (data: {
   nombre: string;
   descripcion?: string | null;
+  tipoCategoria?: string;
   maxSeleccionados?: number;
   createUserId: number;
   updateUserId: number;
@@ -30,6 +34,7 @@ export const updateGrupo = async (
   data: Partial<{
     nombre: string;
     descripcion: string | null;
+    tipoCategoria: string;
     maxSeleccionados: number;
     updateDate: Date;
     updateUserId: number;

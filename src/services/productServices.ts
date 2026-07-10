@@ -18,7 +18,7 @@ import type { ProductDTO } from "../dtos/product.dto";
 import { toProductDTO } from "../mappers/product.mapper";
 import { findProductosDisponiblesBySucursal, findSucursalesByProducto, setProductoSucursal } from "../repositories/productoSucursalRepository";
 
-const enrichWithMultimedia = async <T extends { idProducto: number }>(product: T, categoria: unknown) => {
+const enrichWithMultimedia = async <T extends { idProducto: number }>(product: T, categoria: { nombre: string } | null | undefined) => {
   const multimedia = await findMultimediaByProductId(product.idProducto);
   return {
     ...product,
@@ -40,7 +40,7 @@ export const getProducts = async (idSucursal?: number) => {
     results.map(async (r) => {
       if (allowedIds && !allowedIds.has(Number(r.productos.idProducto))) return null;
       const enriched = await enrichWithMultimedia(r.productos, r.categorias);
-      return toProductDTO(enriched);
+      return toProductDTO(enriched as Parameters<typeof toProductDTO>[0]);
     }),
   );
 
@@ -64,7 +64,7 @@ export const getProductById = async (id: number) => {
   if (!result) return null;
 
   const enriched = await enrichWithMultimedia(result.productos, result.categorias);
-  return toProductDTO(enriched);
+  return toProductDTO(enriched as Parameters<typeof toProductDTO>[0]);
 };
 
 export const createProduct = async (
@@ -74,7 +74,7 @@ export const createProduct = async (
     descripcion: string;
     gramaje: string;
     precio: string | number;
-    vigenciaHasta: string;
+    vigenciaHasta: string | null;
     multimedia?: {
       urlRecurso: string;
       nombre: string;
@@ -115,7 +115,7 @@ export const createProduct = async (
 
   const [catRow] = await db.select().from(categorias).where(eq(categorias.idCategoria, data.idCategoria));
   const enriched = await enrichWithMultimedia(product, catRow ?? null);
-  return toProductDTO(enriched);
+  return toProductDTO(enriched as Parameters<typeof toProductDTO>[0]);
 };
 
 export const updateProduct = async (
@@ -145,8 +145,8 @@ export const updateProduct = async (
           urlRecurso: mm.urlRecurso,
           altText: mm.altText ?? null,
           esPrincipal: mm.esPrincipal ?? multimediaInput.length === 1,
-          createUserId: data.updateUserId ?? existing.productos.updateUserId ?? existing.productos.createUserId,
-          updateUserId: data.updateUserId ?? existing.productos.updateUserId ?? existing.productos.createUserId,
+          createUserId: Number(data.updateUserId) || existing.productos.updateUserId || existing.productos.createUserId,
+          updateUserId: Number(data.updateUserId) || existing.productos.updateUserId || existing.productos.createUserId,
         });
       }
     }
@@ -163,7 +163,7 @@ export const updateProduct = async (
     multimedia,
   };
 
-  return { success: true, data: toProductDTO(product) };
+  return { success: true, data: toProductDTO(product as Parameters<typeof toProductDTO>[0]) };
 };
 
 export const deleteProduct = async (

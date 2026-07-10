@@ -100,6 +100,10 @@ export default function CombosView() {
     });
   };
 
+  const toppingExtraTotal = Object.values(comboToppings).flat().reduce((sum, t) => sum + t.precioExtra, 0);
+  const basePrice = parseFloat(selectedCombo?.price ?? "0") || 0;
+  const itemTotal = (basePrice + toppingExtraTotal) * quantity;
+
   const handleAddToCart = () => {
     if (!selectedCombo) return;
 
@@ -346,7 +350,7 @@ export default function CombosView() {
                         <div className="w-10 h-1 bg-brand-red rounded-full mt-3" />
                       </div>
                       <span className="shrink-0 bg-gradient-to-br from-brand-red to-brand-dark-red text-white text-lg font-black px-5 py-2 rounded-xl shadow-lg shadow-brand-red/20">
-                        ${selectedCombo.price}
+                        ${itemTotal.toFixed(2)}
                       </span>
                     </div>
 
@@ -449,6 +453,17 @@ export default function CombosView() {
                             </svg>
                           </button>
                         </div>
+                      </div>
+
+                      <div className="text-right">
+                        {toppingExtraTotal > 0 && (
+                          <p className="text-[10px] text-gray-400 font-semibold">
+                            ${basePrice.toFixed(2)} + ${toppingExtraTotal.toFixed(2)} toppings
+                          </p>
+                        )}
+                        <p className="text-lg font-black text-brand-red">
+                          ${itemTotal.toFixed(2)}
+                        </p>
                       </div>
                     </div>
 

@@ -58,7 +58,10 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   const data = resultSchema.data;
-  const product = await createProduct(data, auth.payload.id);
+  const product = await createProduct({
+    ...data,
+    vigenciaHasta: data.vigenciaHasta ?? null,
+  }, auth.payload.id);
 
   return new Response(
     JSON.stringify(successResponse(safeSerialize(product))),

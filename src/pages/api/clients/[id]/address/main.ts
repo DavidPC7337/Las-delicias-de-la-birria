@@ -13,7 +13,7 @@ export const PATCH: APIRoute = async ({ request, params }) => {
   const auth = authMiddleware(request);
 
   if (!auth.valid) {
-    return new Response(JSON.stringify(errorResponse(auth.error)), {
+    return new Response(JSON.stringify(errorResponse(auth.error ?? "NO_AUTHORIZED")), {
       status: 401,
     });
   }
@@ -45,7 +45,7 @@ export const PATCH: APIRoute = async ({ request, params }) => {
   const result = await changePrincipalAddress(clientId, parsed.data.addressId);
 
   if (!result.success) {
-    return new Response(JSON.stringify(errorResponse(result.error)), {
+    return new Response(JSON.stringify(errorResponse(result.error ?? "UNKNOWN_ERROR")), {
       status:
         result.error === "ADDRESS_NOT_FOUND"
           ? 404

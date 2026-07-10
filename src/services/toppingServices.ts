@@ -28,8 +28,8 @@ import { findToppingsDisponiblesBySucursal, findSucursalesByTopping, setToppingS
 
 // ── Grupo Topping ──
 
-export const getAllGrupos = async (): Promise<GrupoToppingDTO[]> => {
-  const grupos = await findAllGrupos();
+export const getAllGrupos = async (tipoCategoria?: string): Promise<GrupoToppingDTO[]> => {
+  const grupos = await findAllGrupos(tipoCategoria);
   return Promise.all(
     grupos.map(async (g) => {
       const tops = await findToppingsByGrupoId(g.idGrupo);
@@ -49,6 +49,7 @@ export const createGrupo = async (
   data: {
     nombre: string;
     descripcion?: string | null;
+    tipoCategoria?: string;
     maxSeleccionados?: number;
   },
   userId: number,
@@ -56,6 +57,7 @@ export const createGrupo = async (
   const grupo = await insertGrupo({
     nombre: data.nombre,
     descripcion: data.descripcion ?? null,
+    tipoCategoria: data.tipoCategoria ?? "comida",
     maxSeleccionados: data.maxSeleccionados ?? 0,
     createUserId: userId,
     updateUserId: userId,
@@ -68,6 +70,7 @@ export const editGrupo = async (
   data: Partial<{
     nombre: string;
     descripcion: string | null;
+    tipoCategoria: string;
     maxSeleccionados: number;
   }>,
   userId: number,

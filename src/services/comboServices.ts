@@ -14,7 +14,7 @@ const enrichWithRelations = async <T extends { idCombo: number }>(combo: T) => {
     const detalleRow = (d.combo_detalles ?? d.comboDetalles) as Record<string, unknown> | undefined;
     const item: Record<string, unknown> = { ...detalleRow, producto: d.productos };
     if (detalleRow?.idProducto != null) {
-      const toppingGroups = await getGruposByProduct(detalleRow.idProducto);
+      const toppingGroups = await getGruposByProduct(Number(detalleRow.idProducto));
       item.toppingGroups = toppingGroups.length > 0 ? toppingGroups : undefined;
     }
     return item;
@@ -35,7 +35,7 @@ export const getCombos = async (idSucursal?: number) => {
     results.map(async (r) => {
       if (allowedIds && !allowedIds.has(Number(r.idCombo))) return null;
       const enriched = await enrichWithRelations(r);
-      return toComboDTO(enriched);
+      return toComboDTO(enriched as Parameters<typeof toComboDTO>[0]);
     }),
   );
   return combos.filter(Boolean) as ComboDTO[];
@@ -57,7 +57,7 @@ export const getComboById = async (id: number) => {
   const result = await findComboById(id);
   if (!result) return null;
   const enriched = await enrichWithRelations(result);
-  return toComboDTO(enriched);
+  return toComboDTO(enriched as Parameters<typeof toComboDTO>[0]);
 };
 
 export const createCombo = async (
@@ -109,7 +109,7 @@ export const createCombo = async (
   }
 
   const enriched = await enrichWithRelations(combo);
-  return toComboDTO(enriched);
+  return toComboDTO(enriched as Parameters<typeof toComboDTO>[0]);
 };
 
 export const updateCombo = async (
@@ -138,8 +138,8 @@ export const updateCombo = async (
           urlRecurso: mm.urlRecurso,
           altText: mm.altText ?? null,
           esPrincipal: mm.esPrincipal ?? multimediaInput.length === 1,
-          createUserId: data.updateUserId ?? existing.createUserId,
-          updateUserId: data.updateUserId ?? existing.createUserId,
+          createUserId: Number(data.updateUserId) || existing.createUserId,
+          updateUserId: Number(data.updateUserId) || existing.createUserId,
         });
       }
     }
@@ -153,15 +153,15 @@ export const updateCombo = async (
           idCombo: id,
           idProducto: det.idProducto,
           cantidad: det.cantidad,
-          createUserId: data.updateUserId ?? existing.createUserId,
-          updateUserId: data.updateUserId ?? existing.createUserId,
+          createUserId: Number(data.updateUserId) || existing.createUserId,
+          updateUserId: Number(data.updateUserId) || existing.createUserId,
         });
       }
     }
   }
 
   const enriched = await enrichWithRelations(updated);
-  return { success: true, data: toComboDTO(enriched) };
+  return { success: true, data: toComboDTO(enriched as Parameters<typeof toComboDTO>[0]) };
 };
 
 export const deleteCombo = async (

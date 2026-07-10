@@ -33,7 +33,7 @@ const enrichWithSucursales = async <T extends { idEmpresa: number }>(empresa: T)
 export const getEmpresas = async (): Promise<EmpresaDTO[]> => {
   const results = await findAllEmpresas();
 
-  return Promise.all(results.map((e) => enrichWithSucursales(e).then(toEmpresaDTO)));
+  return Promise.all(results.map((e) => enrichWithSucursales(e).then((enriched) => toEmpresaDTO(enriched as unknown as Parameters<typeof toEmpresaDTO>[0]))));
 };
 
 export const getEmpresaById = async (id: number): Promise<EmpresaDTO | null> => {
@@ -41,7 +41,7 @@ export const getEmpresaById = async (id: number): Promise<EmpresaDTO | null> => 
   if (!result) return null;
 
   const enriched = await enrichWithSucursales(result);
-  return toEmpresaDTO(enriched);
+  return toEmpresaDTO(enriched as unknown as Parameters<typeof toEmpresaDTO>[0]);
 };
 
 export const createEmpresa = async (
@@ -60,7 +60,7 @@ export const createEmpresa = async (
     updateUserId: userId,
   });
 
-  return toEmpresaDTO({ ...empresa, sucursales: [] });
+  return toEmpresaDTO({ ...empresa, sucursales: [] } as unknown as Parameters<typeof toEmpresaDTO>[0]);
 };
 
 export const updateEmpresa = async (
@@ -78,7 +78,7 @@ export const updateEmpresa = async (
   }
 
   const enriched = await enrichWithSucursales(updated);
-  return { success: true, data: toEmpresaDTO(enriched) };
+  return { success: true, data: toEmpresaDTO(enriched as unknown as Parameters<typeof toEmpresaDTO>[0]) };
 };
 
 export const deleteEmpresa = async (

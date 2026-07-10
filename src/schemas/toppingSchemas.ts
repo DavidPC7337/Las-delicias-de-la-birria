@@ -3,12 +3,14 @@ import { z } from "zod";
 export const createGrupoSchema = z.object({
   nombre: z.string().trim().min(1, "El nombre es requerido").max(100),
   descripcion: z.string().trim().max(255).optional().nullable(),
+  tipoCategoria: z.enum(["comida", "bebida"]).default("comida"),
   maxSeleccionados: z.number().int().min(0, "Debe ser 0 o mayor").default(0),
 });
 
 export const updateGrupoSchema = z.object({
   nombre: z.string().trim().min(1).max(100).optional(),
   descripcion: z.string().trim().max(255).optional().nullable(),
+  tipoCategoria: z.enum(["comida", "bebida"]).optional(),
   maxSeleccionados: z.number().int().min(0).optional(),
 });
 

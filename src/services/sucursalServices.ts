@@ -137,8 +137,8 @@ export const updateSucursal = async (
           urlRecurso: mm.urlRecurso,
           altText: mm.altText ?? null,
           esPrincipal: mm.esPrincipal ?? multimediaInput.length === 1,
-          createUserId: data.updateUserId ?? existing.createUserId,
-          updateUserId: data.updateUserId ?? existing.updateUserId,
+          createUserId: Number(data.updateUserId) || existing.createUserId,
+          updateUserId: Number(data.updateUserId) || existing.updateUserId,
         });
       }
     }

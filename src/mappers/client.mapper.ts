@@ -8,7 +8,7 @@ export const toClientDTO = (client: {
   correo: string;
   telefono: string;
   estaActivo: boolean;
-  createDate: string;
+  createDate: Date | string;
 }): ClientDTO => {
   return {
     id: client.idCliente,
@@ -21,6 +21,6 @@ export const toClientDTO = (client: {
     correo: client.correo,
     telefono: client.telefono,
     estaActivo: client.estaActivo,
-    createDate: client.createDate,
+    createDate: String(client.createDate),
   };
 };

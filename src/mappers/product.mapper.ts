@@ -9,7 +9,12 @@ type ProductoMultimediaRow = {
   tipoArchivo: string;
   urlRecurso: string;
   altText: string | null;
-  esPrincipal: boolean;
+  esPrincipal: boolean | null;
+  createDate: Date;
+  createUserId: number;
+  updateDate: Date;
+  updateUserId: number;
+  rowId: number;
 };
 
 type ProductRow = {
@@ -20,6 +25,11 @@ type ProductRow = {
   gramaje: string | null;
   precio: string;
   vigenciaHasta: string | null;
+  createDate: Date;
+  createUserId: number;
+  updateDate: Date;
+  updateUserId: number;
+  rowId: bigint;
   categoria?: { nombre: string } | null;
   multimedia?: ProductoMultimediaRow[];
 };

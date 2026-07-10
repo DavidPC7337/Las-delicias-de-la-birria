@@ -4,6 +4,7 @@ export const toGrupoDTO = (grupo: {
   idGrupo: number;
   nombre: string;
   descripcion: string | null;
+  tipoCategoria: string;
   maxSeleccionados: number;
   toppings?: Array<{
     idTopping: number;
@@ -17,6 +18,7 @@ export const toGrupoDTO = (grupo: {
   idGrupo: grupo.idGrupo,
   nombre: grupo.nombre,
   descripcion: grupo.descripcion ?? null,
+  tipoCategoria: grupo.tipoCategoria ?? "comida",
   maxSeleccionados: grupo.maxSeleccionados ?? 0,
   toppings: grupo.toppings ? grupo.toppings.map(toToppingDTO) : undefined,
 });

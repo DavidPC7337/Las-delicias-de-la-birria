@@ -9,7 +9,12 @@ export type SucursalMultimediaRow = {
   tipoArchivo: string;
   urlRecurso: string;
   altText: string | null;
-  esPrincipal: boolean;
+  esPrincipal: boolean | null;
+  createDate: Date;
+  createUserId: number;
+  updateDate: Date;
+  updateUserId: number;
+  rowId: bigint;
 };
 
 export type SucursalRow = {
@@ -22,6 +27,11 @@ export type SucursalRow = {
   codigoPostal: string;
   urlMaps: string | null;
   estaActiva: boolean;
+  createDate: Date;
+  createUserId: number;
+  updateDate: Date;
+  updateUserId: number;
+  rowId: bigint;
   empresas?: { nombreComercial: string } | null;
   multimedia?: SucursalMultimediaRow[];
 };

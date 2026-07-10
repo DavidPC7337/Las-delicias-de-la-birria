@@ -29,6 +29,7 @@ export type OrderDTO = {
   nombreSucursal: string;
   idCliente: number;
   nombreCliente: string;
+  telefonoCliente: string;
   idDireccion: number | null;
   direccionCalle: string | null;
   direccionNumeroExterior: string | null;

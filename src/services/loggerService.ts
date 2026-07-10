@@ -20,8 +20,11 @@ const shouldLog = (level: LogLevel): boolean => {
 
 const stringify = (data: unknown): string => {
   if (typeof data === "string") return data;
+  if (data instanceof Error) return `${data.name}: ${data.message}`;
   try {
-    return JSON.stringify(data);
+    return JSON.stringify(data, (_key, value) =>
+      value instanceof Error ? `${value.name}: ${value.message}` : value,
+    );
   } catch {
     return String(data);
   }

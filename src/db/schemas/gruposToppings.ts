@@ -15,6 +15,8 @@ export const gruposToppings = pgTable("grupos_toppings", {
 
   descripcion: varchar("descripcion", { length: 255 }),
 
+  tipoCategoria: varchar("tipo_categoria", { length: 10 }).notNull().default("comida"),
+
   maxSeleccionados: integer("max_seleccionados").default(0).notNull(),
 
   createDate: timestamp("create_date").defaultNow().notNull(),

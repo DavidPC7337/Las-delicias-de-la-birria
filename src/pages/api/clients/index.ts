@@ -21,7 +21,7 @@ export const GET: APIRoute = async ({ request }) => {
   }
 
   const clients = await getClients();
-  const dtoClients = clients.map(toClientDTO);
+  const dtoClients = clients.map((c) => toClientDTO({ ...c, createDate: String(c.createDate) }));
 
   return new Response(
     JSON.stringify(successResponse(safeSerialize(dtoClients))),

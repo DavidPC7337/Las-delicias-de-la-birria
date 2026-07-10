@@ -8,7 +8,12 @@ type PromocionMultimediaRow = {
   tipoArchivo: string;
   urlRecurso: string;
   altText: string | null;
-  esPrincipal: boolean;
+  esPrincipal: boolean | null;
+  createDate: Date;
+  createUserId: number;
+  updateDate: Date;
+  updateUserId: number;
+  rowId: number;
 };
 
 type PromocionDetalleRow = {
@@ -17,10 +22,20 @@ type PromocionDetalleRow = {
   idProducto: number | null;
   idCombo: number | null;
   cantidad: number;
-  promocionesDetalles?: { idProducto: number | null; idCombo: number | null };
+  promocionesDetalles?: { idPromocionDetalle: number; idPromocion: number; idProducto: number | null; idCombo: number | null; cantidad: number };
   productos?: { nombre: string } | null;
   combos?: { nombre: string } | null;
-  toppingGroups?: unknown;
+  toppingGroups?: {
+    idGrupo: number;
+    nombre: string;
+    descripcion: string | null;
+    maxSeleccionados: number;
+    toppings: {
+      idTopping: number;
+      nombre: string;
+      precioExtra: string;
+    }[];
+  }[];
 };
 
 type PromocionRow = {
@@ -29,9 +44,14 @@ type PromocionRow = {
   descripcion: string | null;
   tipoDescuento: string;
   valorDescuento: string;
-  precioCalculado: string;
-  vigenciaInicio: string;
-  vigenciaFin: string;
+  precioCalculado: number | string;
+  vigenciaInicio: string | Date;
+  vigenciaFin: string | Date;
+  createDate: Date;
+  createUserId: number;
+  updateDate: Date;
+  updateUserId: number;
+  rowId: bigint;
   multimedia?: PromocionMultimediaRow[];
   detalles?: PromocionDetalleRow[];
 };
@@ -75,8 +95,8 @@ export const toPromocionDTO = (promo: PromocionRow): PromocionDTO => {
     tipoDescuento: promo.tipoDescuento,
     valorDescuento: promo.valorDescuento,
     precioCalculado: Number(promo.precioCalculado) ?? 0,
-    vigenciaInicio: promo.vigenciaInicio,
-    vigenciaFin: promo.vigenciaFin,
+    vigenciaInicio: String(promo.vigenciaInicio),
+    vigenciaFin: String(promo.vigenciaFin),
     multimedia: multimediaList.map(toMultimediaDTO),
     detalles: detallesList.map(toDetalleDTO),
   };

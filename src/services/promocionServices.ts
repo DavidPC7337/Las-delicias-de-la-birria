@@ -20,15 +20,15 @@ const enrichWithRelations = async <T extends { idPromocion: number; tipoDescuent
     detalles = await Promise.all(detallesRaw.map(async (d: Record<string, unknown>) => {
       const item = { ...d };
       if (d.idProducto != null) {
-        const prod = await findProductById(d.idProducto);
+        const prod = await findProductById(Number(d.idProducto));
         item.productos = prod?.productos ?? prod ?? null;
         const precio = Number((prod?.productos ?? prod)?.precio ?? 0);
         subtotal += precio * Number(d.cantidad);
-        const toppingGroups = await getGruposByProduct(d.idProducto);
+        const toppingGroups = await getGruposByProduct(Number(d.idProducto));
         item.toppingGroups = toppingGroups.length > 0 ? toppingGroups : undefined;
       }
       if (d.idCombo != null) {
-        const comb = await findComboById(d.idCombo);
+        const comb = await findComboById(Number(d.idCombo));
         item.combos = comb ?? null;
         const precio = Number(comb?.precio ?? 0);
         subtotal += precio * Number(d.cantidad);
@@ -62,7 +62,7 @@ export const getPromociones = async (activeOnly = false, idSucursal?: number) =>
     results.map(async (r) => {
       if (allowedIds && !allowedIds.has(Number(r.idPromocion))) return null;
       const enriched = await enrichWithRelations(r);
-      return toPromocionDTO(enriched);
+      return toPromocionDTO(enriched as unknown as Parameters<typeof toPromocionDTO>[0]);
     }),
   );
   return promos.filter(Boolean) as PromocionDTO[];
@@ -84,7 +84,7 @@ export const getPromocionById = async (id: number) => {
   const result = await findPromocionById(id);
   if (!result) return null;
   const enriched = await enrichWithRelations(result);
-  return toPromocionDTO(enriched);
+  return toPromocionDTO(enriched as unknown as Parameters<typeof toPromocionDTO>[0]);
 };
 
 export const createPromocion = async (
@@ -141,7 +141,7 @@ export const createPromocion = async (
   }
 
   const enriched = await enrichWithRelations(promo);
-  return toPromocionDTO(enriched);
+  return toPromocionDTO(enriched as unknown as Parameters<typeof toPromocionDTO>[0]);
 };
 
 export const updatePromocion = async (
@@ -154,8 +154,8 @@ export const updatePromocion = async (
   }
 
   const { multimedia: multimediaInput, detalles: detallesInput, ...promoData } = data;
-  if (promoData.vigenciaInicio) promoData.vigenciaInicio = new Date(promoData.vigenciaInicio);
-  if (promoData.vigenciaFin) promoData.vigenciaFin = new Date(promoData.vigenciaFin);
+  if (promoData.vigenciaInicio) promoData.vigenciaInicio = new Date(String(promoData.vigenciaInicio));
+  if (promoData.vigenciaFin) promoData.vigenciaFin = new Date(String(promoData.vigenciaFin));
   const updated = await updatePromocionById(id, promoData);
   if (!updated) {
     return { success: false, error: "PROMOCION_NOT_FOUND" };
@@ -172,8 +172,8 @@ export const updatePromocion = async (
           urlRecurso: mm.urlRecurso,
           altText: mm.altText ?? null,
           esPrincipal: mm.esPrincipal ?? multimediaInput.length === 1,
-          createUserId: data.updateUserId ?? existing.createUserId,
-          updateUserId: data.updateUserId ?? existing.createUserId,
+          createUserId: Number(data.updateUserId) || existing.createUserId,
+          updateUserId: Number(data.updateUserId) || existing.createUserId,
         });
       }
     }
@@ -188,15 +188,15 @@ export const updatePromocion = async (
           idProducto: det.idProducto ?? null,
           idCombo: det.idCombo ?? null,
           cantidad: det.cantidad,
-          createUserId: data.updateUserId ?? existing.createUserId,
-          updateUserId: data.updateUserId ?? existing.createUserId,
+          createUserId: Number(data.updateUserId) || existing.createUserId,
+          updateUserId: Number(data.updateUserId) || existing.createUserId,
         });
       }
     }
   }
 
   const enriched = await enrichWithRelations(updated);
-  return { success: true, data: toPromocionDTO(enriched) };
+  return { success: true, data: toPromocionDTO(enriched as unknown as Parameters<typeof toPromocionDTO>[0]) };
 };
 
 export const deletePromocion = async (

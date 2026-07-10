@@ -1,6 +1,8 @@
 import { findAllOrders, findAllOrdersByClientId, findOrderById, insertOrder, updateOrderById, deleteOrderById } from "../repositories/orderRepository";
 import { findDetallesByOrderId, findDetallesByOrderIdWithCategory, findDetalleById, insertDetalle, updateDetalleById, deleteDetallesByOrderId } from "../repositories/orderDetailRepository";
 import { findAddressById } from "../repositories/addressRepository";
+import { findClientById } from "../repositories/clientRespository";
+import { findSucursalById } from "../repositories/sucursalRepository";
 import { updateMesaEstado } from "../repositories/mesaRepository";
 import { findPromocionById } from "../repositories/promocionRepository";
 import { findDetallesByPromocionId } from "../repositories/promocionesDetalleRepository";
@@ -11,8 +13,9 @@ import type { ServiceResponse } from "../types/serviceResponsesTypes";
 import type { OrderDTO } from "../dtos/order.dto";
 import { toOrderDTO } from "../mappers/order.mapper";
 import { logger } from "./loggerService";
+import { getWhatsAppService } from "./whatsappService";
 
-const enrichWithRelations = async <T extends { idOrden: number; idDireccion?: number | null; idPromocion?: number | null }>(order: T) => {
+const enrichWithRelations = async <T extends { idOrden: number; idSucursal: number; idCliente: number; idDireccion?: number | null; idPromocion?: number | null }>(order: T) => {
   const detallesRaw = await findDetallesByOrderId(order.idOrden);
 
   const padres = detallesRaw.filter((d) => !d.idDetallePadre);
@@ -23,19 +26,14 @@ const enrichWithRelations = async <T extends { idOrden: number; idDireccion?: nu
     hijos: hijos.filter((h) => h.idDetallePadre === padre.idDetalle),
   }));
 
-  let direccion = null;
-  if (order.idDireccion) {
-    direccion = await findAddressById(order.idDireccion);
-  }
+  const [direccion, promocion, cliente, sucursal] = await Promise.all([
+    order.idDireccion ? findAddressById(order.idDireccion) : null,
+    order.idPromocion ? (async () => { try { return await findPromocionById(Number(order.idPromocion)); } catch { return null; } })() : null,
+    findClientById(order.idCliente),
+    findSucursalById(order.idSucursal),
+  ]);
 
-  let promocion = null;
-  if (order.idPromocion) {
-    try {
-      promocion = await findPromocionById(order.idPromocion);
-    } catch {}
-  }
-
-  return { ...order, detalles, direccion, promocion };
+  return { ...order, detalles, direccion, promocion, cliente, sucursal };
 };
 
 const calculateTotals = (detallesInput: Array<{ precioUnitario: string | number; cantidad: number; toppings?: Array<{ precioUnitario?: string | number; cantidad?: number }> }>) => {
@@ -60,7 +58,7 @@ export const getOrders = async () => {
   const orders = await Promise.all(
     results.map(async (r) => {
       const enriched = await enrichWithRelations(r);
-      return toOrderDTO(enriched);
+      return toOrderDTO(enriched as Parameters<typeof toOrderDTO>[0]);
     }),
   );
   return orders;
@@ -71,7 +69,7 @@ export const getOrdersByClientId = async (clientId: number) => {
   const orders = await Promise.all(
     results.map(async (r) => {
       const enriched = await enrichWithRelations(r);
-      return toOrderDTO(enriched);
+      return toOrderDTO(enriched as Parameters<typeof toOrderDTO>[0]);
     }),
   );
   return orders;
@@ -81,7 +79,7 @@ export const getOrderById = async (id: number) => {
   const result = await findOrderById(id);
   if (!result) return null;
   const enriched = await enrichWithRelations(result);
-  return toOrderDTO(enriched);
+  return toOrderDTO(enriched as Parameters<typeof toOrderDTO>[0]);
 };
 
 export const createOrder = async (
@@ -258,8 +256,14 @@ export const createOrder = async (
   }
 
   const enriched = await enrichWithRelations(order);
+  const orderDTO = toOrderDTO(enriched as Parameters<typeof toOrderDTO>[0]);
   logger.info("Order stored", { orderId: order.idOrden, subtotal: subtotalStr, descuento: totalDescuentoStr, total: totalStr, detallesCount: expandedDetalles.length });
-  return toOrderDTO(enriched);
+
+  getWhatsAppService().sendOrderConfirmation(orderDTO).catch((e) =>
+    logger.error("WhatsApp confirmation failed", { orderId: order.idOrden, error: e })
+  );
+
+  return orderDTO;
 };
 
 export const updateOrder = async (
@@ -279,7 +283,8 @@ export const updateOrder = async (
 
   if (detallesInput !== undefined) {
     await deleteDetallesByOrderId(id);
-    for (const det of detallesInput) {
+    const detallesArr = Array.isArray(detallesInput) ? detallesInput : [];
+    for (const det of detallesArr) {
       const unitPrice = typeof det.precioUnitario === "string" ? parseFloat(det.precioUnitario) : det.precioUnitario;
       const detSubtotal = (unitPrice * det.cantidad).toFixed(2);
 
@@ -292,8 +297,8 @@ export const updateOrder = async (
         cantidad: det.cantidad,
         precioUnitario: unitPrice.toFixed(2),
         subtotal: detSubtotal,
-        createUserId: data.updateUserId ?? existing.createUserId,
-        updateUserId: data.updateUserId ?? existing.createUserId,
+        createUserId: Number(data.updateUserId) || existing.createUserId,
+        updateUserId: Number(data.updateUserId) || existing.createUserId,
       });
 
       if (det.toppings && det.toppings.length > 0) {
@@ -310,8 +315,8 @@ export const updateOrder = async (
             cantidad: top.cantidad ?? 1,
             precioUnitario: topPrice.toFixed(2),
             subtotal: topSubtotal,
-            createUserId: data.updateUserId ?? existing.createUserId,
-            updateUserId: data.updateUserId ?? existing.createUserId,
+            createUserId: Number(data.updateUserId) || existing.createUserId,
+            updateUserId: Number(data.updateUserId) || existing.createUserId,
           });
         }
       }
@@ -319,7 +324,7 @@ export const updateOrder = async (
   }
 
   const enriched = await enrichWithRelations(updated);
-  return { success: true, data: toOrderDTO(enriched) };
+  return { success: true, data: toOrderDTO(enriched as Parameters<typeof toOrderDTO>[0]) };
 };
 
 export const updateOrderStatus = async (
@@ -345,8 +350,16 @@ export const updateOrderStatus = async (
   }
 
   const enriched = await enrichWithRelations(updated);
+  const orderDTO = toOrderDTO(enriched as Parameters<typeof toOrderDTO>[0]);
   logger.info("Order status updated", { orderId: id, newStatus: estadoOrden });
-  return { success: true, data: toOrderDTO(enriched) };
+
+  if (["Lista", "En Camino", "Entregada", "Cancelada"].includes(estadoOrden)) {
+    getWhatsAppService().sendOrderStatusUpdate(orderDTO, estadoOrden).catch((e) =>
+      logger.error("WhatsApp status update failed", { orderId: id, status: estadoOrden, error: e })
+    );
+  }
+
+  return { success: true, data: orderDTO };
 };
 
 export const updateItemStatus = async (
@@ -373,6 +386,15 @@ export const updateItemStatus = async (
     if (allDone && order.estadoOrden === "En Preparacion") {
       await updateOrderById(detalle.idOrden, { estadoOrden: "Lista", updateDate: new Date() });
       logger.info("Order auto-advanced to Lista", { orderId: detalle.idOrden });
+
+      const autoOrder = await findOrderById(detalle.idOrden);
+      if (autoOrder) {
+        const autoEnriched = await enrichWithRelations(autoOrder);
+        const autoDTO = toOrderDTO(autoEnriched as Parameters<typeof toOrderDTO>[0]);
+        getWhatsAppService().sendOrderStatusUpdate(autoDTO, "Lista").catch((e) =>
+          logger.error("WhatsApp auto-status update failed", { orderId: detalle.idOrden, error: e })
+        );
+      }
     }
   }
 
@@ -392,7 +414,7 @@ export const updateOrderPayment = async (
   const data: Record<string, unknown> = {
     metodoPago,
     updateDate: new Date(),
-    updateUserId: existing.updateUserId,
+    updateUserId: Number(existing.updateUserId),
   };
 
   if (pagaCon != null) {
@@ -406,7 +428,7 @@ export const updateOrderPayment = async (
 
   const enriched = await enrichWithRelations(updated);
   logger.info("Order payment method updated", { orderId: id, metodoPago, pagaCon });
-  return { success: true, data: toOrderDTO(enriched) };
+  return { success: true, data: toOrderDTO(enriched as Parameters<typeof toOrderDTO>[0]) };
 };
 
 export const deleteOrder = async (

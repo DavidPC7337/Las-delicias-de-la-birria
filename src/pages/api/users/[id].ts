@@ -9,7 +9,7 @@ import { toUserDTO } from "../../../mappers/user.mapper";
 export const GET: APIRoute = async ({ request, params }) => {
   const auth = authMiddleware(request);
   if (!auth.valid) {
-    return new Response(JSON.stringify(errorResponse(auth.error)), {
+    return new Response(JSON.stringify(errorResponse(auth.error ?? "NO_AUTHORIZED")), {
       status: 401,
     });
   }
@@ -46,7 +46,7 @@ export const PATCH: APIRoute = async ({ request, params }) => {
   const auth = authMiddleware(request);
 
   if (!auth.valid) {
-    return new Response(JSON.stringify(errorResponse(auth.error)), {
+    return new Response(JSON.stringify(errorResponse(auth.error ?? "NO_AUTHORIZED")), {
       status: 401,
     });
   }
@@ -84,7 +84,7 @@ export const PATCH: APIRoute = async ({ request, params }) => {
     });
   }
 
-  const dto = toUserDTO(updated.data);
+  const dto = toUserDTO({ idUsuario: updated.data.id, nombre: updated.data.nombre, correo: updated.data.correo, rol: updated.data.rol, estaActivo: updated.data.estaActivo });
 
   return new Response(JSON.stringify(successResponse(dto)), { status: 200 });
 };

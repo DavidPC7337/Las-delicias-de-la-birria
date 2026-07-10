@@ -11,7 +11,10 @@ export const GET: APIRoute = async ({ request }) => {
   if (!auth.valid) return new Response(JSON.stringify(errorResponse("NO_AUTHORIZED")), { status: 401 });
   if (!roleMiddleware(auth.payload, ["Administrador"])) return new Response(JSON.stringify(errorResponse("FORBIDDEN")), { status: 403 });
 
-  const grupos = await getAllGrupos();
+  const url = new URL(request.url);
+  const tipoCategoria = url.searchParams.get("tipoCategoria") ?? undefined;
+
+  const grupos = await getAllGrupos(tipoCategoria);
   return new Response(JSON.stringify(successResponse(safeSerialize(grupos))), { status: 200 });
 };
 

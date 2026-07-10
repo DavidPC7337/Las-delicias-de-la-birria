@@ -41,9 +41,13 @@ type OrderRow = {
   numeroComensales: number;
   metodoPago?: string | null;
   pagaCon?: string | null;
-  createDate: string;
+  createDate: Date | string;
+  createUserId: number;
+  updateDate: Date | string;
+  updateUserId: number;
+  rowId: bigint;
   sucursal?: { nombre: string } | null;
-  cliente?: { nombre: string; nombreCompleto?: string } | null;
+  cliente?: { nombre: string; nombreCompleto?: string; telefono?: string } | null;
   direccion?: {
     calle: string | null;
     numeroExterior: string | null;
@@ -52,7 +56,7 @@ type OrderRow = {
     codigoPostal: string | null;
     aliasDireccion: string | null;
   } | null;
-  mesa?: { numeroMesa: string | null } | null;
+  mesa?: { numeroMesa: number | null } | null;
   repartidor?: { nombre: string | null } | null;
   promocion?: { nombre: string | null } | null;
   detalles?: OrderDetailRow[];
@@ -95,6 +99,7 @@ export const toOrderDTO = (order: OrderRow): OrderDTO => {
     nombreSucursal: order.sucursal?.nombre ?? "",
     idCliente: Number(order.idCliente),
     nombreCliente: order.cliente?.nombre ?? order.cliente?.nombreCompleto ?? "",
+    telefonoCliente: order.cliente?.telefono ?? "",
     idDireccion: order.idDireccion ? Number(order.idDireccion) : null,
     direccionCalle: dir?.calle ?? null,
     direccionNumeroExterior: dir?.numeroExterior ?? null,
@@ -118,6 +123,6 @@ export const toOrderDTO = (order: OrderRow): OrderDTO => {
     cambio: order.pagaCon && order.total ? (Number(order.pagaCon) - Number(order.total)).toFixed(2) : null,
     numeroComensales: Number(order.numeroComensales),
     detalles: detallesList.map(toDetalleDTO),
-    createDate: order.createDate,
+    createDate: String(order.createDate),
   };
 };
