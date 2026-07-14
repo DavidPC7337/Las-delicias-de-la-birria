@@ -20,8 +20,8 @@ export const createPromocionSchema = z.object({
     },
     { message: "El valor del descuento debe ser un número positivo" },
   ),
-  vigenciaInicio: z.string().min(1, "La fecha de inicio es requerida"),
-  vigenciaFin: z.string().min(1, "La fecha de fin es requerida"),
+  vigenciaInicio: z.string().optional().nullable().transform((v) => (v === "" ? null : v)),
+  vigenciaFin: z.string().optional().nullable().transform((v) => (v === "" ? null : v)),
   multimedia: z
     .array(
       z.object({

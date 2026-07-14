@@ -93,8 +93,8 @@ export const createPromocion = async (
     descripcion?: string | null;
     tipoDescuento: string;
     valorDescuento: string | number;
-    vigenciaInicio: string;
-    vigenciaFin: string;
+    vigenciaInicio?: string | null;
+    vigenciaFin?: string | null;
     multimedia?: { urlRecurso: string; nombre: string; tipoArchivo: string; altText?: string | null; esPrincipal?: boolean }[];
     detalles?: { idProducto?: number | null; idCombo?: number | null; cantidad: number }[];
   },
@@ -108,8 +108,8 @@ export const createPromocion = async (
     descripcion: data.descripcion ?? null,
     tipoDescuento: data.tipoDescuento,
     valorDescuento: typeof data.valorDescuento === "number" ? String(data.valorDescuento) : data.valorDescuento,
-    vigenciaInicio: new Date(data.vigenciaInicio),
-    vigenciaFin: new Date(data.vigenciaFin),
+    vigenciaInicio: data.vigenciaInicio ? new Date(data.vigenciaInicio) : null,
+    vigenciaFin: data.vigenciaFin ? new Date(data.vigenciaFin) : null,
     createUserId: userId,
     updateUserId: userId,
   });

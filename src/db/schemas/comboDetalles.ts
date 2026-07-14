@@ -20,7 +20,7 @@ export const comboDetalles = pgTable("combo_detalles", {
     .notNull(),
 
   idProducto: integer("id_producto")
-    .references(() => productos.idProducto)
+    .references(() => productos.idProducto, { onDelete: "cascade" })
     .notNull(),
 
   cantidad: integer("cantidad").notNull().default(1),

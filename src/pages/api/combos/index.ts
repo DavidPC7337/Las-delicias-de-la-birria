@@ -46,6 +46,10 @@ export const POST: APIRoute = async ({ request }) => {
     body.vigenciaHasta = null;
   }
 
+  if (typeof body.precio === "number") {
+    body.precio = String(body.precio);
+  }
+
   const resultSchema = createComboSchema.safeParse(body);
 
   if (!resultSchema.success) {
@@ -59,8 +63,12 @@ export const POST: APIRoute = async ({ request }) => {
 
   const data = resultSchema.data;
   const combo = await createCombo({
-    ...data,
-    vigenciaHasta: data.vigenciaHasta ?? "",
+    nombre: data.nombre,
+    descripcion: data.descripcion,
+    precio: typeof data.precio === "number" ? String(data.precio) : data.precio,
+    vigenciaHasta: data.vigenciaHasta ?? null,
+    multimedia: data.multimedia,
+    detalles: data.detalles,
   }, auth.payload.id);
 
   return new Response(

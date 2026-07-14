@@ -23,13 +23,13 @@ export const detalleOrdenes = pgTable(
       .notNull(),
 
     idProducto: integer("id_producto")
-      .references(() => productos.idProducto),
+      .references(() => productos.idProducto, { onDelete: "set null" }),
 
     idCombo: integer("id_combo")
-      .references(() => combos.idCombo),
+      .references(() => combos.idCombo, { onDelete: "set null" }),
 
     idTopping: integer("id_topping")
-      .references(() => toppings.idTopping),
+      .references(() => toppings.idTopping, { onDelete: "set null" }),
 
     idDetallePadre: integer("id_detalle_padre"),
 

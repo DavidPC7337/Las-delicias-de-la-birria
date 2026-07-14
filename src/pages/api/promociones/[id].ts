@@ -56,6 +56,10 @@ export const PATCH: APIRoute = async ({ request, params }) => {
   if (body.vigenciaInicio === "") body.vigenciaInicio = null;
   if (body.vigenciaFin === "") body.vigenciaFin = null;
 
+  if (typeof body.valorDescuento === "number") {
+    body.valorDescuento = String(body.valorDescuento);
+  }
+
   const result = updatePromocionSchema.safeParse(body);
   if (!result.success) {
     return new Response(

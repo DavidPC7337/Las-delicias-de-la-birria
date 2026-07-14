@@ -69,6 +69,10 @@ export const PATCH: APIRoute = async ({ request, params }) => {
     body.vigenciaHasta = null;
   }
 
+  if (typeof body.precio === "number") {
+    body.precio = String(body.precio);
+  }
+
   const result = updateComboSchema.safeParse(body);
   if (!result.success) {
     return new Response(

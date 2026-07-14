@@ -29,8 +29,8 @@ type Promocion = {
   descripcion: string | null;
   tipoDescuento: string;
   valorDescuento: string;
-  vigenciaInicio: string;
-  vigenciaFin: string;
+  vigenciaInicio: string | null;
+  vigenciaFin: string | null;
   multimedia: MultimediaItem[];
   detalles: DetalleItem[];
 };
@@ -221,12 +221,18 @@ export default function Promociones() {
 
     if (!nombre.trim()) { showError("El nombre es requerido"); return; }
     if (!descripcion.trim()) { showError("La descripción es requerida"); return; }
-    if (!vigenciaInicio) { showError("La fecha de inicio es requerida"); return; }
-    if (!vigenciaFin) { showError("La fecha de fin es requerida"); return; }
 
-    const inicioDate = new Date(vigenciaInicio + "T00:00:00");
-    const finDate = new Date(vigenciaFin + "T23:59:59");
-    if (finDate < inicioDate) { showError("La fecha de fin debe ser posterior a la fecha de inicio"); return; }
+    if (vigenciaInicio && vigenciaFin) {
+      const inicioDate = new Date(vigenciaInicio + "T00:00:00");
+      const finDate = new Date(vigenciaFin + "T23:59:59");
+      if (finDate < inicioDate) { showError("La fecha de fin debe ser posterior a la fecha de inicio"); return; }
+    } else if (vigenciaInicio && !vigenciaFin) {
+      showError("Si estableces la fecha de inicio también debes establecer la fecha de fin");
+      return;
+    } else if (!vigenciaInicio && vigenciaFin) {
+      showError("Si estableces la fecha de fin también debes establecer la fecha de inicio");
+      return;
+    }
 
     if (!valorDescuento || isNaN(parseFloat(valorDescuento)) || parseFloat(valorDescuento) <= 0) {
       showError("Ingresa un valor de descuento válido");
@@ -275,8 +281,8 @@ export default function Promociones() {
         descripcion: descripcion.trim(),
         tipoDescuento,
         valorDescuento,
-        vigenciaInicio: vigenciaInicio + "T00:00:00",
-        vigenciaFin: vigenciaFin + "T23:59:59",
+        vigenciaInicio: vigenciaInicio ? vigenciaInicio + "T00:00:00" : null,
+        vigenciaFin: vigenciaFin ? vigenciaFin + "T23:59:59" : null,
         multimedia,
         detalles: selectedDetalles.map((d) => {
           const base = { cantidad: d.cantidad };
@@ -437,17 +443,31 @@ export default function Promociones() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-[11px] font-black text-black uppercase tracking-wider">Inicio *</label>
-              <input
-                type="date"
-                value={vigenciaInicio}
-                onChange={(e) => setVigenciaInicio(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50/50 text-sm font-semibold text-black focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red transition-all"
-              />
+              <label className="text-[11px] font-black text-black uppercase tracking-wider">Inicio</label>
+              <div className="flex gap-2">
+                <input
+                  type="date"
+                  value={vigenciaInicio}
+                  onChange={(e) => setVigenciaInicio(e.target.value)}
+                  className="flex-1 px-4 py-3 rounded-xl border border-gray-200 bg-gray-50/50 text-sm font-semibold text-black focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red transition-all"
+                />
+                {isEditing && vigenciaInicio && (
+                  <button
+                    type="button"
+                    onClick={() => { setVigenciaInicio(""); setVigenciaFin(""); }}
+                    className="shrink-0 px-3 py-3 rounded-xl border border-gray-200 bg-gray-50/50 text-gray-400 hover:text-brand-red hover:border-brand-red/40 hover:bg-brand-red/5 transition-all"
+                    title="Quitar vigencia (permanente)"
+                  >
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182" />
+                    </svg>
+                  </button>
+                )}
+              </div>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-[11px] font-black text-black uppercase tracking-wider">Fin *</label>
+              <label className="text-[11px] font-black text-black uppercase tracking-wider">Fin</label>
               <input
                 type="date"
                 value={vigenciaFin}
@@ -455,6 +475,17 @@ export default function Promociones() {
                 className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50/50 text-sm font-semibold text-black focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red transition-all"
               />
             </div>
+
+            {!vigenciaInicio && !vigenciaFin && (
+              <div className="md:col-span-2">
+                <p className="text-[10px] text-gray-400 font-semibold flex items-center gap-1.5">
+                  <svg className="w-3 h-3 shrink-0" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+                  </svg>
+                  Las fechas de vigencia están vacías, si se deja así significará que estará vigente para siempre
+                </p>
+              </div>
+            )}
 
             <div className="space-y-1.5 md:col-span-2">
               <label className="text-[11px] font-black text-black uppercase tracking-wider">Descripción *</label>
@@ -781,8 +812,8 @@ export default function Promociones() {
             {promos.map((promo, idx) => {
               const imagen = promo.multimedia.find((m) => m.esPrincipal)?.urlRecurso ?? promo.multimedia[0]?.urlRecurso ?? null;
               const now = new Date();
-              const fin = new Date(promo.vigenciaFin);
-              const isActive = fin >= now;
+              const fin = promo.vigenciaFin ? new Date(promo.vigenciaFin) : null;
+              const isActive = !fin || fin >= now;
               const itemCount = promo.detalles?.length ?? 0;
               return (
                 <motion.button
@@ -816,7 +847,7 @@ export default function Promociones() {
                         {promo.tipoDescuento === "Porcentaje" ? `${promo.valorDescuento}% OFF` : `$${promo.valorDescuento}`}
                       </span>
                     </div>
-                    {!isActive && (
+                    {!isActive && promo.vigenciaFin && (
                       <div className="absolute top-3 left-3 z-20">
                         <span className="bg-gray-800/80 text-white text-[10px] font-black px-3 py-1 rounded-full shadow-md">
                           VENCIDA
@@ -835,7 +866,9 @@ export default function Promociones() {
                       )}
                     </div>
                     <p className="text-[10px] text-gray-400 font-semibold mt-2">
-                      {new Date(promo.vigenciaInicio).toLocaleDateString("es-MX", { day: "numeric", month: "short" })} - {new Date(promo.vigenciaFin).toLocaleDateString("es-MX", { year: "numeric", month: "short", day: "numeric" })}
+                      {promo.vigenciaInicio && promo.vigenciaFin
+                        ? `${new Date(promo.vigenciaInicio).toLocaleDateString("es-MX", { day: "numeric", month: "short" })} - ${new Date(promo.vigenciaFin).toLocaleDateString("es-MX", { year: "numeric", month: "short", day: "numeric" })}`
+                        : "Vigente para siempre"}
                     </p>
                   </div>
                 </motion.button>
@@ -895,7 +928,9 @@ export default function Promociones() {
                     <div className="flex items-center justify-between py-2 px-4 bg-gray-50 rounded-xl">
                       <span className="text-xs font-bold text-gray-500 uppercase">Vigencia</span>
                       <span className="text-xs font-black text-black">
-                        {new Date(selectedPromo.vigenciaInicio).toLocaleDateString("es-MX", { day: "numeric", month: "short" })} - {new Date(selectedPromo.vigenciaFin).toLocaleDateString("es-MX", { year: "numeric", month: "short", day: "numeric" })}
+                        {selectedPromo.vigenciaInicio && selectedPromo.vigenciaFin
+                          ? `${new Date(selectedPromo.vigenciaInicio).toLocaleDateString("es-MX", { day: "numeric", month: "short" })} - ${new Date(selectedPromo.vigenciaFin).toLocaleDateString("es-MX", { year: "numeric", month: "short", day: "numeric" })}`
+                          : "Vigente para siempre"}
                       </span>
                     </div>
                   </div>

@@ -34,7 +34,7 @@ export const ordenes = pgTable("ordenes", {
     .references(() => usuarios.idUsuario),
 
   idPromocion: integer("id_promocion")
-    .references(() => promociones.idPromocion),
+    .references(() => promociones.idPromocion, { onDelete: "set null" }),
 
   subtotal: numeric("subtotal", { precision: 10, scale: 2 }).notNull(),
 

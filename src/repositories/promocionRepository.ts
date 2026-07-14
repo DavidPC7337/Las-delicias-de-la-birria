@@ -32,15 +32,15 @@ export const insertPromocion = async (data: {
   descripcion?: string | null;
   tipoDescuento: string;
   valorDescuento: string;
-  vigenciaInicio: string | Date;
-  vigenciaFin: string | Date;
+  vigenciaInicio: string | Date | null;
+  vigenciaFin: string | Date | null;
   createUserId: number;
   updateUserId: number;
 }) => {
   const dbData = {
     ...data,
-    vigenciaInicio: typeof data.vigenciaInicio === "string" ? new Date(data.vigenciaInicio) : data.vigenciaInicio,
-    vigenciaFin: typeof data.vigenciaFin === "string" ? new Date(data.vigenciaFin) : data.vigenciaFin,
+    vigenciaInicio: data.vigenciaInicio ? (typeof data.vigenciaInicio === "string" ? new Date(data.vigenciaInicio) : data.vigenciaInicio) : null,
+    vigenciaFin: data.vigenciaFin ? (typeof data.vigenciaFin === "string" ? new Date(data.vigenciaFin) : data.vigenciaFin) : null,
   };
   const [promo] = await db.insert(promociones).values(dbData).returning();
   return promo;

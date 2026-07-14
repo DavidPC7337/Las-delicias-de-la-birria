@@ -65,7 +65,7 @@ export const createCombo = async (
     nombre: string;
     descripcion: string;
     precio: string | number;
-    vigenciaHasta: string;
+    vigenciaHasta?: string | null;
     multimedia?: { urlRecurso: string; nombre: string; tipoArchivo: string; altText?: string | null; esPrincipal?: boolean }[];
     detalles: { idProducto: number; cantidad: number }[];
   },

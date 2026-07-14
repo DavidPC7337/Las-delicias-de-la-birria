@@ -43,6 +43,11 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   const body = await request.json();
+
+  if (typeof body.valorDescuento === "number") {
+    body.valorDescuento = String(body.valorDescuento);
+  }
+
   const resultSchema = createPromocionSchema.safeParse(body);
 
   if (!resultSchema.success) {

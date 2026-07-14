@@ -46,6 +46,10 @@ export const POST: APIRoute = async ({ request }) => {
     body.vigenciaHasta = null;
   }
 
+  if (typeof body.precio === "number") {
+    body.precio = String(body.precio);
+  }
+
   const resultSchema = createProductSchema.safeParse(body);
 
   if (!resultSchema.success) {

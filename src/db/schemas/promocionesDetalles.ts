@@ -18,10 +18,10 @@ export const promocionesDetalles = pgTable("promociones_detalles", {
     .notNull(),
 
   idProducto: integer("id_producto")
-    .references(() => productos.idProducto),
+    .references(() => productos.idProducto, { onDelete: "set null" }),
 
   idCombo: integer("id_combo")
-    .references(() => combos.idCombo),
+    .references(() => combos.idCombo, { onDelete: "set null" }),
 
   cantidad: integer("cantidad").default(1).notNull(),
 

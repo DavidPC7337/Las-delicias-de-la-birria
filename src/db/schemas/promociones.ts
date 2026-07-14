@@ -21,9 +21,9 @@ export const promociones = pgTable("promociones", {
 
   valorDescuento: numeric("valor_descuento", { precision: 10, scale: 2 }).notNull(),
 
-  vigenciaInicio: timestamp("vigencia_inicio").notNull(),
+  vigenciaInicio: timestamp("vigencia_inicio"),
 
-  vigenciaFin: timestamp("vigencia_fin").notNull(),
+  vigenciaFin: timestamp("vigencia_fin"),
 
   createDate: timestamp("create_date").defaultNow().notNull(),
 
