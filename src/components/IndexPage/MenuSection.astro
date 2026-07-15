@@ -4,22 +4,19 @@ const menuItems = [
     name: "BIRRIA DE RES",
     description: "Carne deshilachada en caldo de chiles secos, especias y hierbitas",
     price: "$189",
-    image: "10-PlatoBirria.jpg",
-    imageWebp: "10-PlatoBirria.webp"
+    image: "/10-PlatoBirria.webp",
   },
   {
     name: "QUESABIRRIA",
     description: "Tortilla de queso con birria, acompañada de consume",
     price: "$149",
-    image: "2-QuesaBirria.jpg",
-    imageWebp: "2-QuesaBirria.webp"
+    image: "/2-QuesaBirria.webp",
   },
   {
     name: "BIRRIA RAMEN",
     description: "Fideos en consume de birria con tortilla crujiente",
     price: "$159",
-    image: "9-RammenGrande.jpg",
-    imageWebp: "9-RammenGrande.webp"
+    image: "/9-RammenGrande.webp",
   }
 ];
 ---
@@ -46,17 +43,14 @@ const menuItems = [
           <div class="bg-white rounded-2xl overflow-hidden shadow-xl border border-gray-200/60 transition-shadow duration-300 group-hover:shadow-2xl">
             <div class="relative overflow-hidden aspect-[4/3]">
               <div class="absolute inset-0 bg-black/15 group-hover:bg-black/0 transition-colors duration-300 z-10" />
-              <picture>
-                <source srcset={item.imageWebp} type="image/webp" />
-                <img 
-                  src={item.image}
-                  alt={item.name}
-                  class="absolute inset-0 w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500"
-                  loading="lazy"
-                  width="800"
-                  height="600"
-                />
-              </picture>
+              <img 
+                src={item.image}
+                alt={item.name}
+                class="absolute inset-0 w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500"
+                loading="lazy"
+                width="800"
+                height="600"
+              />
               <div class="absolute top-4 right-4 z-20">
                 <span class="bg-brand-red text-white text-xs font-black px-4 py-2 rounded-full shadow-lg shadow-brand-red/25">
                   {item.price}

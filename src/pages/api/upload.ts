@@ -1,3 +1,4 @@
+export const prerender = false;
 import type { APIRoute } from "astro";
 import { errorResponse, successResponse } from "../../lib/safeResponse";
 import { uploadImage } from "../../lib/upload";

@@ -1,3 +1,4 @@
+export const prerender = false;
 import type { APIRoute } from "astro";
 import { createClientSchema } from "../../../schemas/clientSchema";
 import { errorResponse, successResponse } from "../../../lib/safeResponse";

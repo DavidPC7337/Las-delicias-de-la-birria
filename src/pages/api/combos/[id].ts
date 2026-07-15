@@ -1,3 +1,4 @@
+export const prerender = false;
 import type { APIRoute } from "astro";
 import { updateComboSchema } from "../../../schemas/comboSchemas";
 import { errorResponse, successResponse } from "../../../lib/safeResponse";

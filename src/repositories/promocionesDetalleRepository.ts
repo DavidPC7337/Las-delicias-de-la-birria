@@ -1,4 +1,4 @@
-import { db, neonSql } from "../db";
+import { db } from "../db";
 import { promocionesDetalles } from "../db/schemas";
 import { eq } from "drizzle-orm";
 import { logger } from "../services/loggerService";
@@ -25,8 +25,7 @@ export const insertPromocionDetalle = async (data: {
 
 export const deleteDetallesByPromocionId = async (promocionId: number) => {
   try {
-    const result = await neonSql`delete from promociones_detalles where id_promocion = ${promocionId}`;
-    return result;
+    await db.delete(promocionesDetalles).where(eq(promocionesDetalles.idPromocion, promocionId));
   } catch (err: unknown) {
     const pgErr = err as { message?: string; detail?: string; code?: string; cause?: { message?: string; detail?: string } };
     logger.error("Error al eliminar detalles de promoción:", {

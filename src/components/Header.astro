@@ -9,10 +9,7 @@ import ShoppingBagIcon from 'heroicons/16/solid/shopping-bag.svg'
     <div class="flex items-center justify-between bg-[#f5f5f0]/90 backdrop-blur-md px-6 md:px-10 py-5 shadow-sm border-b border-gray-200/60">
         <a href="/" class="decoration-0 group flex items-center gap-3">
           <div class="w-10 h-10 md:w-12 md:h-12 rounded-full shrink-0 shadow-md overflow-hidden ring-2 ring-brand-red/20">
-            <picture>
-              <source srcset="/logo.webp" type="image/webp">
-              <img src="/logo.jpeg" alt="Las Delicias de la Birria" class="w-full h-full object-contain bg-red-500" width="48" height="48">
-            </picture>
+            <img src="/logo.webp" alt="Las Delicias de la Birria" class="w-full h-full object-contain bg-red-500" width="48" height="48">
           </div>
           <div class="flex flex-col">
             <h1 class="uppercase font-black text-sm md:text-lg text-black leading-none tracking-tight">
@@ -39,7 +36,7 @@ import ShoppingBagIcon from 'heroicons/16/solid/shopping-bag.svg'
             <a id="auth-link" class="uppercase font-black text-xs text-white bg-brand-red px-5 py-2.5 rounded-full tracking-widest hover:bg-black transition-all duration-200 hover:scale-[1.02]" href="/login">Iniciar Sesion</a>
 
             <button id="header-cart-btn" data-cart-toggle aria-label="Abrir carrito de compras" class="relative text-gray-600 hover:text-brand-red transition-colors duration-200 cursor-pointer">
-                <ShoppingBagIcon class="w-6" />
+                <ShoppingBagIcon class="w-6" aria-hidden="true" />
                 <span id="cart-count-badge" class=" uppercase cart-count-badge absolute -top-2 -right-1.5 bg-brand-red text-white text-[9px] font-black min-w-[18px] h-[18px] rounded-full flex items-center justify-center shadow-sm px-1">
                     0
                 </span>
@@ -48,7 +45,7 @@ import ShoppingBagIcon from 'heroicons/16/solid/shopping-bag.svg'
 
         <div class="flex items-center gap-4 md:hidden">
             <button id="header-cart-btn-mobile" data-cart-toggle aria-label="Abrir carrito de compras" class="relative text-gray-600 hover:text-brand-red transition-colors cursor-pointer">
-                <ShoppingBagIcon class="w-6" />
+                <ShoppingBagIcon class="w-6" aria-hidden="true" />
                 <span class="cart-count-badge absolute -top-1.5 -right-1.5 bg-brand-red text-white text-[9px] font-black min-w-[18px] h-[18px] rounded-full flex items-center justify-center shadow-sm px-1">
                     0
                 </span>
@@ -79,8 +76,6 @@ import ShoppingBagIcon from 'heroicons/16/solid/shopping-bag.svg'
 
 <script>
 document.addEventListener('astro:page-load', () => {
-    try { localStorage.removeItem("token") } catch {}
-
     const updateCartBadge = () => {
         const badges = document.querySelectorAll('.cart-count-badge')
         try {

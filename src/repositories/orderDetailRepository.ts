@@ -1,4 +1,4 @@
-import { db, neonSql } from "../db";
+import { db } from "../db";
 import { detalleOrdenes, productos, combos, toppings } from "../db/schemas";
 import { eq, inArray } from "drizzle-orm";
 

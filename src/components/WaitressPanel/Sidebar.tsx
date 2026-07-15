@@ -52,9 +52,10 @@ export default function Sidebar({ active, onNavigate, mobileOpen, onToggle }: Pr
                   ? "bg-brand-red text-white shadow-lg shadow-brand-red/20"
                   : "text-gray-500 hover:bg-gray-50 hover:text-gray-700"
               }`}
+              aria-label={link.label}
             >
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" d={link.icon} />
+              <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width={1.8} stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d={link.icon} />
               </svg>
               {link.label}
             </button>

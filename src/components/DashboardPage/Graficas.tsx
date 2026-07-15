@@ -258,7 +258,7 @@ export default function Graficas() {
                       key={s.status}
                       cx="18" cy="18" r="15.9" fill="none" strokeWidth="3"
                       strokeDasharray={circumference.toString()}
-                      strokeLinecap="round"
+                      stroke-linecap="round"
                       initial={{ strokeDashoffset: circumference }}
                       animate={{ strokeDashoffset: circumference - donutSegments.slice(0, i + 1).reduce((sum, seg) => sum + (seg.pct / 100) * circumference, 0) }}
                       transition={{ duration: 0.8, ease: "easeOut", delay: i * 0.15 }}

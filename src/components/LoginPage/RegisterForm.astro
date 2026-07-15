@@ -1,12 +1,10 @@
 ---
-import { Image } from "astro:assets";
-import TacoBirria from '../../../public/1-Taco de birria.jpg';
 ---
 
 <section class="relative flex justify-center items-center min-h-screen w-full p-6 overflow-hidden bg-[#f1f1f1]">
   <div class="absolute inset-0 opacity-10">
-    <Image
-      src={TacoBirria}
+    <img
+      src="/1-Taco de birria.webp"
       alt=""
       class="w-full h-full object-cover blur-md scale-110 brightness-50"
       aria-hidden="true"
@@ -138,8 +136,8 @@ import TacoBirria from '../../../public/1-Taco de birria.jpg';
 <div id="register-success-modal" class="fixed inset-0 z-[70] hidden flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
   <div class="relative w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-gray-200/60 p-8 text-center" onclick="event.stopPropagation()">
     <div class="w-16 h-16 rounded-full bg-emerald-100 flex items-center justify-center mx-auto mb-5">
-      <svg class="w-8 h-8 text-emerald-500" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+      <svg class="w-8 h-8 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke-width={2.5} stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
       </svg>
     </div>
     <h3 class="text-xl font-black text-black uppercase tracking-tight mb-2">¡Registro Exitoso!</h3>
@@ -153,8 +151,8 @@ import TacoBirria from '../../../public/1-Taco de birria.jpg';
 <div id="register-error-modal" class="fixed inset-0 z-[70] hidden flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
   <div class="relative w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-gray-200/60 p-8 text-center" onclick="event.stopPropagation()">
     <div class="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-5">
-      <svg class="w-8 h-8 text-red-500" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor">
-        <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+      <svg class="w-8 h-8 text-red-500" fill="none" viewBox="0 0 24 24" stroke-width={2.5} stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
       </svg>
     </div>
     <h3 class="text-xl font-black text-black uppercase tracking-tight mb-2">Error</h3>
@@ -197,13 +195,13 @@ import TacoBirria from '../../../public/1-Taco de birria.jpg';
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
 
-    const nombreInput = document.getElementById("nombre") as HTMLInputElement;
-    const apPaternoInput = document.getElementById("apellido-paterno") as HTMLInputElement;
-    const apMaternoInput = document.getElementById("apellido-materno") as HTMLInputElement;
-    const telefonoInput = document.getElementById("telefono") as HTMLInputElement;
-    const emailInput = document.getElementById("email") as HTMLInputElement;
-    const passwordInput = document.getElementById("password") as HTMLInputElement;
-    const confirmInput = document.getElementById("confirm-password") as HTMLInputElement;
+    const nombreInput = document.getElementById("nombre") as HTMLInputElement | null as HTMLInputElement;
+    const apPaternoInput = document.getElementById("apellido-paterno") as HTMLInputElement | null as HTMLInputElement;
+    const apMaternoInput = document.getElementById("apellido-materno") as HTMLInputElement | null as HTMLInputElement;
+    const telefonoInput = document.getElementById("telefono") as HTMLInputElement | null as HTMLInputElement;
+    const emailInput = document.getElementById("email") as HTMLInputElement | null as HTMLInputElement;
+    const passwordInput = document.getElementById("password") as HTMLInputElement | null as HTMLInputElement;
+    const confirmInput = document.getElementById("confirm-password") as HTMLInputElement | null as HTMLInputElement;
 
     submitBtn.disabled = true;
     submitBtn.innerText = "Creando cuenta...";

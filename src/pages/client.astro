@@ -1,8 +1,12 @@
 ---
+export const prerender = false;
+
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { ClientsPage } from "../components/ClientsPage/ClientsPage"
+import { ClientsPage } from "../components/ClientsPage/ClientsPage";
+import CartDrawer from "../components/CartSection/CartDrawer.astro";
 import "../styles/global.css"
 ---
 <BaseLayout title="Mi Cuenta" description="Panel de cliente - Las Delicias de la Birria">
-  <ClientsPage client:load />
+  <ClientsPage client:idle />
+  <CartDrawer />
 </BaseLayout>

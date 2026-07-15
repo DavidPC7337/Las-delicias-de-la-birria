@@ -1,6 +1,9 @@
 ---
+export const prerender = true;
+
 import CombosContent from "../components/CombosPage/CombosContent.astro"
 import BaseLayout from "../layouts/BaseLayout.astro"
+import CartDrawer from "../components/CartSection/CartDrawer.astro"
 import "../styles/global.css"
 ---
 
@@ -9,4 +12,5 @@ import "../styles/global.css"
     description="Explora nuestros combos de birria. Tradición mexicana desde 1985."
 >
     <CombosContent />
+    <CartDrawer />
 </BaseLayout>

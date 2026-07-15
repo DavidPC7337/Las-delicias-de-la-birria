@@ -1,8 +1,10 @@
 ---
+export const prerender = false;
+
 import AdminLayout from "../layouts/AdminLayout.astro";
 import { DashboardPage } from "../components/DashboardPage/Dashboard"
 import "../styles/global.css"
 ---
 <AdminLayout title="Dashboard" description="Panel de administración del restaurante">
-  <DashboardPage client:load />
+  <DashboardPage client:idle />
 </AdminLayout>

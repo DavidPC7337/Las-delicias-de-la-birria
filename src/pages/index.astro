@@ -1,6 +1,8 @@
 ---
+export const prerender = true;
+
 import BaseLayout from "../layouts/BaseLayout.astro"
-import { IndexHero } from "../components/IndexPage/Hero";
+import Hero from "../components/IndexPage/Hero.astro";
 import AboutSection from "../components/IndexPage/AboutSection.astro";
 import MenuSection from "../components/IndexPage/MenuSection.astro";
 import GallerySection from "../components/IndexPage/GallerySection.astro"
@@ -9,11 +11,9 @@ import GallerySection from "../components/IndexPage/GallerySection.astro"
 <BaseLayout 
 	title="Las Delicias de la Birria - Birria Auténtica desde 1985"
 	description="Las Delicias de la Birria: Tradición mexicana desde 1985. Birria, tacos, tortas, quesabirrias y más. Ordena en línea y disfruta el sabor auténtico."
-	preloadHero="/10-PlatoBirria.jpg"
+	preloadHero="/10-PlatoBirria.webp"
 >
-	<IndexHero 
-		client:idle
-	/>
+	<Hero />
 	<AboutSection/>
 	<MenuSection/>
 	<GallerySection/>

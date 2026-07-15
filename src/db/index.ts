@@ -1,13 +1,13 @@
-import { neon } from "@neondatabase/serverless";
-import { drizzle } from "drizzle-orm/neon-http";
+import { Pool } from "pg";
+import { drizzle } from "drizzle-orm/node-postgres";
 import * as schema from "./schemas/index";
 import * as relations from "./relations";
 
-const sql = neon(import.meta.env.DATABASE_STRING);
+const pool = new Pool({
+  connectionString: import.meta.env.DATABASE_STRING,
+});
 
-export const neonSql = sql;
-
-export const db = drizzle(sql, {
+export const db = drizzle(pool, {
   schema: {
     ...schema,
     ...relations,

@@ -46,8 +46,8 @@ export default function Sidebar({
       <div className="px-6 py-6 border-b border-gray-100">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-brand-red flex items-center justify-center">
-            <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 8.25v-1.5m0 1.5c-1.355 0-2.697.056-4.024.166C6.845 8.51 6 9.473 6 10.608v2.513m6-4.871c1.355 0 2.697.056 4.024.166C17.155 8.51 18 9.473 18 10.608v2.513M15 8.25v-1.5m-6 1.5v-1.5m12 9.75C15 20.25 9 20.25 3 20.25" />
+            <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke-width={1.8} stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 8.25v-1.5m0 1.5c-1.355 0-2.697.056-4.024.166C6.845 8.51 6 9.473 6 10.608v2.513m6-4.871c1.355 0 2.697.056 4.024.166C17.155 8.51 18 9.473 18 10.608v2.513M15 8.25v-1.5m-6 1.5v-1.5m12 9.75C15 20.25 9 20.25 3 20.25" />
             </svg>
           </div>
           <div>
@@ -71,9 +71,10 @@ export default function Sidebar({
                   ? "bg-brand-red text-white shadow-lg shadow-brand-red/20"
                   : "text-gray-500 hover:bg-gray-50 hover:text-gray-700"
               }`}
+              aria-label={link.label}
             >
-              <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" strokeWidth={1.8} stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" d={link.icon} />
+              <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width={1.8} stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d={link.icon} />
               </svg>
               {link.label}
             </button>
@@ -85,7 +86,7 @@ export default function Sidebar({
             <p className="text-[10px] font-black text-gray-400 uppercase tracking-wider px-4 mb-2">
               Filtrar por tipo
             </p>
-            <div className="flex gap-1 px-2">
+            <div className="flex gap-1 px-2" role="group" aria-label="Filtrar por tipo">
               <button
                 onClick={() => onTipoChange("comida")}
                 className={`flex-1 px-3 py-2 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all ${
@@ -93,6 +94,7 @@ export default function Sidebar({
                     ? "bg-brand-red text-white shadow-lg shadow-red-200"
                     : "text-gray-500 hover:bg-gray-50 hover:text-gray-700"
                 }`}
+                aria-pressed={tipo === "comida"}
               >
                 Comida
               </button>
@@ -103,6 +105,7 @@ export default function Sidebar({
                     ? "bg-brand-red text-white shadow-lg shadow-red-200"
                     : "text-gray-500 hover:bg-gray-50 hover:text-gray-700"
                 }`}
+                aria-pressed={tipo === "bebida"}
               >
                 Bebidas
               </button>

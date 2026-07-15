@@ -1,3 +1,4 @@
+export const prerender = false;
 import type { APIRoute } from "astro";
 import { getWhatsAppService } from "../../../services/whatsappService";
 import { successResponse } from "../../../lib/safeResponse";

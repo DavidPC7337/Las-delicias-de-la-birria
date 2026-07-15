@@ -1,15 +1,16 @@
 import dotenv from "dotenv";
 dotenv.config();
-import { neon } from "@neondatabase/serverless";
+import pg from "pg";
 
-const sql = neon(process.env.DATABASE_STRING);
+const client = new pg.Client({ connectionString: process.env.DATABASE_STRING });
+await client.connect();
 
-const tables = await sql`SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'promociones_detalles'`;
-console.log("Table exists:", tables.length > 0);
+const tables = await client.query("SELECT table_name FROM information_schema.tables WHERE table_schema = 'public' AND table_name = 'promociones_detalles'");
+console.log("Table exists:", tables.rows.length > 0);
 
-if (tables.length === 0) {
+if (tables.rows.length === 0) {
   console.log("Creating table...");
-  await sql`
+  await client.query(`
     CREATE TABLE IF NOT EXISTS "promociones_detalles" (
       "id_promocion_detalle" SERIAL PRIMARY KEY,
       "id_promocion" INTEGER NOT NULL REFERENCES "promociones"("id_promocion") ON DELETE CASCADE,
@@ -22,11 +23,13 @@ if (tables.length === 0) {
       "update_user_id" INTEGER NOT NULL REFERENCES "usuarios"("id_usuario"),
       "row_id" BIGSERIAL NOT NULL
     );
-  `;
+  `);
   console.log("Table created successfully!");
 } else {
   console.log("Table already exists.");
 }
 
-const cols = await sql`SELECT column_name FROM information_schema.columns WHERE table_name = 'promociones_detalles' ORDER BY ordinal_position`;
-console.log("Columns:", cols.map(c => c.column_name).join(", "));
+const cols = await client.query("SELECT column_name FROM information_schema.columns WHERE table_name = 'promociones_detalles' ORDER BY ordinal_position");
+console.log("Columns:", cols.rows.map(c => c.column_name).join(", "));
+
+await client.end();

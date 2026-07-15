@@ -1,7 +1,9 @@
 ---
+export const prerender = false;
+
 import AdminLayout from "../layouts/AdminLayout.astro";
 import CocinaPage from "../components/CocinaPage/CocinaPage";
 ---
 <AdminLayout title="Cocina" description="Panel de cocina - Las Delicias de la Birria">
-  <CocinaPage client:load />
+  <CocinaPage client:idle />
 </AdminLayout>

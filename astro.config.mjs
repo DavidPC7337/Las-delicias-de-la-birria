@@ -10,8 +10,11 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss(), icon()],
   },
-  output: "server",
+  output: "static",
   adapter: node({ mode: "standalone" }),
+  build: {
+    inlineStylesheets: "always",
+  },
   integrations: [
     react(),
     sitemap({

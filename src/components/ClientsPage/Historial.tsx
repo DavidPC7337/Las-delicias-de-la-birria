@@ -143,8 +143,8 @@ export default function Historial() {
 
       {orders.length === 0 ? (
         <div className="bg-white rounded-2xl shadow-xl border border-gray-200/60 p-12 text-center">
-          <svg className="w-16 h-16 text-gray-200 mx-auto mb-4" fill="none" viewBox="0 0 24 24" strokeWidth={1} stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+          <svg className="w-16 h-16 text-gray-200 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke-width={1} stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
           <p className="text-sm font-bold text-gray-400">No hay pedidos anteriores</p>
           <p className="text-xs text-gray-300 font-semibold mt-1">
@@ -168,12 +168,12 @@ export default function Historial() {
                     order.estadoOrden === "Cancelada" ? "bg-red-50" : "bg-emerald-50"
                   }`}>
                     {order.estadoOrden === "Cancelada" ? (
-                      <svg className="w-5 h-5 text-red-500" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                      <svg className="w-5 h-5 text-red-500" fill="none" viewBox="0 0 24 24" stroke-width={2} stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                       </svg>
                     ) : (
-                      <svg className="w-5 h-5 text-emerald-500" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      <svg className="w-5 h-5 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke-width={2} stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
                     )}
                   </div>
@@ -197,8 +197,8 @@ export default function Historial() {
 
               <div className="flex flex-wrap items-center gap-1.5 mb-3">
                 <span className="inline-flex items-center gap-1 text-[10px] font-bold text-gray-500 bg-gray-100 px-2.5 py-1 rounded-full">
-                  <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" d={tipoEntregaIcons[order.tipoEntrega] ?? tipoEntregaIcons["Para Llevar"]} />
+                  <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke-width={2.5} stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d={tipoEntregaIcons[order.tipoEntrega] ?? tipoEntregaIcons["Para Llevar"]} />
                   </svg>
                   {tipoEntregaLabels[order.tipoEntrega] ?? order.tipoEntrega}
                 </span>
@@ -207,9 +207,9 @@ export default function Historial() {
                 </span>
                 {order.tipoEntrega === "Domicilio" && order.direccionCalle && (
                   <span className="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full inline-flex items-center gap-1">
-                    <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                    <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke-width={2.5} stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
                     </svg>
                     {order.direccionCalle} #{order.direccionNumeroExterior}
                   </span>
@@ -272,12 +272,12 @@ export default function Historial() {
                       selectedOrder.estadoOrden === "Cancelada" ? "bg-red-50" : "bg-emerald-50"
                     }`}>
                       {selectedOrder.estadoOrden === "Cancelada" ? (
-                        <svg className="w-6 h-6 text-red-500" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        <svg className="w-6 h-6 text-red-500" fill="none" viewBox="0 0 24 24" stroke-width={2} stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                         </svg>
                       ) : (
-                        <svg className="w-6 h-6 text-emerald-500" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        <svg className="w-6 h-6 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke-width={2} stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
                       )}
                     </div>
@@ -294,8 +294,8 @@ export default function Historial() {
                     onClick={() => setSelectedOrder(null)}
                     className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-200 transition-all flex-shrink-0"
                   >
-                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width={2.5} stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                     </svg>
                   </button>
                 </div>
@@ -309,8 +309,8 @@ export default function Historial() {
                     {estadoLabels[selectedOrder.estadoOrden] ?? selectedOrder.estadoOrden}
                   </span>
                   <span className="inline-flex items-center gap-1 text-[10px] font-bold text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
-                    <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" d={tipoEntregaIcons[selectedOrder.tipoEntrega]} />
+                    <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke-width={2.5} stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" d={tipoEntregaIcons[selectedOrder.tipoEntrega]} />
                     </svg>
                     {tipoEntregaLabels[selectedOrder.tipoEntrega] ?? selectedOrder.tipoEntrega}
                   </span>

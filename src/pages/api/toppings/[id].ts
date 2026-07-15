@@ -1,3 +1,4 @@
+export const prerender = false;
 import type { APIRoute } from "astro";
 import { updateToppingSchema } from "../../../schemas/toppingSchemas";
 import { errorResponse, successResponse } from "../../../lib/safeResponse";

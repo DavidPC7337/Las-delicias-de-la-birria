@@ -1,3 +1,4 @@
+export const prerender = false;
 import type { APIRoute } from "astro";
 import { login } from "../../../services/authServices";
 import { loginSchema } from "../../../schemas/authSchema";
