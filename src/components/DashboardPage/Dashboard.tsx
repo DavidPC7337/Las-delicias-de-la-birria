@@ -1,16 +1,23 @@
-import { useState } from "react";
+import { useState, lazy, Suspense } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Sidebar from "./Sidebar";
-import Resumen from "./Resumen";
-import Clientes from "./Clientes";
-import Personal from "./Personal";
-import Productos from "./Productos";
-import Combos from "./Combos";
-import Promociones from "./Promociones";
-import Graficas from "./Graficas";
-import Perfil from "./Perfil";
-import ToppingGroups from "./ToppingGroups";
-import Empresas from "./Empresas";
+
+const Resumen = lazy(() => import("./Resumen"));
+const Clientes = lazy(() => import("./Clientes"));
+const Personal = lazy(() => import("./Personal"));
+const Productos = lazy(() => import("./Productos"));
+const Combos = lazy(() => import("./Combos"));
+const Promociones = lazy(() => import("./Promociones"));
+const Graficas = lazy(() => import("./Graficas"));
+const Perfil = lazy(() => import("./Perfil"));
+const ToppingGroups = lazy(() => import("./ToppingGroups"));
+const Empresas = lazy(() => import("./Empresas"));
+
+const SectionLoader = () => (
+  <div className="flex items-center justify-center py-20">
+    <div className="w-8 h-8 border-2 border-brand-red border-t-transparent rounded-full animate-spin" />
+  </div>
+);
 
 export const DashboardPage = () => {
   const [active, setActive] = useState("resumen");
@@ -74,7 +81,7 @@ export const DashboardPage = () => {
   const { title, subtitle } = titleMap[active] ?? { title: "", subtitle: "" };
 
   return (
-    <div className="flex min-h-screen bg-[#f1f1f1]">
+    <div className="flex min-h-screen bg-[#f1f1f1] overflow-hidden">
       <Sidebar
         active={active}
         onNavigate={(s) => {
@@ -117,7 +124,9 @@ export const DashboardPage = () => {
               exit={{ opacity: 0, y: -16 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
             >
-              {renderSection()}
+              <Suspense fallback={<SectionLoader />}>
+                {renderSection()}
+              </Suspense>
             </motion.div>
           </AnimatePresence>
         </div>

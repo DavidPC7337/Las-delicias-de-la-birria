@@ -1,6 +1,7 @@
 ---
 import Header from "../components/Header.astro"
 import Footer from "../components/Footer.astro"
+import CartDrawer from "../components/CartSection/CartDrawer.astro"
 import { ClientRouter } from "astro:transitions";
 
 type LayoutProps = {
@@ -79,6 +80,7 @@ const { title, description, image, preloadHero } = Astro.props
         <ClientRouter />
         <Header/>
             <slot/>
+        <CartDrawer/>
         <Footer/>
     </main>
 </body>

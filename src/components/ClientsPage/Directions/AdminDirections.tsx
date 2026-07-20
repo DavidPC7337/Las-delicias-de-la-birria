@@ -108,7 +108,7 @@ export default function AdminDirections() {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="relative"
+      className="relative overflow-hidden"
     >
       <div className="absolute -top-10 -right-10 w-72 h-72 bg-brand-red/5 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute -bottom-10 -left-10 w-96 h-96 bg-brand-red/3 rounded-full blur-3xl pointer-events-none" />
@@ -151,7 +151,7 @@ export default function AdminDirections() {
             <h3 className="text-sm font-black text-black uppercase tracking-wider">
               Administrar Direcciones
             </h3>
-            <p className="text-xs text-gray-400 font-semibold tracking-wide">
+            <p className="text-xs text-gray-500 font-semibold tracking-wide">
               {direcciones.length === 0
                 ? "Aún no tienes direcciones registradas"
                 : `Tienes ${direcciones.length} dirección${direcciones.length !== 1 ? "es" : ""} registrada${direcciones.length !== 1 ? "s" : ""}`}
@@ -179,7 +179,7 @@ export default function AdminDirections() {
                 d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"
               />
             </svg>
-            <p className="text-sm font-semibold text-gray-400">
+            <p className="text-sm font-semibold text-gray-500">
               No hay direcciones registradas.
             </p>
           </div>
@@ -213,7 +213,7 @@ export default function AdminDirections() {
                       {d.colonia}, C.P. {d.codigoPostal}
                     </p>
                     {d.referencias && (
-                      <p className="text-xs text-gray-400 mt-1">
+                      <p className="text-xs text-gray-500 mt-1">
                         {d.referencias}
                       </p>
                     )}
@@ -223,7 +223,8 @@ export default function AdminDirections() {
                     <button
                       title="Establecer como principal"
                       onClick={() => handleSetPrincipal(d.idDireccion)}
-                      className="p-2 rounded-lg text-gray-400 hover:text-brand-red hover:bg-brand-red/5 transition-all"
+                      className="p-2 rounded-lg text-gray-500 hover:text-brand-red hover:bg-brand-red/5 transition-all"
+                      aria-label="Establecer como principal"
                     >
                       <svg
                         className="w-4 h-4"
@@ -242,7 +243,8 @@ export default function AdminDirections() {
                     <button
                       title="Eliminar dirección"
                       onClick={() => setDeleteConfirmId(d.idDireccion)}
-                      className="p-2 rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 transition-all"
+                      className="p-2 rounded-lg text-gray-500 hover:text-red-600 hover:bg-red-50 transition-all"
+                      aria-label="Eliminar dirección"
                     >
                       <svg
                         className="w-4 h-4"
@@ -301,7 +303,7 @@ export default function AdminDirections() {
                 <p className="text-sm text-gray-500 font-semibold mb-2">
                   ¿Estás seguro de que quieres eliminar esta dirección?
                 </p>
-                <p className="text-xs text-gray-400 font-semibold mb-6">
+                <p className="text-xs text-gray-500 font-semibold mb-6">
                   Esta acción no se puede deshacer.
                 </p>
 

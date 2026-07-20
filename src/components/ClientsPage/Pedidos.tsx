@@ -123,7 +123,7 @@ export default function Pedidos() {
         className="text-center py-20"
       >
         <div className="w-10 h-10 border-2 border-brand-red border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-        <p className="text-sm font-bold text-gray-400">Cargando pedidos...</p>
+        <p className="text-sm font-bold text-gray-500">Cargando pedidos...</p>
       </motion.div>
     );
   }
@@ -142,12 +142,12 @@ export default function Pedidos() {
       </div>
 
       {orders.length === 0 ? (
-        <div className="bg-white rounded-2xl shadow-xl border border-gray-200/60 p-12 text-center">
+        <div className="bg-white rounded-2xl shadow-xl border border-gray-200/60 p-8 md:p-12 text-center">
           <svg className="w-16 h-16 text-gray-200 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke-width={1} stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007zM8.625 10.5a.375.375 0 11-.75 0 .375.375 0 01.75 0zm7.5 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
           </svg>
-          <p className="text-sm font-bold text-gray-400">No tienes pedidos activos</p>
-          <p className="text-xs text-gray-300 font-semibold mt-1">
+          <p className="text-sm font-bold text-gray-500">No tienes pedidos activos</p>
+          <p className="text-xs text-gray-500 font-semibold mt-1">
             Realiza tu primer pedido desde el menú
           </p>
         </div>
@@ -173,7 +173,7 @@ export default function Pedidos() {
                     <h4 className="text-sm font-black text-black uppercase tracking-tight">
                       Pedido #{order.id}
                     </h4>
-                    <p className="text-xs font-semibold text-gray-400">
+                    <p className="text-xs font-semibold text-gray-500">
                       {formatDate(order.createDate)}
                     </p>
                   </div>
@@ -212,18 +212,18 @@ export default function Pedidos() {
                 {order.detalles.slice(0, 3).map((det) => (
                   <p key={det.idDetalle} className="text-xs text-gray-600 font-semibold flex items-center gap-1.5">
                     <span className="w-1 h-1 rounded-full bg-gray-300 flex-shrink-0" />
-                    {det.cantidad}x {det.nombreProducto ?? det.nombreCombo ?? det.nombreTopping}
+                    <span className="truncate">{det.cantidad}x {det.nombreProducto ?? det.nombreCombo ?? det.nombreTopping}</span>
                   </p>
                 ))}
                 {order.detalles.length > 3 && (
-                  <p className="text-xs text-gray-400 font-semibold ml-3">
+                  <p className="text-xs text-gray-500 font-semibold ml-3">
                     +{order.detalles.length - 3} más
                   </p>
                 )}
               </div>
 
               <div className="flex items-center justify-between pt-3 border-t border-gray-100">
-                <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">
+                <span className="text-xs font-bold text-gray-500 uppercase tracking-wider">
                   Total
                 </span>
                 <span className="text-base font-black text-black">
@@ -269,7 +269,7 @@ export default function Pedidos() {
                       <h3 className="text-lg font-black text-black uppercase tracking-tight">
                         Pedido #{selectedOrder.id}
                       </h3>
-                      <p className="text-xs font-semibold text-gray-400 mt-0.5">
+                      <p className="text-xs font-semibold text-gray-500 mt-0.5">
                         {formatDate(selectedOrder.createDate)}
                       </p>
                     </div>
@@ -277,6 +277,7 @@ export default function Pedidos() {
                   <button
                     onClick={() => setSelectedOrder(null)}
                     className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-200 transition-all flex-shrink-0"
+                    aria-label="Cerrar"
                   >
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width={2.5} stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -325,16 +326,16 @@ export default function Pedidos() {
               {/* Items */}
               <div className="overflow-y-auto px-6 py-4 flex-1 space-y-3">
                 {selectedOrder.detalles.map((det) => (
-                  <div key={det.idDetalle} className="bg-gray-50 rounded-xl p-4 space-y-3">
+                    <div key={det.idDetalle} className="bg-gray-50 rounded-xl p-4 space-y-3">
                     {/* Product row */}
-                    <div className="flex items-start justify-between">
-                      <div className="flex items-start gap-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-3 min-w-0">
                         <span className="text-lg font-black text-brand-red leading-none mt-0.5">{det.cantidad}x</span>
-                        <div>
-                          <p className="text-sm font-black text-black leading-tight">
+                        <div className="min-w-0">
+                          <p className="text-sm font-black text-black leading-tight break-words">
                             {det.nombreProducto ?? det.nombreCombo}
                           </p>
-                          <p className="text-[10px] font-semibold text-gray-400 mt-0.5">
+                          <p className="text-[10px] font-semibold text-gray-500 mt-0.5">
                             ${parseFloat(det.precioUnitario).toFixed(2)} c/u
                           </p>
                         </div>
@@ -347,18 +348,18 @@ export default function Pedidos() {
                     {/* Toppings breakdown */}
                     {det.toppings.length > 0 && (
                       <div className="border-t border-gray-200 pt-2">
-                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">
+                        <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-2">
                           Extras
                         </p>
                         <div className="space-y-1.5">
                           {det.toppings.map((top) => (
-                            <div key={top.idDetalle} className="flex items-center justify-between pl-2">
-                              <div className="flex items-center gap-1.5">
+                            <div key={top.idDetalle} className="flex items-center justify-between gap-2 pl-2">
+                              <div className="flex items-center gap-1.5 min-w-0">
                                 <span className="w-1.5 h-1.5 rounded-full bg-gray-300 flex-shrink-0" />
-                                <p className="text-xs font-semibold text-gray-600">
+                                <p className="text-xs font-semibold text-gray-600 truncate">
                                   {top.nombreTopping}
                                 </p>
-                                <span className="text-[10px] text-gray-400 font-medium">
+                                <span className="text-[10px] text-gray-500 font-medium">
                                   (${parseFloat(top.precioExtra).toFixed(2)} c/u)
                                 </span>
                               </div>
@@ -373,7 +374,7 @@ export default function Pedidos() {
 
                     {/* Item subtotal line */}
                     <div className="border-t border-gray-200 pt-2 flex items-center justify-between">
-                      <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+                      <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">
                                 Subtotal ({det.cantidad} u.)
                       </span>
                       <span className="text-xs font-bold text-gray-600">
@@ -387,7 +388,7 @@ export default function Pedidos() {
               {/* Totals */}
               <div className="border-t border-gray-100 px-6 py-4 space-y-2 bg-gray-50/80">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-gray-400 uppercase">Subtotal</span>
+                  <span className="text-xs font-bold text-gray-500 uppercase">Subtotal</span>
                   <span className="text-sm font-bold text-gray-600">
                     ${parseFloat(selectedOrder.subtotal).toFixed(2)}
                   </span>

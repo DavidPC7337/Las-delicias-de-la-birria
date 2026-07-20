@@ -1,6 +1,6 @@
 import { db } from "../db";
 import { promociones } from "../db/schemas";
-import { eq, and, lte, gte } from "drizzle-orm";
+import { eq, and, lte, gte, or, isNull } from "drizzle-orm";
 
 export const findAllPromociones = async () => {
   return db.select().from(promociones);
@@ -13,8 +13,8 @@ export const findActivePromociones = async () => {
     .from(promociones)
     .where(
       and(
-        lte(promociones.vigenciaInicio, now),
-        gte(promociones.vigenciaFin, now),
+        or(isNull(promociones.vigenciaInicio), lte(promociones.vigenciaInicio, now)),
+        or(isNull(promociones.vigenciaFin), gte(promociones.vigenciaFin, now)),
       ),
     );
 };

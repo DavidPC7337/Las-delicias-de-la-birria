@@ -56,7 +56,7 @@ export const ClientsPage = () => {
   const { title, subtitle } = titleMap[active] ?? { title: "", subtitle: "" };
 
   return (
-    <div className="flex min-h-screen bg-[#f1f1f1]">
+    <div className="flex min-h-screen bg-[#f1f1f1] overflow-hidden">
       <Sidebar
         active={active}
         onNavigate={(s) => {

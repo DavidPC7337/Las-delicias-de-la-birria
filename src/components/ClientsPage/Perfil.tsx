@@ -87,7 +87,7 @@ export default function Perfil() {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="relative"
+      className="relative overflow-hidden"
     >
       <div className="absolute -top-10 -left-10 w-72 h-72 bg-brand-red/5 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute -bottom-10 -right-10 w-96 h-96 bg-brand-red/3 rounded-full blur-3xl pointer-events-none" />
@@ -109,18 +109,18 @@ export default function Perfil() {
             </div>
           </div>
 
-          <div className="pt-16 pb-6 px-8">
-            <div className="flex items-start justify-between">
-              <div>
-                <h2 className="text-2xl font-black text-black uppercase tracking-tight">
+          <div className="pt-16 pb-6 px-4 sm:px-8">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="text-xl sm:text-2xl font-black text-black uppercase tracking-tight truncate">
                   {client.nombre} {client.apellidoPaterno}
                 </h2>
-                <p className="text-sm font-semibold text-gray-400 mt-1">
+                <p className="text-sm font-semibold text-gray-500 mt-1 truncate">
                   {client.correoElectronico}
                 </p>
               </div>
               <span
-                className={`px-3 py-1 text-xs font-black uppercase rounded-lg ${
+                className={`shrink-0 px-3 py-1 text-xs font-black uppercase rounded-lg ${
                   client.estaActivo
                     ? "bg-green-50 text-green-700 border border-green-200"
                     : "bg-red-50 text-red-700 border border-red-200"
@@ -138,9 +138,9 @@ export default function Perfil() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: 0.05 }}
-              className="bg-white rounded-2xl shadow-xl border border-gray-200/60 p-8"
+              className="bg-white rounded-2xl shadow-xl border border-gray-200/60 p-5 sm:p-8"
             >
-              <div className="flex items-center gap-3 mb-8">
+              <div className="flex items-center gap-3 mb-6 sm:mb-8">
                 <div className="w-10 h-10 rounded-xl bg-brand-red/10 flex items-center justify-center">
                   <svg
                     className="w-5 h-5 text-brand-red"
@@ -160,7 +160,7 @@ export default function Perfil() {
                   <h3 className="text-sm font-black text-black uppercase tracking-wider">
                     Información personal
                   </h3>
-                  <p className="text-xs text-gray-400 font-semibold tracking-wide">
+                  <p className="text-xs text-gray-500 font-semibold tracking-wide">
                     Datos de tu perfil de cliente
                   </p>
                 </div>
@@ -168,7 +168,7 @@ export default function Perfil() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
-                  <span className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">
+                  <span className="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">
                     Nombre completo
                   </span>
                   <span className="text-sm font-bold text-black">
@@ -178,7 +178,7 @@ export default function Perfil() {
                 </div>
                 <div className="p-4 bg-gray-50 rounded-xl border border-gray-100"></div>
                 <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
-                  <span className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">
+                  <span className="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">
                     Teléfono
                   </span>
                   <span className="text-sm font-bold text-black">
@@ -186,7 +186,7 @@ export default function Perfil() {
                   </span>
                 </div>
                 <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
-                  <span className="block text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-1">
+                  <span className="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">
                     Direcciones registradas
                   </span>
                   <span className="text-sm font-bold text-black">
@@ -200,9 +200,9 @@ export default function Perfil() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: 0.1 }}
-              className="bg-white rounded-2xl shadow-xl border border-gray-200/60 p-8"
+              className="bg-white rounded-2xl shadow-xl border border-gray-200/60 p-5 sm:p-8"
             >
-              <div className="flex items-center gap-3 mb-8">
+              <div className="flex items-center gap-3 mb-6 sm:mb-8">
                 <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center">
                   <svg
                     className="w-5 h-5 text-amber-600"
@@ -222,7 +222,7 @@ export default function Perfil() {
                   <h3 className="text-sm font-black text-black uppercase tracking-wider">
                     Accesos Rápidos
                   </h3>
-                  <p className="text-xs text-gray-400 font-semibold tracking-wide">
+                  <p className="text-xs text-gray-500 font-semibold tracking-wide">
                     Acciones disponibles para tu cuenta
                   </p>
                 </div>
@@ -231,9 +231,17 @@ export default function Perfil() {
               <div className="space-y-2">
                 <button
                   onClick={async () => {
-                    await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
-                    localStorage.removeItem("user");
-                    window.location.href = "/";
+                    try {
+                      const res = await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
+                      if (!res.ok) throw new Error("Logout failed");
+                    } catch (err) {
+                      console.error("Logout error:", err);
+                    } finally {
+                      localStorage.removeItem("user");
+                      localStorage.removeItem("las-delicias-cart");
+                      window.dispatchEvent(new CustomEvent("cart-updated", { detail: [] }));
+                      window.location.replace("/");
+                    }
                   }}
                   className="flex items-center gap-4 w-full px-5 py-4 text-sm font-bold uppercase tracking-wider text-gray-500 hover:text-brand-red hover:bg-red-50 rounded-xl transition-all duration-200 border border-transparent hover:border-red-100"
                 >
@@ -274,9 +282,9 @@ export default function Perfil() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: 0.1 }}
-              className="bg-white rounded-2xl shadow-xl border border-gray-200/60 p-8"
+              className="bg-white rounded-2xl shadow-xl border border-gray-200/60 p-5 sm:p-8"
             >
-              <div className="flex items-center gap-3 mb-8">
+              <div className="flex items-center gap-3 mb-6 sm:mb-8">
                 <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
                   <svg
                     className="w-5 h-5 text-blue-600"
@@ -301,7 +309,7 @@ export default function Perfil() {
                   <h3 className="text-sm font-black text-black uppercase tracking-wider">
                     Dirección Principal
                   </h3>
-                  <p className="text-xs text-gray-400 font-semibold tracking-wide">
+                  <p className="text-xs text-gray-500 font-semibold tracking-wide">
                     Tu dirección de entrega por defecto
                   </p>
                 </div>
@@ -317,18 +325,18 @@ export default function Perfil() {
                       Principal
                     </span>
                   </div>
-                  <p className="text-sm font-bold text-black">
+                  <p className="text-sm font-bold text-black break-words">
                     {direccionPrincipal.calle}{" "}
                     {direccionPrincipal.numeroExterior}
                     {direccionPrincipal.numeroInterior &&
                       ` Int. ${direccionPrincipal.numeroInterior}`}
                   </p>
-                  <p className="text-sm font-semibold text-gray-500">
+                  <p className="text-sm font-semibold text-gray-500 break-words">
                     {direccionPrincipal.colonia}, C.P.{" "}
                     {direccionPrincipal.codigoPostal}
                   </p>
                   {direccionPrincipal.referencias && (
-                    <p className="text-xs text-gray-400 mt-1">
+                    <p className="text-xs text-gray-500 mt-1 break-words">
                       {direccionPrincipal.referencias}
                     </p>
                   )}
@@ -376,7 +384,7 @@ export default function Perfil() {
                       d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z"
                     />
                   </svg>
-                  <p className="text-sm font-semibold text-gray-400">
+                  <p className="text-sm font-semibold text-gray-500">
                     Sin dirección principal registrada
                   </p>
                 </div>

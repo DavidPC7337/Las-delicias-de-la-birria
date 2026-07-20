@@ -154,8 +154,18 @@ export const updatePromocion = async (
   }
 
   const { multimedia: multimediaInput, detalles: detallesInput, ...promoData } = data;
-  if (promoData.vigenciaInicio) promoData.vigenciaInicio = new Date(String(promoData.vigenciaInicio));
-  if (promoData.vigenciaFin) promoData.vigenciaFin = new Date(String(promoData.vigenciaFin));
+  if (promoData.vigenciaInicio) {
+    const d = new Date(String(promoData.vigenciaInicio));
+    promoData.vigenciaInicio = isNaN(d.getTime()) ? null : d;
+  } else if (promoData.vigenciaInicio === null || promoData.vigenciaInicio === "") {
+    promoData.vigenciaInicio = null;
+  }
+  if (promoData.vigenciaFin) {
+    const d = new Date(String(promoData.vigenciaFin));
+    promoData.vigenciaFin = isNaN(d.getTime()) ? null : d;
+  } else if (promoData.vigenciaFin === null || promoData.vigenciaFin === "") {
+    promoData.vigenciaFin = null;
+  }
   const updated = await updatePromocionById(id, promoData);
   if (!updated) {
     return { success: false, error: "PROMOCION_NOT_FOUND" };

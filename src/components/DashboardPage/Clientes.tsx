@@ -69,7 +69,7 @@ export default function Clientes() {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="space-y-6"
+      className="space-y-6 overflow-hidden"
     >
       <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
         <p className="text-sm text-gray-500 font-semibold">
@@ -92,94 +92,45 @@ export default function Clientes() {
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl shadow-xl border border-gray-200/60 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b border-gray-200/60 bg-gray-50">
-                <th className="text-left px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest">#</th>
-                <th className="text-left px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest">Nombre</th>
-                <th className="text-left px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest hidden md:table-cell">Email</th>
-                <th className="text-left px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest hidden sm:table-cell">Teléfono</th>
-                <th className="text-center px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest">Estado</th>
-                <th className="text-center px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest">Acción</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center">
-                    <div className="inline-flex items-center gap-2 text-sm font-semibold text-gray-400">
-                      <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                      </svg>
-                      Cargando clientes...
-                    </div>
-                  </td>
-                </tr>
-              ) : filtered.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-sm font-semibold text-gray-400">
-                    No se encontraron clientes
-                  </td>
-                </tr>
-              ) : (
-                filtered.map((client, index) => (
-                  <motion.tr
-                    key={client.id}
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.04 }}
-                    className="border-b border-gray-50 hover:bg-gray-50/50 transition-colors"
-                  >
-                    <td className="px-6 py-4 text-sm font-bold text-gray-400">
-                      {String(index + 1).padStart(2, "0")}
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className="text-sm font-bold text-black">{client.nombreCompleto}</span>
-                    </td>
-                    <td className="px-6 py-4 text-sm text-gray-500 font-semibold hidden md:table-cell">
-                      {client.correo}
-                    </td>
-                    <td className="px-6 py-4 text-sm text-gray-500 font-semibold hidden sm:table-cell">
-                      {client.telefono}
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      <button
-                        onClick={() => setConfirmClient(client)}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1 text-[10px] font-black uppercase tracking-wider rounded-full border-2 transition-all cursor-pointer ${
-                          client.estaActivo
-                            ? "text-green-700 bg-green-100 border-green-200 hover:bg-green-200"
-                            : "text-red-700 bg-red-100 border-red-200 hover:bg-red-200"
-                        }`}
-                      >
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full ${
-                            client.estaActivo ? "bg-green-600" : "bg-red-600"
-                          }`}
-                        />
-                        {client.estaActivo ? "Activo" : "Inactivo"}
-                      </button>
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      <button
-                        onClick={() => setSelectedClient(client)}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 text-[10px] font-black uppercase tracking-wider text-brand-red bg-brand-red/5 hover:bg-brand-red/10 rounded-xl transition-all"
-                      >
-                        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width={2} stroke="currentColor">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
-                        Ver detalles
-                      </button>
-                    </td>
-                  </motion.tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+      <div className="space-y-3">
+        {loading ? (
+          <div className="flex items-center justify-center py-12">
+            <div className="inline-flex items-center gap-2 text-sm font-semibold text-gray-400">
+              <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+              </svg>
+              Cargando clientes...
+            </div>
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="text-center py-12 text-sm font-semibold text-gray-400">
+            No se encontraron clientes
+          </div>
+        ) : (
+          filtered.map((client) => (
+            <button
+              key={client.id}
+              onClick={() => setSelectedClient(client)}
+              className="relative w-full flex items-center gap-3 p-4 bg-white rounded-2xl shadow-sm border border-gray-200/60 text-left hover:shadow-md hover:border-brand-red/20 transition-all active:scale-[0.99]"
+            >
+              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-red to-brand-dark-red flex items-center justify-center text-white font-black text-sm shadow-lg shadow-brand-red/20 shrink-0">
+                {client.nombre.charAt(0).toUpperCase()}
+                {client.apellidoPaterno.charAt(0).toUpperCase()}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-black text-black truncate">{client.nombreCompleto}</p>
+                <p className="text-[11px] text-gray-500 font-semibold truncate">{client.telefono}</p>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <span className={`w-2 h-2 rounded-full shrink-0 ${client.estaActivo ? "bg-green-500" : "bg-red-500"}`} />
+              </div>
+              <svg className="w-5 h-5 text-gray-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width={2.5} stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+              </svg>
+            </button>
+          ))
+        )}
       </div>
 
       {/* Modal de detalles */}
@@ -189,29 +140,29 @@ export default function Clientes() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/40 backdrop-blur-sm"
             onClick={() => setSelectedClient(null)}
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              initial={{ opacity: 0, y: 50 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 50 }}
               transition={{ type: "spring", duration: 0.5 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-gray-200/60 overflow-hidden"
+              className="relative w-full sm:max-w-lg max-h-[85vh] bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-gray-200/60 overflow-hidden flex flex-col"
             >
               <div className="absolute top-0 right-0 w-64 h-64 bg-brand-red/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none" />
               <div className="absolute bottom-0 left-0 w-48 h-48 bg-brand-orange/5 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2 pointer-events-none" />
 
-              <div className="relative px-8 pt-8 pb-6">
-                <div className="flex items-start justify-between mb-6">
-                  <div className="flex items-center gap-4">
+              <div className="relative px-5 sm:px-8 pt-6 sm:pt-8 pb-6 overflow-y-auto flex-1">
+                <div className="flex items-start justify-between gap-3 mb-6">
+                  <div className="flex items-center gap-3 sm:gap-4 min-w-0">
                     <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-red to-brand-dark-red flex items-center justify-center text-white font-black text-xl shadow-lg">
                       {selectedClient.nombre.charAt(0).toUpperCase()}
                       {selectedClient.apellidoPaterno.charAt(0).toUpperCase()}
                     </div>
                     <div>
-                      <h3 className="text-xl font-black text-black">
+                      <h3 className="text-xl font-black text-black truncate">
                         {selectedClient.nombreCompleto}
                       </h3>
                       <span
@@ -241,7 +192,7 @@ export default function Clientes() {
                 </div>
 
                 <div className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="p-4 bg-gray-50 rounded-2xl">
                       <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Nombre</p>
                       <p className="text-sm font-bold text-black">{selectedClient.nombre}</p>
@@ -259,7 +210,7 @@ export default function Clientes() {
                     </div>
                   )}
 
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="p-4 bg-gray-50 rounded-2xl">
                       <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Correo Electrónico</p>
                       <p className="text-sm font-bold text-black break-all">{selectedClient.correo}</p>
@@ -283,12 +234,22 @@ export default function Clientes() {
                 </div>
               </div>
 
-              <div className="relative px-8 pb-8">
+              <div className="relative px-5 sm:px-8 pb-6 sm:pb-8 flex gap-3">
                 <button
                   onClick={() => setSelectedClient(null)}
-                  className="w-full py-3 bg-gradient-to-r from-brand-red to-brand-dark-red text-white text-xs font-black uppercase tracking-wider rounded-xl hover:shadow-lg hover:shadow-brand-red/20 transition-all"
+                  className="flex-1 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-black uppercase tracking-wider rounded-xl transition-all"
                 >
                   Cerrar
+                </button>
+                <button
+                  onClick={() => { setSelectedClient(null); setConfirmClient(selectedClient); }}
+                  className={`flex-1 py-3 text-white text-xs font-black uppercase tracking-wider rounded-xl transition-all ${
+                    selectedClient.estaActivo
+                      ? "bg-gray-800 hover:bg-gray-900"
+                      : "bg-green-600 hover:bg-green-700"
+                  }`}
+                >
+                  {selectedClient.estaActivo ? "Desactivar" : "Activar"}
                 </button>
               </div>
             </motion.div>
@@ -303,21 +264,21 @@ export default function Clientes() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/40 backdrop-blur-sm"
             onClick={() => !updating && setConfirmClient(null)}
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              initial={{ opacity: 0, y: 50 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 50 }}
               transition={{ type: "spring", duration: 0.5 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl border border-gray-200/60 overflow-hidden"
+              className="relative w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-gray-200/60 overflow-hidden"
             >
               <div className="absolute top-0 right-0 w-64 h-64 bg-brand-red/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none" />
               <div className="absolute bottom-0 left-0 w-48 h-48 bg-brand-orange/5 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2 pointer-events-none" />
 
-              <div className="relative px-8 pt-8 pb-6 text-center">
+              <div className="relative px-5 sm:px-8 pt-6 sm:pt-8 pb-6 text-center">
                 <div className={`mx-auto w-16 h-16 rounded-2xl flex items-center justify-center mb-4 ${
                   confirmClient.estaActivo
                     ? "bg-red-100"

@@ -3,10 +3,8 @@ export const prerender = false;
 
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { WaitressPanel } from "../components/WaitressPanel/WaitressPanel";
-import CartDrawer from "../components/CartSection/CartDrawer.astro";
 import "../styles/global.css"
 ---
 <BaseLayout title="Mesero" description="Panel de mesero - Las Delicias de la Birria">
   <WaitressPanel client:idle />
-  <CartDrawer />
 </BaseLayout>

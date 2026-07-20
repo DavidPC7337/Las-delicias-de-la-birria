@@ -71,7 +71,7 @@ function Modal({
           >
             <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
               <h3 className="text-lg font-black text-black uppercase tracking-tight">{title}</h3>
-              <button onClick={onClose} className="text-gray-400 hover:text-black transition-colors">
+              <button onClick={onClose} className="text-gray-400 hover:text-black transition-colors" aria-label="Cerrar">
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke-width={2} stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
                 </svg>
@@ -509,6 +509,9 @@ export default function Empresas() {
                                 src={s.multimedia?.find((m) => m.esPrincipal)?.urlRecurso ?? s.multimedia?.[0]?.urlRecurso ?? ''}
                                 alt={s.multimedia?.find((m) => m.esPrincipal)?.altText ?? s.nombre}
                                 className="w-10 h-10 rounded-lg object-cover shrink-0"
+                                width="40"
+                                height="40"
+                                loading="lazy"
                                 onError={(e) => { (e.target as HTMLImageElement).style.display = 'none' }}
                               />
                             )}
@@ -586,13 +589,13 @@ export default function Empresas() {
                 </div>
               ) : (
                 <div className="flex flex-col items-center gap-2">
-                  <svg className="w-6 h-6 text-gray-300 group-hover:text-brand-red/60 transition-colors" fill="none" viewBox="0 0 24 24" stroke-width={1.5} stroke="currentColor">
+                  <svg className="w-6 h-6 text-gray-500 group-hover:text-brand-red/60 transition-colors" fill="none" viewBox="0 0 24 24" stroke-width={1.5} stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.41a2.25 2.25 0 013.182 0l2.909 2.91m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
                   </svg>
                   <span className="text-xs font-bold text-gray-400 group-hover:text-brand-red/60 transition-colors">
                     {sucursalMode === "create" ? "Seleccionar imágenes" : "Agregar más imágenes"}
                   </span>
-                  <span className="text-[10px] text-gray-300 font-semibold">PNG, JPG, WebP — máx 5MB c/u</span>
+                  <span className="text-[10px] text-gray-500 font-semibold">PNG, JPG, WebP — máx 5MB c/u</span>
                 </div>
               )}
               <input
@@ -728,7 +731,7 @@ export default function Empresas() {
                     </>
                   ) : (
                     <div className="w-full h-full flex items-center justify-center">
-                      <svg className="w-16 h-16 text-gray-300" fill="none" viewBox="0 0 24 24" stroke-width={1} stroke="currentColor">
+                      <svg className="w-16 h-16 text-gray-500" fill="none" viewBox="0 0 24 24" stroke-width={1} stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18m13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" />
                       </svg>
                     </div>

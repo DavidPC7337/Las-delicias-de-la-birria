@@ -285,7 +285,7 @@ export default function Combos() {
         animate={{ opacity: 1 }}
         className="flex items-center justify-center py-24"
       >
-        <div className="inline-flex items-center gap-2 text-sm font-semibold text-gray-400">
+        <div className="inline-flex items-center gap-2 text-sm font-semibold text-gray-500">
           <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
@@ -317,7 +317,7 @@ export default function Combos() {
           </div>
           <button
             onClick={() => { resetForm(); setView("grid"); }}
-            className="text-xs font-bold text-gray-400 hover:text-gray-700 transition-colors uppercase tracking-wider"
+            className="text-xs font-bold text-gray-500 hover:text-gray-700 transition-colors uppercase tracking-wider"
           >
             &larr; Volver
           </button>
@@ -341,7 +341,7 @@ export default function Combos() {
                 value={nombre}
                 onChange={(e) => setNombre(e.target.value)}
                 placeholder="Ej: Combo Familiar"
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50/50 text-sm font-semibold text-black placeholder:text-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red transition-all"
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50/50 text-sm font-semibold text-black placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red transition-all"
                 required
               />
             </div>
@@ -357,7 +357,7 @@ export default function Combos() {
                   value={precio}
                   onChange={(e) => setPrecio(e.target.value)}
                   placeholder="0.00"
-                  className="w-full pl-8 pr-4 py-3 rounded-xl border border-gray-200 bg-gray-50/50 text-sm font-semibold text-black placeholder:text-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red transition-all"
+                  className="w-full pl-8 pr-4 py-3 rounded-xl border border-gray-200 bg-gray-50/50 text-sm font-semibold text-black placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red transition-all"
                   required
                 />
               </div>
@@ -378,6 +378,7 @@ export default function Combos() {
                     onClick={() => setVigenciaHasta("")}
                     className="shrink-0 px-3 py-3 rounded-xl border border-gray-200 bg-gray-50/50 text-gray-400 hover:text-brand-red hover:border-brand-red/40 hover:bg-brand-red/5 transition-all"
                     title="Quitar vigencia (permanente)"
+                    aria-label="Quitar vigencia"
                   >
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width={2} stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182" />
@@ -386,7 +387,7 @@ export default function Combos() {
                 )}
               </div>
               {!vigenciaHasta && (
-                <p className="text-[10px] text-gray-400 font-semibold flex items-center gap-1.5">
+                <p className="text-[10px] text-gray-500 font-semibold flex items-center gap-1.5">
                   <svg className="w-3 h-3 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width={2} stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
                   </svg>
@@ -402,7 +403,7 @@ export default function Combos() {
                 onChange={(e) => setDescripcion(e.target.value)}
                 placeholder="Breve descripción del combo..."
                 rows={3}
-                className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50/50 text-sm font-semibold text-black placeholder:text-gray-300 focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red transition-all resize-none"
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50/50 text-sm font-semibold text-black placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red transition-all resize-none"
               />
             </div>
           </div>
@@ -492,13 +493,13 @@ export default function Combos() {
                 </div>
               ) : (
                 <div className="flex flex-col items-center gap-2">
-                  <svg className="w-8 h-8 text-gray-300 group-hover:text-brand-red/60 transition-colors" fill="none" viewBox="0 0 24 24" stroke-width={1.5} stroke="currentColor">
+                  <svg className="w-8 h-8 text-gray-500 group-hover:text-brand-red/60 transition-colors" fill="none" viewBox="0 0 24 24" stroke-width={1.5} stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.41a2.25 2.25 0 013.182 0l2.909 2.91m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
                   </svg>
-                  <span className="text-xs font-bold text-gray-400 group-hover:text-brand-red/60 transition-colors">
+                  <span className="text-xs font-bold text-gray-500 group-hover:text-brand-red/60 transition-colors">
                     {isEditing ? "Agregar más imágenes" : "Seleccionar imágenes"}
                   </span>
-                  <span className="text-[10px] text-gray-300 font-semibold">PNG, JPG, WebP — máx 5MB c/u</span>
+                  <span className="text-[10px] text-gray-500 font-semibold">PNG, JPG, WebP — máx 5MB c/u</span>
                 </div>
               )}
               <input
@@ -539,7 +540,7 @@ export default function Combos() {
 
             {isEditing && existingMultimedia.length > 0 && (
               <div className="mt-2">
-                <p className="text-[10px] font-semibold text-gray-400 mb-2">Imágenes actuales (se mantendrán si no se suben nuevas):</p>
+                <p className="text-[10px] font-semibold text-gray-500 mb-2">Imágenes actuales (se mantendrán si no se suben nuevas):</p>
                 <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
                   {existingMultimedia.map((mm) => (
                     <div key={mm.idComboMultimedia} className="relative rounded-xl overflow-hidden border border-gray-200">
@@ -675,8 +676,8 @@ export default function Combos() {
             <svg className="w-16 h-16 mx-auto text-gray-200 mb-4" fill="none" viewBox="0 0 24 24" stroke-width={1} stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.455 2.456L21.75 6l-1.036.259a3.375 3.375 0 00-2.455 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z" />
             </svg>
-            <p className="text-sm font-semibold text-gray-400">No hay combos registrados</p>
-            <p className="text-xs text-gray-300 font-semibold mt-1">Agrega tu primer combo</p>
+            <p className="text-sm font-semibold text-gray-500">No hay combos registrados</p>
+            <p className="text-xs text-gray-500 font-semibold mt-1">Agrega tu primer combo</p>
           </motion.div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -700,12 +701,14 @@ export default function Combos() {
                           alt={combo.nombre}
                           className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500"
                           loading="lazy"
+                          width="400"
+                          height="300"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent" />
                       </>
                     ) : (
                       <div className="w-full h-full bg-gradient-to-br from-brand-red/5 to-brand-orange/5 flex items-center justify-center">
-                        <svg className="w-12 h-12 text-gray-300" fill="none" viewBox="0 0 24 24" stroke-width={1} stroke="currentColor">
+                        <svg className="w-12 h-12 text-gray-500" fill="none" viewBox="0 0 24 24" stroke-width={1} stroke="currentColor">
                           <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.455 2.456L21.75 6l-1.036.259a3.375 3.375 0 00-2.455 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z" />
                         </svg>
                       </div>
@@ -816,7 +819,7 @@ export default function Combos() {
                     </>
                   ) : (
                     <div className="w-full h-full flex items-center justify-center">
-                      <svg className="w-16 h-16 text-gray-300" fill="none" viewBox="0 0 24 24" stroke-width={1} stroke="currentColor">
+                      <svg className="w-16 h-16 text-gray-500" fill="none" viewBox="0 0 24 24" stroke-width={1} stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.455 2.456L21.75 6l-1.036.259a3.375 3.375 0 00-2.455 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z" />
                       </svg>
                     </div>
@@ -847,7 +850,7 @@ export default function Combos() {
 
                     {selectedCombo.vigenciaHasta && (
                       <div className="bg-gray-50 rounded-xl p-3">
-                        <p className="text-gray-400 text-[11px] font-bold uppercase tracking-wider mb-0.5">Vigencia</p>
+                        <p className="text-gray-500 text-[11px] font-bold uppercase tracking-wider mb-0.5">Vigencia</p>
                         <p className="font-black text-black text-sm">{selectedCombo.vigenciaHasta}</p>
                       </div>
                     )}
@@ -860,7 +863,7 @@ export default function Combos() {
 
                     {selectedCombo.detalles.length > 0 && (
                       <div>
-                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-wider mb-2">Productos incluidos:</p>
+                        <p className="text-[10px] font-black text-gray-500 uppercase tracking-wider mb-2">Productos incluidos:</p>
                         <div className="bg-gray-50 rounded-xl p-3 space-y-1.5">
                           {selectedCombo.detalles.map((det) => (
                             <div key={det.idComboDetalle} className="flex items-center justify-between">

@@ -95,7 +95,7 @@ function ConfirmModal({
             onClick={(e) => e.stopPropagation()}
             className="relative w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-gray-200/60 overflow-hidden"
           >
-            <div className="p-8 text-center">
+            <div className="p-6 sm:p-8 text-center">
               <div className="w-14 h-14 rounded-2xl bg-brand-red/10 flex items-center justify-center mx-auto mb-5">
                 <svg className="w-7 h-7 text-brand-red" fill="none" viewBox="0 0 24 24" stroke-width={2} stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
@@ -221,7 +221,7 @@ export default function CocinaPanel({ tipo }: { tipo: "comida" | "bebida" }) {
     return (
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center py-20">
         <div className="w-10 h-10 border-2 border-brand-red border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-        <p className="text-sm font-bold text-gray-400">Cargando pedidos...</p>
+        <p className="text-sm font-bold text-gray-500">Cargando pedidos...</p>
       </motion.div>
     );
   }
@@ -242,7 +242,7 @@ export default function CocinaPanel({ tipo }: { tipo: "comida" | "bebida" }) {
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
       {/* Summary bar */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         <div className="bg-white rounded-xl border border-gray-200/60 px-4 py-3">
           <p className="text-[10px] font-bold text-amber-600 uppercase tracking-wider">Pendientes</p>
           <p className="text-2xl font-black text-amber-600 mt-0.5">{totals.pendientes}</p>
@@ -258,12 +258,12 @@ export default function CocinaPanel({ tipo }: { tipo: "comida" | "bebida" }) {
       </div>
 
       {relevantOrders.length === 0 ? (
-        <div className="bg-white rounded-2xl shadow-xl border border-gray-200/60 p-12 text-center">
+        <div className="bg-white rounded-2xl shadow-xl border border-gray-200/60 p-8 md:p-12 text-center">
           <svg className="w-16 h-16 text-gray-200 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke-width={1} stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
-          <p className="text-sm font-bold text-gray-400">No hay pedidos de {tipoNombre.toLowerCase()} por preparar</p>
-          <p className="text-xs font-semibold text-gray-300 mt-1">Los nuevos pedidos aparecerán automáticamente</p>
+          <p className="text-sm font-bold text-gray-500">No hay pedidos de {tipoNombre.toLowerCase()} por preparar</p>
+          <p className="text-xs font-semibold text-gray-500 mt-1">Los nuevos pedidos aparecerán automáticamente</p>
         </div>
       ) : (
         <div className="grid gap-4">
@@ -283,13 +283,13 @@ export default function CocinaPanel({ tipo }: { tipo: "comida" | "bebida" }) {
                 className="bg-white rounded-2xl shadow-xl border border-gray-200/60 overflow-hidden cursor-pointer hover:border-gray-300 transition-colors"
               >
                 {/* Order header */}
-                <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-                  <div className="flex items-center gap-4">
+                <div className="flex items-center justify-between px-3 sm:px-5 py-3 sm:py-4 border-b border-gray-100">
+                  <div className="flex items-center gap-3 sm:gap-4 min-w-0">
                     <div className="w-10 h-10 rounded-xl bg-brand-red flex items-center justify-center flex-shrink-0">
                       <span className="text-sm font-black text-white">#{order.id}</span>
                     </div>
                     <div>
-                      <p className="text-xs font-semibold text-gray-400">
+                      <p className="text-xs font-semibold text-gray-500">
                         {formatDate(order.createDate)}
                       </p>
                       <p className="text-sm font-bold text-black">
@@ -312,7 +312,7 @@ export default function CocinaPanel({ tipo }: { tipo: "comida" | "bebida" }) {
                 </div>
 
                 {/* Items */}
-                <div className="px-5 py-3 space-y-2">
+                <div className="px-3 sm:px-5 py-3 space-y-2">
                   {relevantItems.map((det) => {
                     const nextStatus: Record<string, string | null> = {
                       Pendiente: "En Preparacion",
@@ -381,7 +381,7 @@ export default function CocinaPanel({ tipo }: { tipo: "comida" | "bebida" }) {
             >
               <div className="absolute top-0 right-0 w-72 h-72 bg-brand-red/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none" />
 
-              <div className="relative px-6 pt-6 pb-4 border-b border-gray-100">
+              <div className="relative px-4 sm:px-6 pt-6 pb-4 border-b border-gray-100">
                 <div className="flex items-start justify-between">
                   <div>
                     <div className="flex items-center gap-3 mb-1">
@@ -392,7 +392,7 @@ export default function CocinaPanel({ tipo }: { tipo: "comida" | "bebida" }) {
                         <h3 className="text-lg font-black text-black uppercase tracking-tight">
                           Pedido #{selectedOrder.id}
                         </h3>
-                        <p className="text-xs font-semibold text-gray-400">
+                        <p className="text-xs font-semibold text-gray-500">
                           {formatDate(selectedOrder.createDate)}
                         </p>
                       </div>
@@ -404,6 +404,7 @@ export default function CocinaPanel({ tipo }: { tipo: "comida" | "bebida" }) {
                   <button
                     onClick={() => setSelectedOrder(null)}
                     className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-200 transition-all flex-shrink-0"
+                    aria-label="Cerrar"
                   >
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width={2.5} stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -433,7 +434,7 @@ export default function CocinaPanel({ tipo }: { tipo: "comida" | "bebida" }) {
                 </div>
               </div>
 
-              <div className="overflow-y-auto px-6 py-4 flex-1 space-y-3">
+              <div className="overflow-y-auto px-4 sm:px-6 py-4 flex-1 space-y-3">
                 {selectedOrder.detalles.filter((d) => !d.idTopping).map((det) => (
                   <div key={det.idDetalle} className="bg-gray-50 rounded-xl p-4 space-y-3">
                     <div className="flex items-start justify-between">
@@ -449,7 +450,7 @@ export default function CocinaPanel({ tipo }: { tipo: "comida" | "bebida" }) {
                             </span>
                           </div>
                           <div className="flex items-center gap-2 mt-1">
-                            <span className="text-[10px] font-semibold text-gray-400">${parseFloat(det.precioUnitario).toFixed(2)} c/u</span>
+                            <span className="text-[10px] font-semibold text-gray-500">${parseFloat(det.precioUnitario).toFixed(2)} c/u</span>
                             <span className={`inline-flex px-2 py-0.5 text-[9px] font-black uppercase tracking-wider rounded-full ${
                               estadoBadge[det.estadoItem] ?? "text-gray-600 bg-gray-200"
                             }`}>
@@ -461,7 +462,7 @@ export default function CocinaPanel({ tipo }: { tipo: "comida" | "bebida" }) {
                     </div>
                     {det.toppings.length > 0 && (
                       <div className="border-t border-gray-200 pt-2 mt-2">
-                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">Extras</p>
+                        <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-2">Extras</p>
                         <div className="space-y-1">
                           {det.toppings.map((top) => (
                             <div key={top.idDetalle} className="flex items-center justify-between pl-2">
@@ -477,7 +478,7 @@ export default function CocinaPanel({ tipo }: { tipo: "comida" | "bebida" }) {
               </div>
 
               {/* Progress bar */}
-              <div className="px-6 py-4 bg-gray-50/80 border-t border-gray-100">
+              <div className="px-4 sm:px-6 py-4 bg-gray-50/80 border-t border-gray-100">
                 <div className="flex items-center gap-3">
                   <span className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Progreso</span>
                   <div className="flex-1 h-2 rounded-full bg-gray-200 overflow-hidden">
@@ -494,7 +495,7 @@ export default function CocinaPanel({ tipo }: { tipo: "comida" | "bebida" }) {
                 </div>
               </div>
 
-              <div className="px-6 pb-4 pt-2 bg-gray-50/80">
+              <div className="px-4 sm:px-6 pb-4 pt-2 bg-gray-50/80">
                 <button
                   onClick={() => setSelectedOrder(null)}
                   className="w-full py-3 rounded-xl bg-gray-900 text-white text-sm font-black uppercase tracking-wider hover:bg-gray-800 transition-colors"

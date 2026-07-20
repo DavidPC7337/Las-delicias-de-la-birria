@@ -63,7 +63,7 @@ export default function CocinaPage() {
   const { title, subtitle } = sectionTitles[active] ?? { title: "", subtitle: "" };
 
   return (
-    <div className="flex min-h-screen bg-[#f1f1f1]">
+    <div className="flex min-h-screen bg-[#f1f1f1] overflow-hidden">
       <Sidebar
         active={active}
         onNavigate={setActive}
@@ -77,9 +77,9 @@ export default function CocinaPage() {
       />
 
       <div className="flex-1 md:ml-64 min-h-screen">
-        <header className="sticky top-0 z-20 bg-white/80 backdrop-blur-md border-b border-gray-200 px-6 py-4 md:px-10">
+        <header className="sticky top-0 z-20 bg-white/80 backdrop-blur-md border-b border-gray-200 px-4 py-3 sm:px-6 sm:py-4 md:px-10">
           <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3 sm:gap-4 min-w-0">
               <button
                 onClick={() => setMobileOpen(true)}
                 className="md:hidden text-gray-600 hover:text-black transition-colors"
@@ -89,8 +89,8 @@ export default function CocinaPage() {
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width={2} d="M4 6h16M4 12h16M4 18h16" />
                 </svg>
               </button>
-              <div>
-                <h1 className="text-xl md:text-2xl font-black text-black uppercase tracking-tight">
+              <div className="min-w-0">
+                <h1 className="text-lg sm:text-xl md:text-2xl font-black text-black uppercase tracking-tight truncate">
                   {title}
                   {active === "pedidos" && (
                     <span className="ml-2 text-sm font-bold text-gray-400 uppercase tracking-wider">
@@ -98,7 +98,7 @@ export default function CocinaPage() {
                     </span>
                   )}
                 </h1>
-                <p className="text-xs md:text-sm text-gray-500 font-semibold tracking-wide">{subtitle}</p>
+                <p className="text-[10px] sm:text-xs md:text-sm text-gray-500 font-semibold tracking-wide truncate">{subtitle}</p>
               </div>
             </div>
 
@@ -120,7 +120,7 @@ export default function CocinaPage() {
           )}
         </header>
 
-        <div className="p-6 md:p-10">
+        <div className="p-4 sm:p-6 md:p-10">
           <AnimatePresence mode="wait">
             <motion.div
               key={active}

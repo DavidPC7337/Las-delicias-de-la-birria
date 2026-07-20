@@ -62,6 +62,30 @@ export default function Sidebar({ active, onNavigate, mobileOpen, onToggle }: Pr
           );
         })}
       </nav>
+
+      <div className="px-4 py-4 border-t border-gray-100">
+        <button
+          onClick={async () => {
+            try {
+              const res = await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
+              if (!res.ok) throw new Error("Logout failed");
+            } catch (err) {
+              console.error("Logout error:", err);
+            } finally {
+              localStorage.removeItem("user");
+              localStorage.removeItem("las-delicias-cart");
+              window.location.replace("/");
+            }
+          }}
+          className="w-full flex uppercase items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-50 hover:text-gray-700 transition-all duration-200"
+          aria-label="Cerrar sesión"
+        >
+          <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width={1.8} stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+          </svg>
+          Cerrar Sesión
+        </button>
+      </div>
     </aside>
   );
 

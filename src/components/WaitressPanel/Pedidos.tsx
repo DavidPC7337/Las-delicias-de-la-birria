@@ -328,7 +328,7 @@ export default function Pedidos() {
       </div>
 
       {filteredOrders.length === 0 ? (
-        <div className="bg-white rounded-2xl shadow-xl border border-gray-200/60 p-12 text-center">
+        <div className="bg-white rounded-2xl shadow-xl border border-gray-200/60 p-8 md:p-12 text-center">
           <svg className="w-16 h-16 text-gray-200 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke-width={1} stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
           </svg>
@@ -400,7 +400,7 @@ export default function Pedidos() {
                     <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${
                       det.tipoItem === "bebida" ? "bg-sky-400" : "bg-amber-400"
                     }`} />
-                    {det.cantidad}x {det.nombreProducto ?? det.nombreCombo ?? "Producto"}
+                    <span className="truncate">{det.cantidad}x {det.nombreProducto ?? det.nombreCombo ?? "Producto"}</span>
                     <span className={`ml-auto text-[9px] font-black uppercase px-1.5 py-0.5 rounded-full border ${
                       det.estadoItem === "Listo"
                         ? "text-emerald-600 bg-emerald-50 border-emerald-200"
@@ -421,7 +421,7 @@ export default function Pedidos() {
 
               {/* Payment info */}
               {order.metodoPago && (
-                <div className="mb-3 text-xs font-semibold flex items-center gap-1.5">
+                <div className="mb-3 text-xs font-semibold flex flex-wrap items-center gap-1.5">
                   <span className="text-gray-400">💳</span>
                   <span className="text-gray-600 capitalize">{order.metodoPago === "efectivo" ? "Efectivo" : order.metodoPago === "transferencia" ? "Transferencia" : "Tarjeta"}</span>
                   {order.metodoPago === "efectivo" && order.pagaCon && (
@@ -502,6 +502,7 @@ export default function Pedidos() {
                   <button
                     onClick={() => setSelectedOrder(null)}
                     className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-200 transition-all flex-shrink-0"
+                    aria-label="Cerrar"
                   >
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width={2.5} stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -559,13 +560,13 @@ export default function Pedidos() {
 
               <div className="overflow-y-auto px-6 py-4 flex-1 space-y-3">
                 {selectedOrder.detalles.filter((d) => !d.idTopping).map((det) => (
-                  <div key={det.idDetalle} className="bg-gray-50 rounded-xl p-4 space-y-3">
-                    <div className="flex items-start justify-between">
-                      <div className="flex items-start gap-3">
+                    <div key={det.idDetalle} className="bg-gray-50 rounded-xl p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-3 min-w-0">
                         <span className="text-lg font-black text-brand-red leading-none mt-0.5">{det.cantidad}x</span>
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <p className="text-sm font-black text-black">{det.nombreProducto ?? det.nombreCombo ?? "Producto"}</p>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <p className="text-sm font-black text-black truncate">{det.nombreProducto ?? det.nombreCombo ?? "Producto"}</p>
                             <span className={`text-[8px] font-black uppercase px-1.5 py-0.5 rounded-full ${
                               det.tipoItem === "bebida" ? "bg-sky-100 text-sky-600" : "bg-amber-100 text-amber-600"
                             }`}>
@@ -592,8 +593,8 @@ export default function Pedidos() {
                       <div className="border-t border-gray-200 pt-2">
                         <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">Extras</p>
                         {det.toppings.map((top) => (
-                          <div key={top.idDetalle} className="flex items-center justify-between pl-2">
-                            <p className="text-xs font-semibold text-gray-600">{top.nombreTopping}</p>
+                          <div key={top.idDetalle} className="flex items-center justify-between gap-2 pl-2">
+                            <p className="text-xs font-semibold text-gray-600 truncate">{top.nombreTopping}</p>
                             <span className="text-xs font-semibold text-gray-500">${parseFloat(top.subtotal).toFixed(2)}</span>
                           </div>
                         ))}

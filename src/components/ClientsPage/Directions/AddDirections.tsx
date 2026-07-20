@@ -134,7 +134,7 @@ export default function AddDirections({
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="relative"
+      className="relative overflow-hidden"
     >
       <div className="absolute -top-10 -left-10 w-72 h-72 bg-brand-red/5 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute -bottom-10 -right-10 w-96 h-96 bg-brand-red/3 rounded-full blur-3xl pointer-events-none" />
@@ -182,7 +182,7 @@ export default function AddDirections({
             <h3 className="text-sm font-black text-black uppercase tracking-wider">
               Registrar Nueva Dirección
             </h3>
-            <p className="text-xs text-gray-400 font-semibold tracking-wide">
+            <p className="text-xs text-gray-500 font-semibold tracking-wide">
               Completa los datos de tu nueva dirección de entrega
             </p>
           </div>
@@ -249,7 +249,7 @@ export default function AddDirections({
           </button>
           <div className="flex items-center gap-2 ml-auto">
             <div className="flex items-center gap-1">
-              <span className="text-[10px] font-bold text-gray-400 uppercase">
+              <span className="text-[10px] font-bold text-gray-500 uppercase">
                 Lat:
               </span>
               <input
@@ -261,7 +261,7 @@ export default function AddDirections({
               />
             </div>
             <div className="flex items-center gap-1">
-              <span className="text-[10px] font-bold text-gray-400 uppercase">
+              <span className="text-[10px] font-bold text-gray-500 uppercase">
                 Lng:
               </span>
               <input
@@ -278,7 +278,7 @@ export default function AddDirections({
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
-              <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
+              <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
                 Alias de la dirección
               </label>
               <input
@@ -292,7 +292,7 @@ export default function AddDirections({
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
+              <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
                 Calle
               </label>
               <input
@@ -306,7 +306,7 @@ export default function AddDirections({
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
+              <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
                 Número exterior
               </label>
               <input
@@ -320,7 +320,7 @@ export default function AddDirections({
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
+              <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
                 Número interior{" "}
                 <span className="text-gray-300 font-normal normal-case">
                   (opcional)
@@ -337,7 +337,7 @@ export default function AddDirections({
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
+              <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
                 Colonia
               </label>
               <input
@@ -351,7 +351,7 @@ export default function AddDirections({
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
+              <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
                 Código postal
               </label>
               <input
@@ -365,7 +365,7 @@ export default function AddDirections({
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
+              <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
                 Referencias{" "}
                 <span className="text-gray-300 font-normal normal-case">
                   (opcional)
@@ -382,7 +382,7 @@ export default function AddDirections({
             </div>
 
             <div className="sm:col-span-2">
-              <label className="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">
+              <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
                 URL de Google Maps{" "}
                 <span className="text-gray-300 font-normal normal-case">
                   (opcional)

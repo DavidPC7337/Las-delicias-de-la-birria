@@ -38,7 +38,7 @@ export default function WhatsAppSetup() {
 
   useEffect(() => {
     fetchStatus();
-    const interval = setInterval(fetchStatus, 3000);
+    const interval = setInterval(fetchStatus, 10000);
     return () => clearInterval(interval);
   }, [fetchStatus]);
 
@@ -46,7 +46,7 @@ export default function WhatsAppSetup() {
 
   return (
     <div className="max-w-2xl mx-auto">
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 md:p-8">
         <div className="flex items-center gap-4 mb-8">
           <div className="w-12 h-12 rounded-xl bg-green-50 flex items-center justify-center">
             <svg className="w-6 h-6 text-green-600" fill="none" viewBox="0 0 24 24" stroke-width={1.8} stroke="currentColor">
@@ -87,7 +87,7 @@ export default function WhatsAppSetup() {
               <img
                 src={qr}
                 alt="WhatsApp QR Code"
-                className="w-64 h-64"
+                className="w-48 h-48 sm:w-64 sm:h-64"
               />
             </div>
             <p className="mt-4 text-xs text-gray-400">

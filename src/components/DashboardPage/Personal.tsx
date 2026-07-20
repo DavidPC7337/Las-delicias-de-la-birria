@@ -17,6 +17,7 @@ export default function Personal() {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingUser, setEditingUser] = useState<StaffUser | null>(null);
+  const [selectedUser, setSelectedUser] = useState<StaffUser | null>(null);
   const [confirmUser, setConfirmUser] = useState<StaffUser | null>(null);
   const [updating, setUpdating] = useState(false);
   const [formData, setFormData] = useState({
@@ -172,7 +173,7 @@ export default function Personal() {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="space-y-6"
+      className="space-y-6 overflow-hidden"
     >
       <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
         <p className="text-sm text-gray-500 font-semibold">
@@ -206,94 +207,129 @@ export default function Personal() {
         </div>
       </div>
 
-      <div className="bg-white rounded-2xl shadow-xl border border-gray-200/60 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b border-gray-200/60 bg-gray-50">
-                <th className="text-left px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest">#</th>
-                <th className="text-left px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest">Nombre</th>
-                <th className="text-left px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest hidden md:table-cell">Email</th>
-                <th className="text-left px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest hidden sm:table-cell">Rol</th>
-                <th className="text-center px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest">Estado</th>
-                <th className="text-center px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest">Acción</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center">
-                    <div className="inline-flex items-center gap-2 text-sm font-semibold text-gray-400">
-                      <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
-                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-                      </svg>
-                      Cargando personal...
-                    </div>
-                  </td>
-                </tr>
-              ) : filtered.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="px-6 py-12 text-center text-sm font-semibold text-gray-400">
-                    No se encontraron usuarios
-                  </td>
-                </tr>
-              ) : (
-                filtered.map((user, index) => (
-                  <motion.tr
-                    key={user.id}
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.04 }}
-                    className="border-b border-gray-50 hover:bg-gray-50/50 transition-colors"
-                  >
-                    <td className="px-6 py-4 text-sm font-bold text-gray-400">
-                      {String(index + 1).padStart(2, "0")}
-                    </td>
-                    <td className="px-6 py-4">
-                      <span className="text-sm font-bold text-black">{user.nombre}</span>
-                    </td>
-                    <td className="px-6 py-4 text-sm text-gray-500 font-semibold hidden md:table-cell">
-                      {user.correo}
-                    </td>
-                    <td className="px-6 py-4 hidden sm:table-cell">
-                      <span className={`inline-flex text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full ${rolBadge(user.rol)}`}>
-                        {user.rol}
-                      </span>
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      <button
-                        onClick={() => setConfirmUser(user)}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1 text-[10px] font-black uppercase tracking-wider rounded-full border-2 transition-all cursor-pointer ${
-                          user.estaActivo
-                            ? "text-green-700 bg-green-100 border-green-200 hover:bg-green-200"
-                            : "text-red-700 bg-red-100 border-red-200 hover:bg-red-200"
-                        }`}
-                      >
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full ${user.estaActivo ? "bg-green-600" : "bg-red-600"}`}
-                        />
-                        {user.estaActivo ? "Activo" : "Inactivo"}
-                      </button>
-                    </td>
-                    <td className="px-6 py-4 text-center">
-                      <button
-                        onClick={() => openEdit(user)}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 text-[10px] font-black uppercase tracking-wider text-brand-red bg-brand-red/5 hover:bg-brand-red/10 rounded-xl transition-all"
-                      >
-                        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width={2} stroke="currentColor">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" />
-                        </svg>
-                        Editar
-                      </button>
-                    </td>
-                  </motion.tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+      <div className="space-y-3">
+        {loading ? (
+          <div className="flex items-center justify-center py-12">
+            <div className="inline-flex items-center gap-2 text-sm font-semibold text-gray-400">
+              <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
+                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+              </svg>
+              Cargando personal...
+            </div>
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="text-center py-12 text-sm font-semibold text-gray-400">
+            No se encontraron usuarios
+          </div>
+        ) : (
+          filtered.map((user) => (
+            <button
+              key={user.id}
+              onClick={() => setSelectedUser(user)}
+              className="relative w-full flex items-center gap-3 p-4 bg-white rounded-2xl shadow-sm border border-gray-200/60 text-left hover:shadow-md hover:border-brand-red/20 transition-all active:scale-[0.99]"
+            >
+              <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-red/10 to-brand-orange/10 flex items-center justify-center shrink-0">
+                <span className="text-sm font-black text-brand-red">
+                  {user.nombre.charAt(0).toUpperCase()}
+                </span>
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-black text-black truncate">{user.nombre}</p>
+                <p className="text-[11px] text-gray-500 font-semibold truncate">{user.correo}</p>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${rolBadge(user.rol)}`}>
+                  {user.rol}
+                </span>
+                <span className={`w-2 h-2 rounded-full shrink-0 ${user.estaActivo ? "bg-green-500" : "bg-red-500"}`} />
+              </div>
+              <svg className="w-5 h-5 text-gray-300 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width={2.5} stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+              </svg>
+            </button>
+          ))
+        )}
       </div>
+
+      {/* Modal detalle */}
+      <AnimatePresence>
+        {selectedUser && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/40 backdrop-blur-sm"
+            onClick={() => setSelectedUser(null)}
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 50 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 50 }}
+              transition={{ type: "spring", duration: 0.5 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full sm:max-w-lg bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-gray-200/60 overflow-hidden"
+            >
+              <div className="p-5 sm:p-8">
+                <div className="flex items-center justify-between mb-6">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-brand-red to-brand-dark-red flex items-center justify-center text-white font-black text-xl shadow-lg shrink-0">
+                      {selectedUser.nombre.charAt(0).toUpperCase()}
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="text-xl font-black text-black truncate">{selectedUser.nombre}</h3>
+                      <span className={`inline-flex items-center gap-1.5 mt-1 px-3 py-0.5 text-[9px] font-black uppercase tracking-wider rounded-full ${rolBadge(selectedUser.rol)}`}>
+                        {selectedUser.rol}
+                      </span>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => setSelectedUser(null)}
+                    className="w-8 h-8 rounded-xl bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-400 hover:text-gray-600 transition-all shrink-0"
+                  >
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width={2} stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                  </button>
+                </div>
+
+                <div className="space-y-3">
+                  <div className="p-4 bg-gray-50 rounded-2xl">
+                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Correo Electrónico</p>
+                    <p className="text-sm font-bold text-black break-all">{selectedUser.correo}</p>
+                  </div>
+                  <div className="p-4 bg-gray-50 rounded-2xl">
+                    <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Estado</p>
+                    <span className={`inline-flex items-center gap-1.5 px-3 py-1 text-[10px] font-black uppercase tracking-wider rounded-full ${selectedUser.estaActivo ? "text-green-700 bg-green-100" : "text-red-700 bg-red-100"}`}>
+                      <span className={`w-1.5 h-1.5 rounded-full ${selectedUser.estaActivo ? "bg-green-600" : "bg-red-600"}`} />
+                      {selectedUser.estaActivo ? "Activo" : "Inactivo"}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex gap-3 mt-6">
+                  <button
+                    onClick={() => { setSelectedUser(null); openEdit(selectedUser); }}
+                    className="flex-1 py-3 bg-gradient-to-r from-brand-red to-brand-dark-red text-white text-xs font-black uppercase tracking-wider rounded-xl hover:shadow-lg hover:shadow-brand-red/20 transition-all"
+                  >
+                    Editar
+                  </button>
+                  <button
+                    onClick={() => { setSelectedUser(null); setConfirmUser(selectedUser); }}
+                    className={`flex-1 py-3 text-white text-xs font-black uppercase tracking-wider rounded-xl transition-all ${
+                      selectedUser.estaActivo
+                        ? "bg-gray-800 hover:bg-gray-900"
+                        : "bg-green-600 hover:bg-green-700"
+                    }`}
+                  >
+                    {selectedUser.estaActivo ? "Desactivar" : "Activar"}
+                  </button>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Modal crear/editar */}
       <AnimatePresence>
@@ -302,21 +338,21 @@ export default function Personal() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/40 backdrop-blur-sm"
             onClick={() => !saving && setShowForm(false)}
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              initial={{ opacity: 0, y: 50 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 50 }}
               transition={{ type: "spring", duration: 0.5 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-gray-200/60 overflow-hidden"
+              className="relative w-full sm:max-w-lg max-h-[90vh] bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-gray-200/60 overflow-hidden flex flex-col"
             >
               <div className="absolute top-0 right-0 w-64 h-64 bg-brand-red/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none" />
               <div className="absolute bottom-0 left-0 w-48 h-48 bg-brand-orange/5 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2 pointer-events-none" />
 
-              <div className="relative px-8 pt-8 pb-6">
+              <div className="relative px-5 sm:px-8 pt-6 sm:pt-8 pb-6 overflow-y-auto">
                 <div className="flex items-center justify-between mb-6">
                   <h3 className="text-xl font-black text-black">
                     {editingUser ? "Editar Personal" : "Nuevo Personal"}
@@ -443,21 +479,21 @@ export default function Personal() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 bg-black/40 backdrop-blur-sm"
             onClick={() => !updating && setConfirmUser(null)}
           >
             <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
+              initial={{ opacity: 0, y: 50 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 50 }}
               transition={{ type: "spring", duration: 0.5 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl border border-gray-200/60 overflow-hidden"
+              className="relative w-full sm:max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-gray-200/60 overflow-hidden"
             >
               <div className="absolute top-0 right-0 w-64 h-64 bg-brand-red/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 pointer-events-none" />
               <div className="absolute bottom-0 left-0 w-48 h-48 bg-brand-orange/5 rounded-full blur-3xl translate-y-1/2 -translate-x-1/2 pointer-events-none" />
 
-              <div className="relative px-8 pt-8 pb-6 text-center">
+              <div className="relative px-5 sm:px-8 pt-6 sm:pt-8 pb-6 text-center">
                 <div className={`mx-auto w-16 h-16 rounded-2xl flex items-center justify-center mb-4 ${
                   confirmUser.estaActivo ? "bg-red-100" : "bg-green-100"
                 }`}>

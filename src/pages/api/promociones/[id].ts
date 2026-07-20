@@ -54,8 +54,8 @@ export const PATCH: APIRoute = async ({ request, params }) => {
 
   const body = await request.json();
 
-  if (body.vigenciaInicio === "") body.vigenciaInicio = null;
-  if (body.vigenciaFin === "") body.vigenciaFin = null;
+  if (body.vigenciaInicio === "" || body.vigenciaInicio === "null") body.vigenciaInicio = null;
+  if (body.vigenciaFin === "" || body.vigenciaFin === "null") body.vigenciaFin = null;
 
   if (typeof body.valorDescuento === "number") {
     body.valorDescuento = String(body.valorDescuento);

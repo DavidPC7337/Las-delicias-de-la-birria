@@ -71,10 +71,13 @@ export const POST: APIRoute = async ({ request }) => {
 
   logger.info("Login successful", { ip: clientIp });
 
+  const proto = request.headers.get("x-forwarded-proto");
+  const isSecure = proto === "https" || request.url.startsWith("https");
+  const secureFlag = isSecure ? "; Secure" : "";
   const headers = new Headers();
   headers.append(
     "Set-Cookie",
-    `token=${result.token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${getTokenMaxAge()}`,
+    `token=${result.token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${getTokenMaxAge()}${secureFlag}`,
   );
 
   return new Response(

@@ -45,8 +45,8 @@ type PromocionRow = {
   tipoDescuento: string;
   valorDescuento: string;
   precioCalculado: number | string;
-  vigenciaInicio: string | Date;
-  vigenciaFin: string | Date;
+  vigenciaInicio: string | Date | null;
+  vigenciaFin: string | Date | null;
   createDate: Date;
   createUserId: number;
   updateDate: Date;
@@ -95,8 +95,8 @@ export const toPromocionDTO = (promo: PromocionRow): PromocionDTO => {
     tipoDescuento: promo.tipoDescuento,
     valorDescuento: promo.valorDescuento,
     precioCalculado: Number(promo.precioCalculado) ?? 0,
-    vigenciaInicio: String(promo.vigenciaInicio),
-    vigenciaFin: String(promo.vigenciaFin),
+    vigenciaInicio: promo.vigenciaInicio instanceof Date ? promo.vigenciaInicio.toISOString() : promo.vigenciaInicio ? String(promo.vigenciaInicio) : null,
+    vigenciaFin: promo.vigenciaFin instanceof Date ? promo.vigenciaFin.toISOString() : promo.vigenciaFin ? String(promo.vigenciaFin) : null,
     multimedia: multimediaList.map(toMultimediaDTO),
     detalles: detallesList.map(toDetalleDTO),
   };

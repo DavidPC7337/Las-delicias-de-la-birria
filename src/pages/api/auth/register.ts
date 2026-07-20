@@ -54,10 +54,12 @@ export const POST: APIRoute = async ({ request }) => {
 
   const token = generateToken({ id: client.idCliente, accountType: "client" });
 
+  const isSecure = request.url.startsWith("https");
+  const secureFlag = isSecure ? "; Secure" : "";
   const headers = new Headers();
   headers.append(
     "Set-Cookie",
-    `token=${token}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${getTokenMaxAge()}`,
+    `token=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${getTokenMaxAge()}${secureFlag}`,
   );
 
   logger.info("Register successful", { clientId: client.idCliente, ip: clientIp });

@@ -37,8 +37,8 @@ export type PromocionDTO = {
   tipoDescuento: string;
   valorDescuento: string;
   precioCalculado: number;
-  vigenciaInicio: string;
-  vigenciaFin: string;
+  vigenciaInicio: string | null;
+  vigenciaFin: string | null;
   multimedia: PromocionMultimediaDTO[];
   detalles: PromocionDetalleDTO[];
 };

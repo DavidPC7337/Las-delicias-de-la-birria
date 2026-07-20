@@ -173,10 +173,16 @@ export default function Sidebar({
         </button>
         <button
           onClick={async () => {
-            await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
-            localStorage.removeItem("user");
-            localStorage.removeItem("las-delicias-cart");
-            window.location.href = "/";
+            try {
+              const res = await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
+              if (!res.ok) throw new Error("Logout failed");
+            } catch (err) {
+              console.error("Logout error:", err);
+            } finally {
+              localStorage.removeItem("user");
+              localStorage.removeItem("las-delicias-cart");
+              window.location.replace("/");
+            }
           }}
           className="w-full flex uppercase items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-50 hover:text-gray-700 transition-all duration-200"
           aria-label="Cerrar sesión"

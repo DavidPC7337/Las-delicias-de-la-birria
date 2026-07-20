@@ -45,7 +45,7 @@ export default function Perfil() {
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
-      className="relative"
+      className="relative overflow-hidden"
     >
       <div className="absolute -top-10 -left-10 w-72 h-72 bg-brand-red/5 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute -bottom-10 -right-10 w-96 h-96 bg-brand-red/3 rounded-full blur-3xl pointer-events-none" />
@@ -67,7 +67,7 @@ export default function Perfil() {
             </div>
           </div>
 
-          <div className="pt-16 pb-6 px-8">
+          <div className="pt-16 pb-6 px-4 sm:px-8">
             <div className="flex items-start justify-between">
               <div>
                 <h2 className="text-2xl font-black text-black uppercase tracking-tight">
@@ -96,7 +96,7 @@ export default function Perfil() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: 0.05 }}
-              className="bg-white rounded-2xl shadow-xl border border-gray-200/60 p-8"
+              className="bg-white rounded-2xl shadow-xl border border-gray-200/60 p-5 md:p-8"
             >
               <div className="flex items-center gap-3 mb-8">
                 <div className="w-10 h-10 rounded-xl bg-brand-red/10 flex items-center justify-center">
@@ -164,7 +164,7 @@ export default function Perfil() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: 0.1 }}
-              className="bg-white rounded-2xl shadow-xl border border-gray-200/60 p-8"
+              className="bg-white rounded-2xl shadow-xl border border-gray-200/60 p-5 md:p-8"
             >
               <div className="flex items-center gap-3 mb-8">
                 <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center">
@@ -195,12 +195,20 @@ export default function Perfil() {
               <div className="space-y-2">
                 <button
                   onClick={async () => {
-                    await fetch("/api/auth/logout", {
-                      method: "POST",
-                      credentials: "include",
-                    });
-                    localStorage.removeItem("user");
-                    window.location.href = "/";
+                    try {
+                      const res = await fetch("/api/auth/logout", {
+                        method: "POST",
+                        credentials: "include",
+                      });
+                      if (!res.ok) throw new Error("Logout failed");
+                    } catch (err) {
+                      console.error("Logout error:", err);
+                    } finally {
+                      localStorage.removeItem("user");
+                      localStorage.removeItem("las-delicias-cart");
+                      window.dispatchEvent(new CustomEvent("cart-updated", { detail: [] }));
+                      window.location.replace("/");
+                    }
                   }}
                   className="flex items-center gap-4 w-full px-5 py-4 text-sm font-bold uppercase tracking-wider text-gray-500 hover:text-brand-red hover:bg-red-50 rounded-xl transition-all duration-200 border border-transparent hover:border-red-100"
                 >
@@ -241,7 +249,7 @@ export default function Perfil() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: 0.1 }}
-              className="bg-white rounded-2xl shadow-xl border border-gray-200/60 p-8"
+              className="bg-white rounded-2xl shadow-xl border border-gray-200/60 p-5 md:p-8"
             >
               <div className="flex items-center gap-3 mb-8">
                 <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">

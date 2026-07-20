@@ -139,7 +139,7 @@ export default function Completados() {
       </div>
 
       {filteredOrders.length === 0 ? (
-        <div className="bg-white rounded-2xl shadow-xl border border-gray-200/60 p-12 text-center">
+        <div className="bg-white rounded-2xl shadow-xl border border-gray-200/60 p-8 md:p-12 text-center">
           <svg className="w-16 h-16 text-gray-200 mx-auto mb-4" fill="none" viewBox="0 0 24 24" stroke-width={1} stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
@@ -191,7 +191,7 @@ export default function Completados() {
                 {order.detalles.slice(0, 3).map((det) => (
                   <p key={det.idDetalle} className="text-xs text-gray-600 font-semibold flex items-center gap-1.5">
                     <span className="w-1 h-1 rounded-full bg-gray-300 flex-shrink-0" />
-                    {det.cantidad}x {det.nombreProducto ?? det.nombreCombo}
+                    <span className="truncate">{det.cantidad}x {det.nombreProducto ?? det.nombreCombo}</span>
                   </p>
                 ))}
                 {order.detalles.length > 3 && (
@@ -253,6 +253,7 @@ export default function Completados() {
                   <button
                     onClick={() => setSelectedOrder(null)}
                     className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center text-gray-400 hover:text-gray-600 hover:bg-gray-200 transition-all flex-shrink-0"
+                    aria-label="Cerrar"
                   >
                     <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke-width={2.5} stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -285,12 +286,12 @@ export default function Completados() {
 
               <div className="overflow-y-auto px-6 py-4 flex-1 space-y-3">
                 {selectedOrder.detalles.map((det) => (
-                  <div key={det.idDetalle} className="bg-gray-50 rounded-xl p-4 space-y-3">
-                    <div className="flex items-start justify-between">
-                      <div className="flex items-start gap-3">
+                    <div key={det.idDetalle} className="bg-gray-50 rounded-xl p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-3 min-w-0">
                         <span className="text-lg font-black text-brand-red leading-none mt-0.5">{det.cantidad}x</span>
-                        <div>
-                          <p className="text-sm font-black text-black">{det.nombreProducto ?? det.nombreCombo}</p>
+                        <div className="min-w-0">
+                          <p className="text-sm font-black text-black break-words">{det.nombreProducto ?? det.nombreCombo}</p>
                           <p className="text-[10px] font-semibold text-gray-400 mt-0.5">${parseFloat(det.precioUnitario).toFixed(2)} c/u</p>
                         </div>
                       </div>
@@ -300,8 +301,8 @@ export default function Completados() {
                       <div className="border-t border-gray-200 pt-2">
                         <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider mb-2">Extras</p>
                         {det.toppings.map((top) => (
-                          <div key={top.idDetalle} className="flex items-center justify-between pl-2">
-                            <p className="text-xs font-semibold text-gray-600">{top.nombreTopping}</p>
+                          <div key={top.idDetalle} className="flex items-center justify-between gap-2 pl-2">
+                            <p className="text-xs font-semibold text-gray-600 truncate">{top.nombreTopping}</p>
                             <span className="text-xs font-semibold text-gray-500">${parseFloat(top.subtotal).toFixed(2)}</span>
                           </div>
                         ))}

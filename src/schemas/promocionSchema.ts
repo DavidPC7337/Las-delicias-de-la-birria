@@ -50,8 +50,8 @@ export const updatePromocionSchema = z.object({
   descripcion: z.string().optional().nullable(),
   tipoDescuento: z.enum(["Porcentaje", "PrecioEspecial"]).optional(),
   valorDescuento: z.string().or(z.number()).optional(),
-  vigenciaInicio: z.string().optional(),
-  vigenciaFin: z.string().optional(),
+  vigenciaInicio: z.string().optional().nullable().transform((v) => (v === "" ? null : v)),
+  vigenciaFin: z.string().optional().nullable().transform((v) => (v === "" ? null : v)),
   multimedia: z
     .array(
       z.object({
