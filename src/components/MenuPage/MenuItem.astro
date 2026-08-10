@@ -4,7 +4,7 @@ const isCloudinary = /^https?:\/\/res\.cloudinary\.com\//.test(image);
 ---
 
 <div class="group bg-white rounded-2xl overflow-hidden shadow-xl border border-gray-200/60 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl reveal-effect">
-  <div class="relative overflow-hidden h-44">
+  <div class="relative overflow-hidden aspect-[3/2]">
     <div class="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors duration-300 z-10" />
     {isCloudinary ? (
       <img
@@ -12,8 +12,8 @@ const isCloudinary = /^https?:\/\/res\.cloudinary\.com\//.test(image);
         alt={name}
         class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500"
         loading="lazy"
-        width="800"
-        height="600"
+        width="1200"
+        height="800"
       />
     ) : (
       <picture>
@@ -24,7 +24,7 @@ const isCloudinary = /^https?:\/\/res\.cloudinary\.com\//.test(image);
           class="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500"
           loading="lazy"
           width="800"
-          height="600"
+          height="1000"
         />
       </picture>
     )}

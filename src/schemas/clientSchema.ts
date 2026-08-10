@@ -29,8 +29,8 @@ export const telefonoSchema = z
 
 export const passwordSchema = z
   .string()
-  .min(8, "La contraseña debe tener al menos 8 caracteres")
-  .max(12, "La contraseña no puede exceder 12 caracteres")
+  .min(4, "La contraseña debe tener al menos 4 caracteres")
+  .max(20, "La contraseña no puede exceder 20 caracteres")
   .regex(/[A-Z]/, "Debe contener una mayúscula")
   .regex(/[a-z]/, "Debe contener una minúscula")
   .regex(/[0-9]/, "Debe contener un número")
@@ -56,6 +56,17 @@ export const updateClientSchema = z.object({
   correo: correoSchema.optional(),
   estaActivo: z.boolean().optional(),
 });
+
+export const changeClientPasswordSchema = z
+  .object({
+    passwordActual: z.string(),
+    passwordNueva: passwordSchema,
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.passwordNueva === data.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Las contraseñas no coinciden",
+  });
 
 export const clientIdSchema = z.object({
   idCliente: z.coerce.number().int().positive(),

@@ -1,5 +1,11 @@
 import type { GrupoToppingDTO, ToppingDTO } from "../dtos/toppingGroup.dto";
 
+const toDateStr = (v: string | Date | null | undefined): string | null => {
+  if (v == null) return null;
+  if (v instanceof Date) return v.toISOString().split("T")[0];
+  return v;
+};
+
 export const toGrupoDTO = (grupo: {
   idGrupo: number;
   nombre: string;
@@ -12,7 +18,7 @@ export const toGrupoDTO = (grupo: {
     nombre: string;
     descripcion: string | null;
     precioExtra: string;
-    vigenciaHasta: string | null;
+    vigenciaHasta: string | Date | null;
   }>;
 }): GrupoToppingDTO => ({
   idGrupo: grupo.idGrupo,
@@ -29,12 +35,12 @@ export const toToppingDTO = (topping: {
   nombre: string;
   descripcion: string | null;
   precioExtra: string;
-  vigenciaHasta: string | null;
+  vigenciaHasta: string | Date | null;
 }): ToppingDTO => ({
   idTopping: topping.idTopping,
   idGrupo: topping.idGrupo,
   nombre: topping.nombre,
   descripcion: topping.descripcion ?? null,
   precioExtra: topping.precioExtra,
-  vigenciaHasta: topping.vigenciaHasta ?? null,
+  vigenciaHasta: toDateStr(topping.vigenciaHasta),
 });

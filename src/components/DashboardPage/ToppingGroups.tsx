@@ -36,6 +36,7 @@ export default function ToppingGroups() {
   const [successModalOpen, setSuccessModalOpen] = useState(false);
   const [successModalMessage, setSuccessModalMessage] = useState("");
   const [confirmDelete, setConfirmDelete] = useState<{ id: number; type: "grupo" | "topping" } | null>(null);
+  const [zeroMaxModalOpen, setZeroMaxModalOpen] = useState(false);
 
   const [showToppingForm, setShowToppingForm] = useState(false);
   const [editingTopping, setEditingTopping] = useState<Topping | null>(null);
@@ -304,7 +305,7 @@ export default function ToppingGroups() {
                       </svg>
                       Máx. seleccionados
                     </label>
-                    <input type="number" value={maxSeleccionados} onChange={(e) => setMaxSeleccionados(parseInt(e.target.value) || 0)}
+                    <input type="number" value={maxSeleccionados} onChange={(e) => { const val = parseInt(e.target.value) || 0; setMaxSeleccionados(val); if (val === 0) setZeroMaxModalOpen(true); }}
                       className="w-full px-4 py-3 rounded-xl border border-gray-200 bg-white text-sm font-semibold text-black shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red focus:shadow-md transition-all" />
                   </div>
                   <div className="space-y-1.5">
@@ -652,6 +653,53 @@ export default function ToppingGroups() {
 
                 <button
                   onClick={() => { setErrorModalOpen(false); setErrorModalMessage(""); }}
+                  className="mt-6 w-full py-3 bg-brand-red text-white text-xs font-black uppercase tracking-wider rounded-xl hover:bg-red-700 transition-colors shadow-lg shadow-brand-red/20"
+                >
+                  Entendido
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {zeroMaxModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm"
+            onClick={() => setZeroMaxModalOpen(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.92, y: 30 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.92, y: 30 }}
+              transition={{ type: "spring", duration: 0.5 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl border border-gray-200/60 overflow-hidden"
+            >
+              <div className="absolute top-0 right-0 w-48 h-48 bg-brand-orange/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4 pointer-events-none" />
+              <div className="absolute bottom-0 left-0 w-40 h-40 bg-brand-red/5 rounded-full blur-3xl translate-y-1/3 -translate-x-1/4 pointer-events-none" />
+
+              <div className="relative p-5 sm:p-8">
+                <div className="w-14 h-14 rounded-2xl bg-orange-50 flex items-center justify-center mx-auto mb-5">
+                  <svg className="w-7 h-7 text-orange-500" fill="none" viewBox="0 0 24 24" stroke-width={2} stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z" />
+                  </svg>
+                </div>
+
+                <h3 className="text-lg font-black text-black text-center uppercase tracking-tight mb-3">Sin límite de toppings</h3>
+
+                <div className="bg-orange-50/50 rounded-2xl p-4 border border-orange-100/50">
+                  <p className="text-sm font-semibold text-orange-700 text-center whitespace-pre-line leading-relaxed">
+                    {`Si el máximo es 0, significa que no hay límite en la cantidad de toppings que el cliente puede elegir en este grupo.`}
+                  </p>
+                </div>
+
+                <button
+                  onClick={() => setZeroMaxModalOpen(false)}
                   className="mt-6 w-full py-3 bg-brand-red text-white text-xs font-black uppercase tracking-wider rounded-xl hover:bg-red-700 transition-colors shadow-lg shadow-brand-red/20"
                 >
                   Entendido

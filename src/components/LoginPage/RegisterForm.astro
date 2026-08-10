@@ -1,4 +1,5 @@
 ---
+import PasswordField from "./PasswordField.astro";
 ---
 
 <section class="relative flex justify-center items-center min-h-screen w-full p-6 overflow-hidden bg-[#f1f1f1]">
@@ -87,29 +88,9 @@
         />
       </div>
 
-      <div class="flex flex-col space-y-1.5">
-        <label for="password" class="font-black text-xs uppercase text-gray-500 ml-1 tracking-wider">
-          Contraseña *
-        </label>
-        <input
-          id="password"
-          type="password"
-          placeholder="Mín. 8 carácteres"
-          class="w-full bg-gray-50 rounded-xl px-4 py-3 border border-gray-200 outline-none transition-all duration-300 text-sm font-semibold placeholder:text-gray-500 focus:border-brand-red/40 focus:ring-2 focus:ring-brand-red/10 focus:bg-white"
-        />
-      </div>
+      <PasswordField id="password" label="Contraseña *" placeholder="Mín. 4 carácteres" />
 
-      <div class="flex flex-col space-y-1.5">
-        <label for="confirm-password" class="font-black text-xs uppercase text-gray-500 ml-1 tracking-wider">
-          Confirmar Contraseña *
-        </label>
-        <input
-          id="confirm-password"
-          type="password"
-          placeholder="Repite la contraseña"
-          class="w-full bg-gray-50 rounded-xl px-4 py-3 border border-gray-200 outline-none transition-all duration-300 text-sm font-semibold placeholder:text-gray-500 focus:border-brand-red/40 focus:ring-2 focus:ring-brand-red/10 focus:bg-white"
-        />
-      </div>
+      <PasswordField id="confirm-password" label="Confirmar Contraseña *" placeholder="Repite la contraseña" />
 
       <button
         id="submit-btn"

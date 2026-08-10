@@ -1,12 +1,11 @@
 import dotenv from "dotenv";
 dotenv.config();
-import pg from "pg";
+import mysql from "mysql2/promise";
 
-const client = new pg.Client({ connectionString: process.env.DATABASE_STRING });
-await client.connect();
+const connection = await mysql.createConnection(process.env.DATABASE_STRING);
 
 async function debug() {
-  const { rows } = await client.query(`
+  const [rows] = await connection.query(`
     SELECT cd.*, p.id_producto as p_id_producto, p.nombre as p_nombre
     FROM combo_detalles cd
     LEFT JOIN productos p ON cd.id_producto = p.id_producto
@@ -20,7 +19,7 @@ async function debug() {
     JSON.stringify(rows, (_, v) => (typeof v === "bigint" ? Number(v) : v), 2),
   );
 
-  const { rows: groups } = await client.query(`
+  const [groups] = await connection.query(`
     SELECT pgt.*, gt.nombre as grupo_nombre
     FROM producto_grupos_toppings pgt
     JOIN grupos_toppings gt ON pgt.id_grupo = gt.id_grupo
@@ -35,7 +34,7 @@ async function debug() {
     ),
   );
 
-  const { rows: comboProducts } = await client.query(`
+  const [comboProducts] = await connection.query(`
     SELECT cd.id_combo, cd.id_producto, p.nombre
     FROM combo_detalles cd
     JOIN productos p ON cd.id_producto = p.id_producto
@@ -52,12 +51,13 @@ async function debug() {
 
   if (comboProducts.length > 0) {
     const productIds = comboProducts.map((r) => r.id_producto);
-    const { rows: topGroups } = await client.query(
+    const placeholders = productIds.map(() => "?").join(",");
+    const [topGroups] = await connection.query(
       `SELECT pgt.id_producto, pgt.id_grupo, gt.nombre
        FROM producto_grupos_toppings pgt
        JOIN grupos_toppings gt ON pgt.id_grupo = gt.id_grupo
-       WHERE pgt.id_producto = ANY($1)`,
-      [productIds]
+       WHERE pgt.id_producto IN (${placeholders})`,
+      productIds
     );
     console.log(
       "\nTopping groups for those products:",
@@ -69,7 +69,7 @@ async function debug() {
     );
   }
 
-  await client.end();
+  await connection.end();
 }
 
 debug().catch(console.error);

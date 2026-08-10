@@ -5,6 +5,7 @@ import {
   insertUser,
   updateUserById,
   updatePasswordById,
+  resetPasswordById,
 } from "../repositories/userRepository";
 import type { ServiceResponse } from "../types/serviceResponsesTypes";
 import type { UserDTO } from "../dtos/user.dto";
@@ -65,6 +66,34 @@ export const updatePasswordForUser = async (
     return { success: false, error: "INVALID_PASSWORD" };
   }
   const newHash = await bcrypt.hash(data.passwordNueva, 10);
+  await updatePasswordById(id, newHash);
+  return { success: true };
+};
+
+export const resetPasswordForUser = async (id: number, passwordNueva: string) => {
+  const user = await findUserById(id);
+
+  if (!user) {
+    return { success: false, error: "USER_NOT_FOUND" };
+  }
+
+  const newHash = await bcrypt.hash(passwordNueva, 10);
+  await resetPasswordById(id, newHash);
+  return { success: true };
+};
+
+export const changeForcedPasswordForUser = async (id: number, passwordNueva: string) => {
+  const user = await findUserById(id);
+
+  if (!user) {
+    return { success: false, error: "USER_NOT_FOUND" };
+  }
+
+  if (user.debeCambiarContrasena !== true) {
+    return { success: false, error: "FORCED_CHANGE_NOT_REQUIRED" };
+  }
+
+  const newHash = await bcrypt.hash(passwordNueva, 10);
   await updatePasswordById(id, newHash);
   return { success: true };
 };

@@ -24,26 +24,22 @@ export const insertEmpresa = async (data: {
   createUserId: number;
   updateUserId: number;
 }) => {
-  const [empresa] = await db.insert(empresas).values(data).returning();
-
+  const [result] = await db.insert(empresas).values(data).$returningId();
+  const [empresa] = await db.select().from(empresas).where(eq(empresas.idEmpresa, result.idEmpresa));
   return empresa;
 };
 
 export const updateEmpresaById = async (id: number, data: Record<string, unknown>) => {
-  const [updated] = await db
+  await db
     .update(empresas)
     .set(data)
-    .where(eq(empresas.idEmpresa, id))
-    .returning();
-
+    .where(eq(empresas.idEmpresa, id));
+  const [updated] = await db.select().from(empresas).where(eq(empresas.idEmpresa, id));
   return updated ?? null;
 };
 
 export const deleteEmpresaById = async (id: number) => {
-  const [deleted] = await db
+  await db
     .delete(empresas)
-    .where(eq(empresas.idEmpresa, id))
-    .returning();
-
-  return deleted ?? null;
+    .where(eq(empresas.idEmpresa, id));
 };

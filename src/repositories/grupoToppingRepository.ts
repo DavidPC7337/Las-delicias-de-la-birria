@@ -25,8 +25,9 @@ export const insertGrupo = async (data: {
   createUserId: number;
   updateUserId: number;
 }) => {
-  const [result] = await db.insert(gruposToppings).values(data).returning();
-  return result;
+  const [result] = await db.insert(gruposToppings).values(data).$returningId();
+  const [grupo] = await db.select().from(gruposToppings).where(eq(gruposToppings.idGrupo, result.idGrupo));
+  return grupo;
 };
 
 export const updateGrupo = async (
@@ -40,11 +41,11 @@ export const updateGrupo = async (
     updateUserId: number;
   }>,
 ) => {
-  const [result] = await db
+  await db
     .update(gruposToppings)
     .set(data)
-    .where(eq(gruposToppings.idGrupo, id))
-    .returning();
+    .where(eq(gruposToppings.idGrupo, id));
+  const [result] = await db.select().from(gruposToppings).where(eq(gruposToppings.idGrupo, id));
   return result ?? null;
 };
 

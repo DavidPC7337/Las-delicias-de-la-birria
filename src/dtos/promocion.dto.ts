@@ -17,6 +17,7 @@ export type PromocionDetalleDTO = {
   nombreItem: string;
   cantidad: number;
   tipo: "producto" | "combo";
+  precioProducto: number;
   toppingGroups?: {
     idGrupo: number;
     nombre: string;

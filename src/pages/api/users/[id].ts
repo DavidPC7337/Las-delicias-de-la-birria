@@ -6,6 +6,7 @@ import { authMiddleware } from "../../../middlewares/authMiddleware";
 import { roleMiddleware } from "../../../middlewares/rolMiddleware";
 import { errorResponse, successResponse } from "../../../lib/safeResponse";
 import { toUserDTO } from "../../../mappers/user.mapper";
+import { findUserByEmail } from "../../../repositories/userRepository";
 
 export const GET: APIRoute = async ({ request, params }) => {
   const auth = authMiddleware(request);
@@ -72,20 +73,36 @@ export const PATCH: APIRoute = async ({ request, params }) => {
   const result = updateUserSchema.safeParse(body);
 
   if (!result.success) {
-    return new Response(JSON.stringify(errorResponse("VALIDATION_ERROR")), {
+    return new Response(JSON.stringify(errorResponse("VALIDATION_ERROR", result.error.issues)), {
       status: 400,
     });
   }
 
-  const updated = await updateUserData(id, result.data);
-
-  if (!updated.success) {
-    return new Response(JSON.stringify(errorResponse(updated.error)), {
-      status: 404,
-    });
+  if (result.data.correo) {
+    const existing = await findUserByEmail(result.data.correo);
+    if (existing && existing.idUsuario !== id) {
+      return new Response(JSON.stringify(errorResponse("EMAIL_EXISTS")), {
+        status: 409,
+      });
+    }
   }
 
-  const dto = toUserDTO({ idUsuario: updated.data.id, nombre: updated.data.nombre, correo: updated.data.correo, rol: updated.data.rol, estaActivo: updated.data.estaActivo });
+  try {
+    const updated = await updateUserData(id, result.data);
 
-  return new Response(JSON.stringify(successResponse(dto)), { status: 200 });
+    if (!updated.success) {
+      return new Response(JSON.stringify(errorResponse(updated.error)), {
+        status: 404,
+      });
+    }
+
+    const dto = toUserDTO({ idUsuario: updated.data.id, nombre: updated.data.nombre, correo: updated.data.correo, rol: updated.data.rol, estaActivo: updated.data.estaActivo });
+
+    return new Response(JSON.stringify(successResponse(dto)), { status: 200 });
+  } catch (err) {
+    console.error("Error al actualizar usuario:", err);
+    return new Response(JSON.stringify(errorResponse("USER_UPDATE_FAILED")), {
+      status: 500,
+    });
+  }
 };

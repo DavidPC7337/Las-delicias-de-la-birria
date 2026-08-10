@@ -3,6 +3,7 @@ import {
   findAllClients,
   findClientById,
   updateClientStatus,
+  updateClientPassword,
   insertClient,
 } from "../repositories/clientRespository";
 import type { CreateClient } from "../types/clientTypes";
@@ -43,4 +44,28 @@ export const createClient = async (data: CreateClient, userId: number) => {
   const client = await insertClient(clientData);
 
   return client;
+};
+
+export const updatePasswordForClient = async (
+  id: number,
+  data: {
+    passwordActual: string;
+    passwordNueva: string;
+    confirmPassword: string;
+  },
+) => {
+  const client = await findClientById(id);
+
+  if (!client) {
+    return { success: false as const, error: "CLIENT_NOT_FOUND" };
+  }
+
+  const isValid = await bcrypt.compare(data.passwordActual, client.passwordHash);
+  if (!isValid) {
+    return { success: false as const, error: "INVALID_PASSWORD" };
+  }
+
+  const newHash = await bcrypt.hash(data.passwordNueva, 10);
+  await updateClientPassword(id, newHash);
+  return { success: true as const };
 };

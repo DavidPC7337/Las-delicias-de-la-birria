@@ -19,8 +19,7 @@ export const insertPromocionDetalle = async (data: {
   createUserId: number;
   updateUserId: number;
 }) => {
-  const [result] = await db.insert(promocionesDetalles).values(data).returning();
-  return result;
+  await db.insert(promocionesDetalles).values(data);
 };
 
 export const deleteDetallesByPromocionId = async (promocionId: number) => {

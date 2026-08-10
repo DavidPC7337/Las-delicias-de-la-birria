@@ -6,18 +6,18 @@ export const getMonthlySales = async () => {
   const year = new Date().getFullYear();
   const result = await db
     .select({
-      month: sql<string>`DATE_TRUNC('month', ${ordenes.createDate})::date`,
+      month: sql<string>`DATE_FORMAT(${ordenes.createDate}, '%Y-%m-01')`,
       total: sum(ordenes.total).mapWith(Number),
     })
     .from(ordenes)
     .where(
       and(
-        sql`EXTRACT(YEAR FROM ${ordenes.createDate}) = ${year}`,
+        sql`YEAR(${ordenes.createDate}) = ${year}`,
         ne(ordenes.estadoOrden, "Cancelada"),
       ),
     )
-    .groupBy(sql`DATE_TRUNC('month', ${ordenes.createDate})`)
-    .orderBy(sql`DATE_TRUNC('month', ${ordenes.createDate})`);
+    .groupBy(sql`DATE_FORMAT(${ordenes.createDate}, '%Y-%m-01')`)
+    .orderBy(sql`DATE_FORMAT(${ordenes.createDate}, '%Y-%m-01')`);
 
   return result.map((r) => ({
     month: new Date(r.month).toLocaleString("es-MX", { month: "short" }),
@@ -65,13 +65,13 @@ export const getClientsPerMonth = async () => {
   const year = new Date().getFullYear();
   const result = await db
     .select({
-      month: sql<string>`DATE_TRUNC('month', ${clientes.createDate})::date`,
+      month: sql<string>`DATE_FORMAT(${clientes.createDate}, '%Y-%m-01')`,
       count: count().mapWith(Number),
     })
     .from(clientes)
-    .where(sql`EXTRACT(YEAR FROM ${clientes.createDate}) = ${year}`)
-    .groupBy(sql`DATE_TRUNC('month', ${clientes.createDate})`)
-    .orderBy(sql`DATE_TRUNC('month', ${clientes.createDate})`);
+    .where(sql`YEAR(${clientes.createDate}) = ${year}`)
+    .groupBy(sql`DATE_FORMAT(${clientes.createDate}, '%Y-%m-01')`)
+    .orderBy(sql`DATE_FORMAT(${clientes.createDate}, '%Y-%m-01')`);
 
   return result.map((r) => ({
     month: new Date(r.month).toLocaleString("es-MX", { month: "short" }),
@@ -116,7 +116,7 @@ export const getSummary = async () => {
     .from(ordenes)
     .where(
       and(
-        sql`EXTRACT(YEAR FROM ${ordenes.createDate}) = ${year}`,
+        sql`YEAR(${ordenes.createDate}) = ${year}`,
         ne(ordenes.estadoOrden, "Cancelada"),
       ),
     );
@@ -126,14 +126,14 @@ export const getSummary = async () => {
       count: count().mapWith(Number),
     })
     .from(ordenes)
-    .where(sql`EXTRACT(YEAR FROM ${ordenes.createDate}) = ${year}`);
+    .where(sql`YEAR(${ordenes.createDate}) = ${year}`);
 
   const [totalClients] = await db
     .select({
       count: count().mapWith(Number),
     })
     .from(clientes)
-    .where(sql`EXTRACT(YEAR FROM ${clientes.createDate}) = ${year}`);
+    .where(sql`YEAR(${clientes.createDate}) = ${year}`);
 
   const [totalProducts] = await db
     .select({

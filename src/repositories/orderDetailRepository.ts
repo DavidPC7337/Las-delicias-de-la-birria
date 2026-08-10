@@ -58,16 +58,17 @@ export const insertDetalle = async (data: {
   createUserId: number;
   updateUserId: number;
 }) => {
-  const [detalle] = await db.insert(detalleOrdenes).values(data).returning();
+  const [result] = await db.insert(detalleOrdenes).values(data).$returningId();
+  const [detalle] = await db.select().from(detalleOrdenes).where(eq(detalleOrdenes.idDetalle, result.idDetalle));
   return detalle;
 };
 
 export const updateDetalleById = async (id: number, data: Record<string, unknown>) => {
-  const [updated] = await db
+  await db
     .update(detalleOrdenes)
     .set(data)
-    .where(eq(detalleOrdenes.idDetalle, id))
-    .returning();
+    .where(eq(detalleOrdenes.idDetalle, id));
+  const [updated] = await db.select().from(detalleOrdenes).where(eq(detalleOrdenes.idDetalle, id));
   return updated ?? null;
 };
 

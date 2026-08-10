@@ -1,41 +1,24 @@
 import {
-  pgTable,
-  serial,
-  integer,
+  mysqlTable,
+  int,
+  varchar,
   timestamp,
-  bigserial,
-} from "drizzle-orm/pg-core";
+  bigint,
+} from "drizzle-orm/mysql-core";
 import { promociones } from "./promociones";
 import { productos } from "./productos";
 import { combos } from "./combos";
 import { usuarios } from "./usuarios";
 
-export const promocionesDetalles = pgTable("promociones_detalles", {
-  idPromocionDetalle: serial("id_promocion_detalle").primaryKey(),
-
-  idPromocion: integer("id_promocion")
-    .references(() => promociones.idPromocion, { onDelete: "cascade" })
-    .notNull(),
-
-  idProducto: integer("id_producto")
-    .references(() => productos.idProducto, { onDelete: "set null" }),
-
-  idCombo: integer("id_combo")
-    .references(() => combos.idCombo, { onDelete: "set null" }),
-
-  cantidad: integer("cantidad").default(1).notNull(),
-
+export const promocionesDetalles = mysqlTable("promociones_detalles", {
+  idPromocionDetalle: int("id_promocion_detalle").primaryKey().autoincrement(),
+  idPromocion: int("id_promocion").references(() => promociones.idPromocion, { onDelete: "cascade" }).notNull(),
+  idProducto: int("id_producto").references(() => productos.idProducto, { onDelete: "set null" }),
+  idCombo: int("id_combo").references(() => combos.idCombo, { onDelete: "set null" }),
+  cantidad: int("cantidad").default(1).notNull(),
   createDate: timestamp("create_date").defaultNow().notNull(),
-
-  createUserId: integer("create_user_id")
-    .references(() => usuarios.idUsuario)
-    .notNull(),
-
+  createUserId: int("create_user_id").references(() => usuarios.idUsuario).notNull(),
   updateDate: timestamp("update_date").defaultNow().notNull(),
-
-  updateUserId: integer("update_user_id")
-    .references(() => usuarios.idUsuario)
-    .notNull(),
-
-  rowId: bigserial("row_id", { mode: "bigint" }).notNull(),
+  updateUserId: int("update_user_id").references(() => usuarios.idUsuario).notNull(),
+  rowId: bigint("row_id", { mode: "bigint" }),
 });

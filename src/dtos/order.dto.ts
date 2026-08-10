@@ -51,6 +51,7 @@ export type OrderDTO = {
   metodoPago: string | null;
   pagaCon: string | null;
   cambio: string | null;
+  pagoVerificado: boolean;
   numeroComensales: number;
   detalles: OrderDetailDTO[];
   createDate: string;

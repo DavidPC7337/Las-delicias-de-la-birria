@@ -67,12 +67,12 @@ export const ClientsPage = () => {
         onToggle={() => setMobileOpen(!mobileOpen)}
       />
 
-      <div className="flex-1 md:ml-64 min-h-screen">
+      <div className="flex-1 xl:ml-64 min-h-screen">
         <header className="sticky top-0 z-20 bg-white/80 backdrop-blur-md border-b border-gray-200 px-6 py-4 md:px-10">
           <div className="flex items-center gap-4">
             <button
               onClick={() => setMobileOpen(true)}
-              className="md:hidden text-gray-600 hover:text-black transition-colors"
+              className="xl:hidden text-gray-600 hover:text-black transition-colors"
               aria-label="Abrir menú de navegación"
             >
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

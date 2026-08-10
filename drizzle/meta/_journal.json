@@ -1,92 +1,27 @@
 {
-    "version":  "7",
-    "dialect":  "postgresql",
-    "entries":  [
-                    {
-                        "idx":  0,
-                        "version":  "7",
-                        "when":  1782618245065,
-                        "tag":  "0000_thin_catseye",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  1,
-                        "version":  "7",
-                        "when":  1782869125272,
-                        "tag":  "0001_odd_the_leader",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  2,
-                        "version":  "7",
-                        "when":  1782886450298,
-                        "tag":  "0002_amazing_meteorite",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  3,
-                        "version":  "7",
-                        "when":  1782963112679,
-                        "tag":  "0003_rare_cargill",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  4,
-                        "version":  "7",
-                        "when":  1782970000000,
-                        "tag":  "0004_keen_ordenes",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  5,
-                        "version":  "7",
-                        "when":  1782975000000,
-                        "tag":  "0005_seed_reference",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  6,
-                        "version":  "7",
-                        "when":  1783000000000,
-                        "tag":  "0006_seed_mesero",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  7,
-                        "version":  "7",
-                        "when":  1784000000000,
-                        "tag":  "0007_create_promociones_multimedia",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  8,
-                        "version":  "7",
-                        "when":  1784000000001,
-                        "tag":  "0008_create_promociones_detalles",
-                        "breakpoints":  true
-                    },
-                    {
-                        "idx":  9,
-                        "version":  "7",
-                        "when":  1785000000000,
-                        "tag":  "0009_seed_mesero_credenciales",
-                        "breakpoints":  true
-                    },
-                    {
-                        "tag":  "0010_add_item_status",
-                        "version":  "7",
-                        "breakpoints":  true,
-                        "dialect":  "postgresql",
-                        "when":  1783488515806,
-                        "idx":  10
-                    },
-                    {
-                        "tag":  "0011_add_tipo_categoria",
-                        "version":  "7",
-                        "breakpoints":  true,
-                        "dialect":  "postgresql",
-                        "when":  1784000000002,
-                        "idx":  11
-                    }
-                ]
+  "version": "7",
+  "dialect": "mysql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1784522560589,
+      "tag": "0000_reflective_mandroid",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1753680160000,
+      "tag": "0001_fix_correo_typo",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1786330099891,
+      "tag": "0002_windy_betty_ross",
+      "breakpoints": true
+    }
+  ]
 }

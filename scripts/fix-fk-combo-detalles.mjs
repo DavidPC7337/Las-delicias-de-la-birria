@@ -1,20 +1,23 @@
-import pg from "pg";
+import mysql from "mysql2/promise";
 import * as dotenv from "dotenv";
 
 dotenv.config({ path: ".env" });
-const client = new pg.Client({ connectionString: process.env.DATABASE_STRING });
-await client.connect();
+const connection = await mysql.createConnection(process.env.DATABASE_STRING);
 
-await client.query(`ALTER TABLE "combo_detalles" DROP CONSTRAINT IF EXISTS "combo_detalles_id_producto_productos_id_producto_fk"`);
-await client.query(`ALTER TABLE "combo_detalles" ADD CONSTRAINT "combo_detalles_id_producto_productos_id_producto_fk" FOREIGN KEY ("id_producto") REFERENCES "public"."productos"("id_producto") ON DELETE cascade`);
+await connection.query(`ALTER TABLE combo_detalles DROP FOREIGN KEY IF EXISTS combo_detalles_id_producto_productos_id_producto_fk`);
+await connection.query(`ALTER TABLE combo_detalles ADD CONSTRAINT combo_detalles_id_producto_productos_id_producto_fk FOREIGN KEY (id_producto) REFERENCES productos(id_producto) ON DELETE CASCADE`);
 
 console.log("OK");
 
-const { rows: result } = await client.query(`
-  SELECT conname, pg_get_constraintdef(oid) as def
-  FROM pg_constraint
-  WHERE conrelid = 'combo_detalles'::regclass AND contype = 'f'
+const [result] = await connection.query(`
+  SELECT
+    CONSTRAINT_NAME as conname,
+    CONCAT('FOREIGN KEY (', COLUMN_NAME, ') REFERENCES ', REFERENCED_TABLE_NAME, '(', REFERENCED_COLUMN_NAME, ')') as def
+  FROM information_schema.KEY_COLUMN_USAGE
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_NAME = 'combo_detalles'
+    AND REFERENCED_TABLE_NAME IS NOT NULL
 `);
 console.table(result);
 
-await client.end();
+await connection.end();

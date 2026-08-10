@@ -3,7 +3,11 @@ export const prerender = false;
 
 import AdminLayout from "../layouts/AdminLayout.astro";
 import CocinaPage from "../components/CocinaPage/CocinaPage";
+import ForcePasswordChange from "../components/ForcePasswordChange";
+
+const tab = Astro.url.searchParams.get("tab") ?? "pedidos";
 ---
 <AdminLayout title="Cocina" description="Panel de cocina - Las Delicias de la Birria">
-  <CocinaPage client:idle />
+  <CocinaPage client:idle initialTab={tab} />
+  <ForcePasswordChange client:idle />
 </AdminLayout>

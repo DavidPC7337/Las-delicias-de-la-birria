@@ -5,7 +5,7 @@ import {
   clientResponseSchema,
   clientDbSchema,
 } from "../schemas/clientSchema";
-import { z } from "astro/zod";
+import { z } from "zod";
 
 export type CreateClient = z.infer<typeof createClientSchema>;
 export type UpdateClient = z.infer<typeof updateClientSchema>;

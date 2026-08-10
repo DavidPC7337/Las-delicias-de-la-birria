@@ -1,8 +1,9 @@
-import { neon } from "@neondatabase/serverless";
-import { drizzle } from "drizzle-orm/neon-http";
+import { drizzle } from "drizzle-orm/mysql2";
+import mysql from "mysql2/promise";
 import * as schema from "./schemas/index";
 import * as relations from "./relations";
 import { config } from "dotenv";
+import "../lib/processGuard";
 
 config({ path: ".env" });
 
@@ -12,11 +13,33 @@ if (!connectionString) {
   throw new Error("La variable de entorno de la base de datos no está definida.");
 }
 
-const client = neon(connectionString);
+const poolKey = "__lasDeliciasDbPool";
+const g = globalThis as unknown as Record<string, unknown>;
 
-export const db = drizzle(client, {
+if (!g[poolKey]) {
+  const pool = mysql.createPool(connectionString, {
+    connectionLimit: 2,
+    maxIdle: 1,
+    idleTimeout: 60000,
+    waitForConnections: true,
+    queueLimit: 20,
+    enableKeepAlive: true,
+    keepAliveInitialDelay: 0,
+  });
+
+  pool.on("error", (err) => {
+    console.error("[db] Pool error:", err?.message ?? err);
+  });
+
+  g[poolKey] = pool;
+}
+
+const pool = g[poolKey] as mysql.Pool;
+
+export const db = drizzle(pool, {
   schema: {
     ...schema,
     ...relations,
   },
+  mode: "planetscale",
 });

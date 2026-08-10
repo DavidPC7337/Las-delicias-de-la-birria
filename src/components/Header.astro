@@ -80,7 +80,7 @@ document.addEventListener('astro:page-load', () => {
         const badges = document.querySelectorAll('.cart-count-badge')
         try {
             const cart = JSON.parse(localStorage.getItem('las-delicias-cart') || '[]')
-            const count = cart.reduce((sum, item) => sum + (item.quantity || 0), 0)
+            const count = cart.reduce((sum: any, item: any) => sum + (item.quantity || 0), 0)
             badges.forEach(el => { el.textContent = count })
         } catch {}
     }
@@ -156,8 +156,8 @@ document.addEventListener('astro:page-load', () => {
             document.getElementById("header-cart-btn")?.classList.add("hidden")
             document.getElementById("header-cart-btn-mobile")?.classList.add("hidden")
             document.getElementById("header-divider")?.classList.add("hidden")
-            if (profileLink) profileLink.href = user?.rol === "Mesero" ? "/waiter" : "/cocina"
-            if (profileLinkMobile) profileLinkMobile.href = user?.rol === "Mesero" ? "/waiter" : "/cocina"
+            if (profileLink) profileLink.href = user?.rol === "Mesero" ? "/waiter?tab=perfil" : "/cocina?tab=perfil"
+            if (profileLinkMobile) profileLinkMobile.href = user?.rol === "Mesero" ? "/waiter?tab=perfil" : "/cocina?tab=perfil"
         }
 
         if (authLink) {

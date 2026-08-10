@@ -34,26 +34,22 @@ export const insertSucursal = async (data: {
   createUserId: number;
   updateUserId: number;
 }) => {
-  const [sucursal] = await db.insert(sucursales).values(data).returning();
-
+  const [result] = await db.insert(sucursales).values(data).$returningId();
+  const [sucursal] = await db.select().from(sucursales).where(eq(sucursales.idSucursal, result.idSucursal));
   return sucursal;
 };
 
 export const updateSucursalById = async (id: number, data: Record<string, unknown>) => {
-  const [updated] = await db
+  await db
     .update(sucursales)
     .set(data)
-    .where(eq(sucursales.idSucursal, id))
-    .returning();
-
+    .where(eq(sucursales.idSucursal, id));
+  const [updated] = await db.select().from(sucursales).where(eq(sucursales.idSucursal, id));
   return updated ?? null;
 };
 
 export const deleteSucursalById = async (id: number) => {
-  const [deleted] = await db
+  await db
     .delete(sucursales)
-    .where(eq(sucursales.idSucursal, id))
-    .returning();
-
-  return deleted ?? null;
+    .where(eq(sucursales.idSucursal, id));
 };

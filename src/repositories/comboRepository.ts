@@ -22,23 +22,25 @@ export const insertCombo = async (data: {
   createUserId: number;
   updateUserId: number;
 }) => {
-  const [combo] = await db.insert(combos).values(data).returning();
+  const [result] = await db.insert(combos).values({
+    ...data,
+    vigenciaHasta: data.vigenciaHasta ? new Date(data.vigenciaHasta) : null,
+  }).$returningId();
+  const [combo] = await db.select().from(combos).where(eq(combos.idCombo, result.idCombo));
   return combo;
 };
 
 export const updateComboById = async (id: number, data: Record<string, unknown>) => {
-  const [updated] = await db
+  await db
     .update(combos)
     .set(data)
-    .where(eq(combos.idCombo, id))
-    .returning();
+    .where(eq(combos.idCombo, id));
+  const [updated] = await db.select().from(combos).where(eq(combos.idCombo, id));
   return updated;
 };
 
 export const deleteComboById = async (id: number) => {
-  const [deleted] = await db
+  await db
     .delete(combos)
-    .where(eq(combos.idCombo, id))
-    .returning();
-  return deleted;
+    .where(eq(combos.idCombo, id));
 };

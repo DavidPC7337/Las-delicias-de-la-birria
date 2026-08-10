@@ -79,6 +79,7 @@ const guestItemDetalleSchema = z.object({
   idCombo: z.number().int().positive().optional().nullable(),
   nombreProducto: z.string().optional(),
   cantidad: z.number().int().positive(),
+  toppings: z.array(guestItemToppingSchema).optional(),
 });
 
 const guestItemSchema = z.object({
@@ -95,6 +96,7 @@ const guestItemSchema = z.object({
 export const guestOrderSchema = z.object({
   items: z.array(guestItemSchema).min(1, "Debe agregar al menos un producto"),
   tipoEntrega: z.string().default("A Domicilio"),
+  idSucursal: z.number().int().positive().default(1),
   nombre: z.string().min(1, "El nombre es requerido").max(100),
   telefono: z.string().min(10, "El teléfono debe tener al menos 10 dígitos").max(15),
   direccion: guestDireccionSchema,

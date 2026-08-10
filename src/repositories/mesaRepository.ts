@@ -15,10 +15,8 @@ export const findMesaById = async (id: number) => {
 };
 
 export const updateMesaEstado = async (id: number, estado: string) => {
-  const [updated] = await db
+  await db
     .update(mesas)
     .set({ estado })
-    .where(eq(mesas.idMesa, id))
-    .returning();
-  return updated ?? null;
+    .where(eq(mesas.idMesa, id));
 };

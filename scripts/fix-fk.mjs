@@ -1,29 +1,28 @@
-import pg from "pg";
+import mysql from "mysql2/promise";
 import * as dotenv from "dotenv";
 
 dotenv.config({ path: ".env" });
-const client = new pg.Client({ connectionString: process.env.DATABASE_STRING });
-await client.connect();
+const connection = await mysql.createConnection(process.env.DATABASE_STRING);
 
 const queries = [
-  { sql: `ALTER TABLE "detalle_ordenes" DROP CONSTRAINT IF EXISTS "detalle_ordenes_id_producto_productos_id_producto_fk"` },
-  { sql: `ALTER TABLE "detalle_ordenes" ADD CONSTRAINT "detalle_ordenes_id_producto_productos_id_producto_fk" FOREIGN KEY ("id_producto") REFERENCES "public"."productos"("id_producto") ON DELETE set null ON UPDATE no action` },
-  { sql: `ALTER TABLE "detalle_ordenes" DROP CONSTRAINT IF EXISTS "detalle_ordenes_id_combo_combos_id_combo_fk"` },
-  { sql: `ALTER TABLE "detalle_ordenes" ADD CONSTRAINT "detalle_ordenes_id_combo_combos_id_combo_fk" FOREIGN KEY ("id_combo") REFERENCES "public"."combos"("id_combo") ON DELETE set null ON UPDATE no action` },
-  { sql: `ALTER TABLE "detalle_ordenes" DROP CONSTRAINT IF EXISTS "detalle_ordenes_id_topping_toppings_id_topping_fk"` },
-  { sql: `ALTER TABLE "detalle_ordenes" ADD CONSTRAINT "detalle_ordenes_id_topping_toppings_id_topping_fk" FOREIGN KEY ("id_topping") REFERENCES "public"."toppings"("id_topping") ON DELETE set null ON UPDATE no action` },
-  { sql: `ALTER TABLE "promociones_detalles" DROP CONSTRAINT IF EXISTS "promociones_detalles_id_producto_fkey"` },
-  { sql: `ALTER TABLE "promociones_detalles" ADD CONSTRAINT "promociones_detalles_id_producto_fkey" FOREIGN KEY ("id_producto") REFERENCES "public"."productos"("id_producto") ON DELETE set null` },
-  { sql: `ALTER TABLE "promociones_detalles" DROP CONSTRAINT IF EXISTS "promociones_detalles_id_combo_fkey"` },
-  { sql: `ALTER TABLE "promociones_detalles" ADD CONSTRAINT "promociones_detalles_id_combo_fkey" FOREIGN KEY ("id_combo") REFERENCES "public"."combos"("id_combo") ON DELETE set null` },
-  { sql: `ALTER TABLE "ordenes" DROP CONSTRAINT IF EXISTS "ordenes_id_promocion_promociones_id_promocion_fk"` },
-  { sql: `ALTER TABLE "ordenes" ADD CONSTRAINT "ordenes_id_promocion_promociones_id_promocion_fk" FOREIGN KEY ("id_promocion") REFERENCES "public"."promociones"("id_promocion") ON DELETE set null ON UPDATE no action` },
+  { sql: `ALTER TABLE detalle_ordenes DROP FOREIGN KEY IF EXISTS detalle_ordenes_id_producto_productos_id_producto_fk` },
+  { sql: `ALTER TABLE detalle_ordenes ADD CONSTRAINT detalle_ordenes_id_producto_productos_id_producto_fk FOREIGN KEY (id_producto) REFERENCES productos(id_producto) ON DELETE SET NULL ON UPDATE NO ACTION` },
+  { sql: `ALTER TABLE detalle_ordenes DROP FOREIGN KEY IF EXISTS detalle_ordenes_id_combo_combos_id_combo_fk` },
+  { sql: `ALTER TABLE detalle_ordenes ADD CONSTRAINT detalle_ordenes_id_combo_combos_id_combo_fk FOREIGN KEY (id_combo) REFERENCES combos(id_combo) ON DELETE SET NULL ON UPDATE NO ACTION` },
+  { sql: `ALTER TABLE detalle_ordenes DROP FOREIGN KEY IF EXISTS detalle_ordenes_id_topping_toppings_id_topping_fk` },
+  { sql: `ALTER TABLE detalle_ordenes ADD CONSTRAINT detalle_ordenes_id_topping_toppings_id_topping_fk FOREIGN KEY (id_topping) REFERENCES toppings(id_topping) ON DELETE SET NULL ON UPDATE NO ACTION` },
+  { sql: `ALTER TABLE promociones_detalles DROP FOREIGN KEY IF EXISTS promociones_detalles_id_producto_fkey` },
+  { sql: `ALTER TABLE promociones_detalles ADD CONSTRAINT promociones_detalles_id_producto_fkey FOREIGN KEY (id_producto) REFERENCES productos(id_producto) ON DELETE SET NULL` },
+  { sql: `ALTER TABLE promociones_detalles DROP FOREIGN KEY IF EXISTS promociones_detalles_id_combo_fkey` },
+  { sql: `ALTER TABLE promociones_detalles ADD CONSTRAINT promociones_detalles_id_combo_fkey FOREIGN KEY (id_combo) REFERENCES combos(id_combo) ON DELETE SET NULL` },
+  { sql: `ALTER TABLE ordenes DROP FOREIGN KEY IF EXISTS ordenes_id_promocion_promociones_id_promocion_fk` },
+  { sql: `ALTER TABLE ordenes ADD CONSTRAINT ordenes_id_promocion_promociones_id_promocion_fk FOREIGN KEY (id_promocion) REFERENCES promociones(id_promocion) ON DELETE SET NULL ON UPDATE NO ACTION` },
 ];
 
 for (let i = 0; i < queries.length; i++) {
   try {
     console.log(`[${i + 1}/${queries.length}] Ejecutando...`);
-    await client.query(queries[i].sql);
+    await connection.query(queries[i].sql);
     console.log("  OK");
   } catch (e) {
     console.error(`  ERROR:`, e.message || e);
@@ -31,20 +30,19 @@ for (let i = 0; i < queries.length; i++) {
 }
 
 console.log("\n=== Constraint resultantes ===");
-const { rows: result } = await client.query(`
-  SELECT conname, pg_get_constraintdef(oid) as def
-  FROM pg_constraint
-  WHERE conrelid IN (
-    'detalle_ordenes'::regclass,
-    'promociones_detalles'::regclass,
-    'ordenes'::regclass
-  )
-  AND contype = 'f'
-  ORDER BY conrelid::regclass::text, conname
+const [result] = await connection.query(`
+  SELECT
+    CONSTRAINT_NAME as conname,
+    CONCAT('FOREIGN KEY (', COLUMN_NAME, ') REFERENCES ', REFERENCED_TABLE_NAME, '(', REFERENCED_COLUMN_NAME, ')') as def
+  FROM information_schema.KEY_COLUMN_USAGE
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_NAME IN ('detalle_ordenes', 'promociones_detalles', 'ordenes')
+    AND REFERENCED_TABLE_NAME IS NOT NULL
+  ORDER BY TABLE_NAME, CONSTRAINT_NAME
 `);
 
 for (const row of result) {
   console.log(`  ${row.conname}: ${row.def}`);
 }
 
-await client.end();
+await connection.end();

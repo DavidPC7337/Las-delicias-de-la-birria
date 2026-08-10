@@ -6,6 +6,7 @@ export type ComboDetalleDTO = {
   idProducto: number;
   nombreProducto: string;
   cantidad: number;
+  precioProducto: number;
   toppingGroups?: {
     idGrupo: number;
     nombre: string;

@@ -55,14 +55,14 @@ export default function Sidebar({
 
   const overlay = (
     <div
-      className={`fixed inset-0 bg-black/40 z-30 md:hidden transition-opacity duration-300 ${mobileOpen ? "opacity-100" : "opacity-0 pointer-events-none"}`}
+      className={`fixed inset-0 bg-black/40 z-30 xl:hidden transition-opacity duration-300 ${mobileOpen ? "opacity-100" : "opacity-0 pointer-events-none"}`}
       onClick={onToggle}
     />
   );
 
   const sidebar = (
     <aside
-      className={`fixed top-0 left-0 h-full w-64 bg-white border-r border-gray-200 z-40 flex flex-col transition-transform duration-300 md:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}
+      className={`fixed top-0 left-0 h-full w-64 bg-white border-r border-gray-200 z-40 flex flex-col transition-transform duration-300 xl:translate-x-0 ${mobileOpen ? "translate-x-0" : "-translate-x-full"}`}
     >
       <div className="px-6 py-6 border-b border-gray-100">
         <div className="flex items-center gap-3">

@@ -13,6 +13,19 @@ type Client = {
   createDate: string;
 };
 
+type ClientAddress = {
+  idDireccion: number;
+  aliasDireccion: string | null;
+  calle: string;
+  numeroExterior: string;
+  numeroInterior: string | null;
+  colonia: string;
+  codigoPostal: string;
+  referencias: string | null;
+  urlMaps: string | null;
+  esPrincipal: boolean;
+};
+
 export default function Clientes() {
   const [search, setSearch] = useState("");
   const [clients, setClients] = useState<Client[]>([]);
@@ -20,6 +33,42 @@ export default function Clientes() {
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [confirmClient, setConfirmClient] = useState<Client | null>(null);
   const [updating, setUpdating] = useState(false);
+  const [addressLoading, setAddressLoading] = useState(false);
+  const [mainAddress, setMainAddress] = useState<ClientAddress | null>(null);
+
+  useEffect(() => {
+    if (!selectedClient) {
+      setMainAddress(null);
+      return;
+    }
+
+    let cancelled = false;
+    setAddressLoading(true);
+    setMainAddress(null);
+
+    const fetchAddress = async () => {
+      try {
+        const res = await fetch(`/api/clients/${selectedClient.id}/address`, {
+          credentials: "include",
+        });
+        const json = await res.json();
+        if (!cancelled && json.success && Array.isArray(json.data)) {
+          const principal =
+            json.data.find((d: ClientAddress) => d.esPrincipal) ?? json.data[0] ?? null;
+          setMainAddress(principal);
+        }
+      } catch {
+        console.error("Error al obtener la dirección del cliente");
+      } finally {
+        if (!cancelled) setAddressLoading(false);
+      }
+    };
+
+    fetchAddress();
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedClient]);
 
   useEffect(() => {
     const fetchClients = async () => {
@@ -230,6 +279,57 @@ export default function Clientes() {
                         day: "numeric",
                       })}
                     </p>
+                  </div>
+
+                  <div className="p-4 bg-gray-50 rounded-2xl">
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Dirección Principal</p>
+                      {mainAddress && (
+                        <span className="text-[10px] bg-brand-red text-white px-2 py-0.5 rounded-full font-bold">
+                          Principal
+                        </span>
+                      )}
+                    </div>
+                    {addressLoading ? (
+                      <div className="flex items-center gap-2 py-1">
+                        <svg className="animate-spin w-4 h-4 text-brand-red" fill="none" viewBox="0 0 24 24">
+                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                        </svg>
+                        <p className="text-sm text-gray-400 font-semibold">Cargando dirección...</p>
+                      </div>
+                    ) : mainAddress ? (
+                      <div className="space-y-1">
+                        {mainAddress.aliasDireccion && (
+                          <p className="text-xs font-black uppercase text-brand-red">{mainAddress.aliasDireccion}</p>
+                        )}
+                        <p className="text-sm font-bold text-black break-words">
+                          {mainAddress.calle} {mainAddress.numeroExterior}
+                          {mainAddress.numeroInterior && ` Int. ${mainAddress.numeroInterior}`}
+                        </p>
+                        <p className="text-sm font-semibold text-gray-500 break-words">
+                          {mainAddress.colonia}, C.P. {mainAddress.codigoPostal}
+                        </p>
+                        {mainAddress.referencias && (
+                          <p className="text-xs text-gray-500 break-words">{mainAddress.referencias}</p>
+                        )}
+                        {mainAddress.urlMaps && (
+                          <a
+                            href={mainAddress.urlMaps}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1 text-xs font-bold text-brand-red hover:underline"
+                          >
+                            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke-width={1.8} stroke="currentColor">
+                              <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1112 0c0 4.314-6 10-6 10zm0-8a2 2 0 100-4 2 2 0 000 4z" />
+                            </svg>
+                            Ver en Google Maps
+                          </a>
+                        )}
+                      </div>
+                    ) : (
+                      <p className="text-sm text-gray-400 font-semibold">Sin dirección registrada</p>
+                    )}
                   </div>
                 </div>
               </div>

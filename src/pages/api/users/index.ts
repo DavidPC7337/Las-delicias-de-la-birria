@@ -4,6 +4,7 @@ import { getUsers, createUser } from "../../../services/usersServices";
 import { createUserSchema } from "../../../schemas/userSchema";
 import { successResponse, errorResponse } from "../../../lib/safeResponse";
 import { toUserDTO } from "../../../mappers/user.mapper";
+import { findUserByEmail } from "../../../repositories/userRepository";
 import { authMiddleware } from "../../../middlewares/authMiddleware";
 import { roleMiddleware } from "../../../middlewares/rolMiddleware";
 
@@ -54,15 +55,29 @@ export const POST: APIRoute = async ({ request }) => {
     );
   }
 
-  const user = await createUser(result.data);
+  const existing = await findUserByEmail(result.data.correo);
+  if (existing) {
+    return new Response(JSON.stringify(errorResponse("EMAIL_EXISTS")), {
+      status: 409,
+    });
+  }
 
-  if (!user) {
+  try {
+    const user = await createUser(result.data);
+
+    if (!user) {
+      return new Response(JSON.stringify(errorResponse("USER_CREATION_FAILED")), {
+        status: 500,
+      });
+    }
+
+    const dto = toUserDTO(user);
+
+    return new Response(JSON.stringify(successResponse(dto)), { status: 201 });
+  } catch (err) {
+    console.error("Error al crear usuario:", err);
     return new Response(JSON.stringify(errorResponse("USER_CREATION_FAILED")), {
       status: 500,
     });
   }
-
-  const dto = toUserDTO(user);
-
-  return new Response(JSON.stringify(successResponse(dto)), { status: 201 });
 };

@@ -1,33 +1,20 @@
 import {
-  pgTable,
-  serial,
+  mysqlTable,
+  int,
   varchar,
   timestamp,
-  integer,
-  bigserial,
-} from "drizzle-orm/pg-core";
+  bigint,
+} from "drizzle-orm/mysql-core";
 import { usuarios } from "./usuarios";
 
-export const categorias = pgTable("categorias", {
-  idCategoria: serial("id_categoria").primaryKey(),
-
+export const categorias = mysqlTable("categorias", {
+  idCategoria: int("id_categoria").primaryKey().autoincrement(),
   nombre: varchar("nombre", { length: 100 }).notNull().unique(),
-
   descripcion: varchar("descripcion", { length: 255 }),
-
   tipoCategoria: varchar("tipo_categoria", { length: 10 }).notNull().default("comida"),
-
   createDate: timestamp("create_date").defaultNow().notNull(),
-
-  createUserId: integer("create_user_id")
-    .references(() => usuarios.idUsuario)
-    .notNull(),
-
+  createUserId: int("create_user_id").references(() => usuarios.idUsuario).notNull(),
   updateDate: timestamp("update_date").defaultNow().notNull(),
-
-  updateUserId: integer("update_user_id")
-    .references(() => usuarios.idUsuario)
-    .notNull(),
-
-  rowId: bigserial("row_id", { mode: "bigint" }).notNull(),
+  updateUserId: int("update_user_id").references(() => usuarios.idUsuario).notNull(),
+  rowId: bigint("row_id", { mode: "bigint" }),
 });

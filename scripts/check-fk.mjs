@@ -1,21 +1,20 @@
-import pg from "pg";
+import mysql from "mysql2/promise";
 import * as dotenv from "dotenv";
 
 dotenv.config({ path: ".env" });
-const client = new pg.Client({ connectionString: process.env.DATABASE_STRING });
-await client.connect();
+const connection = await mysql.createConnection(process.env.DATABASE_STRING);
 
-const { rows: result } = await client.query(`
-  SELECT conname, pg_get_constraintdef(oid) as def
-  FROM pg_constraint
-  WHERE conrelid IN (
-    'detalle_ordenes'::regclass,
-    'promociones_detalles'::regclass,
-    'ordenes'::regclass
-  )
-  AND contype = 'f'
-  ORDER BY conrelid::regclass::text, conname
+const [result] = await connection.query(`
+  SELECT
+    CONSTRAINT_NAME as conname,
+    CONCAT('FOREIGN KEY (', COLUMN_NAME, ') REFERENCES ', REFERENCED_TABLE_NAME, '(', REFERENCED_COLUMN_NAME, ')',
+      ON_UPDATE_RESTRICT, ON_DELETE_RESTRICT) as def
+  FROM information_schema.KEY_COLUMN_USAGE
+  WHERE TABLE_SCHEMA = DATABASE()
+    AND TABLE_NAME IN ('detalle_ordenes', 'promociones_detalles', 'ordenes')
+    AND REFERENCED_TABLE_NAME IS NOT NULL
+  ORDER BY TABLE_NAME, CONSTRAINT_NAME
 `);
 console.table(result);
 
-await client.end();
+await connection.end();

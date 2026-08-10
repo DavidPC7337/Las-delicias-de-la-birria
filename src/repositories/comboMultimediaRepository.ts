@@ -20,8 +20,7 @@ export const insertComboMultimedia = async (data: {
   createUserId: number;
   updateUserId: number;
 }) => {
-  const [result] = await db.insert(comboMultimedia).values(data).returning();
-  return result;
+  await db.insert(comboMultimedia).values(data);
 };
 
 export const deleteMultimediaByComboId = async (comboId: number) => {
@@ -37,10 +36,8 @@ export const deleteMultimediaById = async (id: number) => {
 };
 
 export const setPrincipalMultimedia = async (id: number) => {
-  const [result] = await db
+  await db
     .update(comboMultimedia)
     .set({ esPrincipal: true })
-    .where(eq(comboMultimedia.idComboMultimedia, id))
-    .returning();
-  return result;
+    .where(eq(comboMultimedia.idComboMultimedia, id));
 };

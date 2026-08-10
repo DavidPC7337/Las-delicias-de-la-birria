@@ -4,4 +4,5 @@ export type UserDTO = {
   correo: string;
   rol: string;
   estaActivo: boolean;
+  debeCambiarContrasena: boolean;
 };

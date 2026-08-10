@@ -6,7 +6,7 @@ dotenv.config({ path: ".env" });
 export default defineConfig({
   schema: "./src/db/schemas/**.ts",
   out: "./drizzle",
-  dialect: "postgresql",
+  dialect: "mysql",
   dbCredentials: {
     url: process.env.DATABASE_STRING!,
   },

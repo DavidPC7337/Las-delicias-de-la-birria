@@ -2,6 +2,7 @@
 import Header from "../components/Header.astro"
 import Footer from "../components/Footer.astro"
 import CartDrawer from "../components/CartSection/CartDrawer.astro"
+import WhatsAppFloat from "../components/WhatsAppFloat.astro"
 import { ClientRouter } from "astro:transitions";
 
 type LayoutProps = {
@@ -11,7 +12,7 @@ type LayoutProps = {
     preloadHero?: string
 }
 
-const { title, description, image, preloadHero } = Astro.props
+const { title, description, image, preloadHero, footerClass } = Astro.props
 --- 
 
 <!DOCTYPE html>
@@ -23,6 +24,9 @@ const { title, description, image, preloadHero } = Astro.props
     <meta name="theme-color" content="#dc2626" />
     <meta name="color-scheme" content="light" />
     <title>{title}</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/webp" href="/logo-favicon.webp" />
 
     <!-- Open Graph / Social -->
     <meta property="og:type" content="website" />
@@ -54,23 +58,30 @@ const { title, description, image, preloadHero } = Astro.props
       name: "Las Delicias de la Birria",
       description: "Auténtica birria mexicana desde 1985. Tacos, tortas, quesabirrias y más.",
       url: "https://lasdeliciasdelabirria.com",
-      telephone: "+525611153866",
+      telephone: "+525522065525",
+      email: "lasdeliciasdelabirria@gmail.com",
       servesCuisine: "Mexican",
       foundingDate: "1985",
       address: {
         "@type": "PostalAddress",
-        streetAddress: "Calle 26 #103",
+        streetAddress: "Av. Cuarta Avenida esquina con Av. Nezahualcóyotl, Col. Tamaulipas",
         addressLocality: "Nezahualcóyotl",
         addressRegion: "Estado de México",
+        postalCode: "57300",
         addressCountry: "MX",
       },
       openingHoursSpecification: [
         {
           "@type": "OpeningHoursSpecification",
-          dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+          dayOfWeek: ["Friday", "Saturday", "Sunday"],
           opens: "09:00",
-          closes: "21:00",
+          closes: "17:00",
         },
+      ],
+      sameAs: [
+        "https://www.facebook.com/lasdelicias.delabirria",
+        "https://www.instagram.com/lasdeliciasdelabirria",
+        "https://www.tiktok.com/@lasdeliciasdelabirria",
       ],
       image: image ?? undefined,
     })} />
@@ -81,7 +92,8 @@ const { title, description, image, preloadHero } = Astro.props
         <Header/>
             <slot/>
         <CartDrawer/>
-        <Footer/>
+        <WhatsAppFloat/>
+        <Footer class={footerClass}/>
     </main>
 </body>
 </html>

@@ -91,13 +91,10 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
       <p class="text-xs text-gray-500 font-semibold mb-6">
         Te enviaremos el detalle a tu WhatsApp para confirmación.
       </p>
-      <a id="guest-whatsapp-btn" href="#" target="_blank" class="w-full py-3.5 rounded-xl bg-emerald-500 text-sm font-black uppercase text-white hover:bg-emerald-600 transition-colors shadow-lg shadow-emerald-500/20 cursor-pointer inline-flex items-center justify-center gap-2 mb-3">
+      <a id="guest-whatsapp-btn" href="#" target="_blank" class="w-full py-3.5 rounded-xl bg-emerald-500 text-sm font-black uppercase text-white hover:bg-emerald-600 transition-colors shadow-lg shadow-emerald-500/20 cursor-pointer inline-flex items-center justify-center gap-2">
         <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
         Enviar detalle a WhatsApp
       </a>
-      <button id="guest-success-close" class="w-full py-3 rounded-xl border-2 border-gray-200 text-sm font-black uppercase text-gray-600 hover:bg-gray-50 transition-colors cursor-pointer">
-        Cerrar
-      </button>
     </div>
   </div>
 </div>
@@ -371,7 +368,6 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
     const guestConfirmBtn = document.getElementById('guest-confirm-btn')
     const guestSuccess = document.getElementById('guest-success')
     const guestWhatsappBtn = document.getElementById('guest-whatsapp-btn')
-    const guestSuccessClose = document.getElementById('guest-success-close')
     const confirmOrderBtn = document.getElementById('confirm-order-btn')
     const addressModal = document.getElementById('address-modal')
     const addressList = document.getElementById('address-list')
@@ -656,10 +652,29 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
       const idDireccion = opts.idDireccion || null
 
       let idPromocion = null
-      const detalles = cart.map(item => {
+      const detalles = cart.flatMap(item => {
         if (item.isPromo) {
           idPromocion = Number(item.id)
-          return {
+          if (item.detalles && item.detalles.length > 0) {
+            const promoPrice = Number(item.price) || 0
+            const totalIndiv = item.detalles.reduce((s, d) => s + (Number(d.precioProducto) || 0) * (Number(d.cantidad) || 1), 0)
+            return item.detalles.map(d => {
+              const qty = Number(d.cantidad) || 1
+              const distPrice = totalIndiv > 0 ? Math.round((promoPrice * ((Number(d.precioProducto) || 0) * qty / totalIndiv)) * 100) / 100 : Math.round((promoPrice / item.detalles.length) * 100) / 100
+              return {
+                idProducto: d.idProducto || null,
+                idCombo: d.idCombo || null,
+                cantidad: qty,
+                precioUnitario: distPrice,
+                toppings: (d.toppings || []).map(t => ({
+                  idTopping: Number(t.idTopping),
+                  cantidad: 1,
+                  precioUnitario: Number(t.precioExtra) || 0,
+                })),
+              }
+            })
+          }
+          return [{
             idProducto: null,
             idCombo: null,
             cantidad: Number(item.quantity) || 1,
@@ -669,11 +684,43 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
               cantidad: 1,
               precioUnitario: Number(t.precioExtra) || 0,
             })),
-          }
+          }]
         }
-        return {
-          idProducto: item.isCombo ? null : (Number(item.id) || null),
-          idCombo: item.isCombo ? (Number(item.id) || null) : null,
+        if (item.isCombo) {
+          if (item.detalles && item.detalles.length > 0) {
+            const bundlePrice = Number(item.price) || 0
+            const totalIndiv = item.detalles.reduce((s, d) => s + (Number(d.precioProducto) || 0) * (Number(d.cantidad) || 1), 0)
+            return item.detalles.map(d => {
+              const qty = Number(d.cantidad) || 1
+              const distPrice = totalIndiv > 0 ? Math.round((bundlePrice * ((Number(d.precioProducto) || 0) * qty / totalIndiv)) * 100) / 100 : Math.round((bundlePrice / item.detalles.length) * 100) / 100
+              return {
+                idProducto: d.idProducto || null,
+                idCombo: null,
+                cantidad: qty,
+                precioUnitario: distPrice,
+                toppings: (d.toppings || []).map(t => ({
+                  idTopping: Number(t.idTopping),
+                  cantidad: 1,
+                  precioUnitario: Number(t.precioExtra) || 0,
+                })),
+              }
+            })
+          }
+          return [{
+            idProducto: null,
+            idCombo: Number(item.id) || null,
+            cantidad: Number(item.quantity) || 1,
+            precioUnitario: Number(item.price) || 0,
+            toppings: (item.selectedToppings || []).map(t => ({
+              idTopping: Number(t.idTopping),
+              cantidad: 1,
+              precioUnitario: Number(t.precioExtra) || 0,
+            })),
+          }]
+        }
+        return [{
+          idProducto: Number(item.id) || null,
+          idCombo: null,
           cantidad: Number(item.quantity) || 1,
           precioUnitario: Number(item.price) || 0,
           toppings: (item.selectedToppings || []).map(t => ({
@@ -681,7 +728,7 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
             cantidad: 1,
             precioUnitario: Number(t.precioExtra) || 0,
           })),
-        }
+        }]
       })
 
       const body: {
@@ -766,7 +813,14 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
       }
     }
 
-    const formatWhatsAppMessage = (order) => {
+    const paymentLabel = (metodo) => {
+      if (metodo === 'efectivo') return 'Efectivo 💵'
+      if (metodo === 'transferencia') return 'Transferencia 🏦'
+      if (metodo === 'tarjeta') return 'Tarjeta 💳'
+      return ''
+    }
+
+    const formatWhatsAppMessage = (order, metodo) => {
       const items = order.detalles.map(d => {
         const base = `▸ ${d.cantidad}x ${d.nombreProducto ?? d.nombreCombo} — $${parseFloat(d.subtotal).toFixed(2)}`
         const toppings = d.toppings.map(t =>
@@ -781,6 +835,11 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
 
       const discountText = parseFloat(order.descuento) > 0
         ? `🏷️ Descuento: -$${parseFloat(order.descuento).toFixed(2)}\n`
+        : ''
+
+      const metodoLabel = paymentLabel(metodo)
+      const metodoText = metodoLabel
+        ? `💳 *Método de pago:* ${metodoLabel}\n`
         : ''
 
       const now = new Date()
@@ -802,6 +861,7 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
         `💰 SUBTOTAL: $${parseFloat(order.subtotal).toFixed(2)}\n` +
         discountText +
         `💵 TOTAL: $${parseFloat(order.total).toFixed(2)}\n` +
+        metodoText +
         `┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄\n\n` +
         `📞 Confirmar pedido`
       )
@@ -816,6 +876,16 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
         ...t,
         idTopping: Number(t.idTopping) || 0,
         precioExtra: Number(t.precioExtra) || 0,
+      })),
+      detalles: (item.detalles || []).map(d => ({
+        ...d,
+        cantidad: Number(d.cantidad) || 1,
+        precioProducto: Number(d.precioProducto) || 0,
+        toppings: (d.toppings || []).map(t => ({
+          ...t,
+          idTopping: Number(t.idTopping) || 0,
+          precioExtra: Number(t.precioExtra) || 0,
+        })),
       })),
     })
 
@@ -880,6 +950,7 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
         const guestBody = {
           items: cart.map(normalizeCartItem),
           tipoEntrega: 'Domicilio',
+          idSucursal: Number(localStorage.getItem('las-delicias-sucursal')) || 1,
           nombre: name,
           telefono: phone,
           direccion: {
@@ -943,7 +1014,7 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
       if (payWhatsapp) payWhatsapp.textContent = info?.whatsappPhone || ''
       const waPhone = info?.whatsappPhone || ''
       if (guestWhatsappBtn && pendingPaymentOrder) {
-        const message = formatWhatsAppMessage(pendingPaymentOrder)
+        const message = formatWhatsAppMessage(pendingPaymentOrder, selectedMetodo)
         guestWhatsappBtn.href = `https://wa.me/${waPhone}?text=${message}`
       }
 
@@ -1068,6 +1139,13 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
           return
         }
 
+        const updatedOrder = json.data
+        const waPhone = paymentInfoCache?.whatsappPhone || ''
+        if (guestWhatsappBtn && updatedOrder) {
+          const message = formatWhatsAppMessage(updatedOrder, selectedMetodo)
+          guestWhatsappBtn.href = `https://wa.me/${waPhone}?text=${message}`
+        }
+
         hidePaymentModal()
 
         const icon = paySuccessIcon
@@ -1135,7 +1213,7 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
     guestContinueBtn?.addEventListener('click', handleGuestContinue)
     guestConfirmBtn?.addEventListener('click', handleGuestConfirm)
     guestCloseBtn?.addEventListener('click', hideGuestModal)
-    guestSuccessClose?.addEventListener('click', () => {
+    guestWhatsappBtn?.addEventListener('click', () => {
       hideGuestModal()
       close()
     })

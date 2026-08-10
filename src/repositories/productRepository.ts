@@ -47,26 +47,25 @@ export const insertProduct = async (data: {
   createUserId: number;
   updateUserId: number;
 }) => {
-  const [product] = await db.insert(productos).values(data).returning();
-
+  const [result] = await db.insert(productos).values({
+    ...data,
+    vigenciaHasta: data.vigenciaHasta ? new Date(data.vigenciaHasta) : null,
+  }).$returningId();
+  const [product] = await db.select().from(productos).where(eq(productos.idProducto, result.idProducto));
   return product;
 };
 
 export const updateProductById = async (id: number, data: Record<string, unknown>) => {
-  const [updated] = await db
+  await db
     .update(productos)
     .set(data)
-    .where(eq(productos.idProducto, id))
-    .returning();
-
+    .where(eq(productos.idProducto, id));
+  const [updated] = await db.select().from(productos).where(eq(productos.idProducto, id));
   return updated;
 };
 
 export const deleteProductById = async (id: number) => {
-  const [deleted] = await db
+  await db
     .delete(productos)
-    .where(eq(productos.idProducto, id))
-    .returning();
-
-  return deleted;
+    .where(eq(productos.idProducto, id));
 };

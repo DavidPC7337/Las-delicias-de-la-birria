@@ -38,23 +38,22 @@ export const insertOrder = async (data: {
   createUserId: number;
   updateUserId: number;
 }) => {
-  const [order] = await db.insert(ordenes).values(data).returning();
+  const [result] = await db.insert(ordenes).values(data).$returningId();
+  const [order] = await db.select().from(ordenes).where(eq(ordenes.idOrden, result.idOrden));
   return order;
 };
 
 export const updateOrderById = async (id: number, data: Record<string, unknown>) => {
-  const [updated] = await db
+  await db
     .update(ordenes)
     .set(data)
-    .where(eq(ordenes.idOrden, id))
-    .returning();
+    .where(eq(ordenes.idOrden, id));
+  const [updated] = await db.select().from(ordenes).where(eq(ordenes.idOrden, id));
   return updated ?? null;
 };
 
 export const deleteOrderById = async (id: number) => {
-  const [deleted] = await db
+  await db
     .delete(ordenes)
-    .where(eq(ordenes.idOrden, id))
-    .returning();
-  return deleted ?? null;
+    .where(eq(ordenes.idOrden, id));
 };

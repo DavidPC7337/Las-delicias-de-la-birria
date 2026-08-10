@@ -3,8 +3,10 @@ export const prerender = false;
 
 import AdminLayout from "../layouts/AdminLayout.astro";
 import { DashboardPage } from "../components/DashboardPage/Dashboard"
+import ForcePasswordChange from "../components/ForcePasswordChange";
 import "../styles/global.css"
 ---
 <AdminLayout title="Dashboard" description="Panel de administración del restaurante">
   <DashboardPage client:idle />
+  <ForcePasswordChange client:idle />
 </AdminLayout>

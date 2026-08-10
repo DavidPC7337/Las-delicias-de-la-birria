@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
+import ChangePasswordModal from "../ChangePasswordModal";
 
 type ClientAddress = {
   idDireccion: number;
@@ -229,6 +230,7 @@ export default function Perfil() {
               </div>
 
               <div className="space-y-2">
+                <ChangePasswordModal accountId={client.id} accountType="client" />
                 <button
                   onClick={async () => {
                     try {

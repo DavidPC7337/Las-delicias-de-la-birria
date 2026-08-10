@@ -1,5 +1,7 @@
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
+import { roleLabel } from "../../lib/roleLabels";
+import ChangePasswordModal from "../ChangePasswordModal";
 
 type UserProfile = {
   id: number;
@@ -119,7 +121,7 @@ export default function Perfil() {
                     Información de la cuenta
                   </h3>
                   <p className="text-xs text-gray-400 font-semibold tracking-wide">
-                    Detalles de tu perfil administrativo
+                    Detalles de tu cuenta
                   </p>
                 </div>
               </div>
@@ -146,7 +148,7 @@ export default function Perfil() {
                     Rol
                   </span>
                   <span className="text-sm font-bold text-black uppercase">
-                    {user.rol}
+                    {roleLabel(user.rol)}
                   </span>
                 </div>
                 <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
@@ -193,6 +195,7 @@ export default function Perfil() {
               </div>
 
               <div className="space-y-2">
+                <ChangePasswordModal accountId={user.id} accountType="user" />
                 <button
                   onClick={async () => {
                     try {
@@ -317,7 +320,7 @@ export default function Perfil() {
                     </span>
                   </div>
                   <span className="text-xs font-black text-black uppercase">
-                    Administrador
+                    {roleLabel(user.rol)}
                   </span>
                 </div>
               </div>

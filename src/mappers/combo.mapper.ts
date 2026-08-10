@@ -22,7 +22,7 @@ type ComboDetalleRow = {
   idCombo: number;
   idProducto: number;
   cantidad: number;
-  producto?: { nombre: string } | null;
+  producto?: { nombre: string; precio?: string | number } | null;
   toppingGroups?: {
     idGrupo: number;
     nombre: string;
@@ -41,12 +41,12 @@ type ComboRow = {
   nombre: string;
   descripcion: string | null;
   precio: string;
-  vigenciaHasta: string | null;
+  vigenciaHasta: string | Date | null;
   createDate: Date;
   createUserId: number;
   updateDate: Date;
   updateUserId: number;
-  rowId: bigint;
+  rowId: bigint | null;
   multimedia?: ComboMultimediaRow[];
   detalles?: ComboDetalleRow[];
 };
@@ -68,8 +68,15 @@ const toDetalleDTO = (det: ComboDetalleRow): ComboDetalleDTO => ({
   idProducto: Number(det.idProducto),
   nombreProducto: det.producto?.nombre ?? "",
   cantidad: Number(det.cantidad),
+  precioProducto: Number(det.producto?.precio ?? 0),
   toppingGroups: det.toppingGroups,
 });
+
+const toDateStr = (v: string | Date | null | undefined): string | null => {
+  if (v == null) return null;
+  if (v instanceof Date) return v.toISOString().split("T")[0];
+  return v;
+};
 
 export const toComboDTO = (combo: ComboRow): ComboDTO => {
   const multimediaList = combo.multimedia ?? [];
@@ -80,7 +87,7 @@ export const toComboDTO = (combo: ComboRow): ComboDTO => {
     nombre: combo.nombre,
     descripcion: combo.descripcion ?? null,
     precio: combo.precio,
-    vigenciaHasta: combo.vigenciaHasta ?? null,
+    vigenciaHasta: toDateStr(combo.vigenciaHasta),
     multimedia: multimediaList.map(toMultimediaDTO),
     detalles: detallesList.map(toDetalleDTO),
   };

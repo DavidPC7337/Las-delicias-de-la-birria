@@ -20,8 +20,12 @@ const gramajeSchema = z
 const precioSchema = z
   .string()
   .or(z.number())
-  .refine((v) => {
+  .transform((v) => {
     const n = typeof v === "string" ? parseFloat(v) : v;
+    return (Math.round(n * 100) / 100).toFixed(2);
+  })
+  .refine((v) => {
+    const n = parseFloat(v);
     return !isNaN(n) && n >= 0;
   }, "El precio debe ser un número válido mayor o igual a 0");
 

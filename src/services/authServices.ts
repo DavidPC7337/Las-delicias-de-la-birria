@@ -39,6 +39,7 @@ export const validateUserSession = async (
       nombre: user.nombre,
       correo: user.correo,
       rol: user.rol,
+      debeCambiarContrasena: user.debeCambiarContrasena === true,
     },
   };
 };
@@ -108,6 +109,7 @@ export const getCurrentAccount = async (payload: AuthType) => {
         correo: user.correo,
         rol: user.rol,
         estaActivo: user.estaActivo,
+        debeCambiarContrasena: user.debeCambiarContrasena === true,
       },
     };
   }

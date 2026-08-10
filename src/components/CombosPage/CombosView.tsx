@@ -12,6 +12,7 @@ type ComboDetalleConToppings = {
   nombreProducto: string;
   cantidad: number;
   idProducto: number;
+  precioProducto?: number;
   toppingGroups?: ToppingGroup[];
 };
 
@@ -75,6 +76,15 @@ export default function CombosView() {
     return () => window.removeEventListener("sucursal-changed", onSucursalChange);
   }, []);
 
+  useEffect(() => {
+    if (!selectedCombo) return;
+    setCarouselIndex(0);
+    const mm = selectedCombo.multimedia;
+    if (mm.length <= 1) return;
+    const timer = setInterval(() => setCarouselIndex((prev) => (prev + 1) % mm.length), 3500);
+    return () => clearInterval(timer);
+  }, [selectedCombo]);
+
   const openDetail = (combo: ComboMenuItem) => {
     setSelectedCombo(combo);
     setQuantity(1);
@@ -107,7 +117,21 @@ export default function CombosView() {
   const handleAddToCart = () => {
     if (!selectedCombo) return;
 
-    const comboAllToppings = Object.values(comboToppings).flat().filter(Boolean);
+    const detallesConToppings = selectedCombo.detalles.flatMap((d, di) =>
+      Array.from({ length: d.cantidad }, (_, instanceIdx) => {
+        const detailToppings = Object.entries(comboToppings)
+          .filter(([key]) => key.startsWith(`combo-${di}-${instanceIdx}-`))
+          .flatMap(([, toppings]) => toppings);
+        return {
+          ...d,
+          cantidad: 1,
+          toppings: detailToppings,
+        };
+      })
+    );
+
+    const comboAllToppings = detallesConToppings.flatMap((d) => d.toppings ?? []);
+
     addToCart(
       {
         id: selectedCombo.id,
@@ -115,7 +139,7 @@ export default function CombosView() {
         price: parseFloat(selectedCombo.price) || 0,
         image: selectedCombo.image ?? "",
         isCombo: true,
-        detalles: selectedCombo.detalles,
+        detalles: detallesConToppings,
         selectedToppings: comboAllToppings,
       },
       quantity,
@@ -132,13 +156,22 @@ export default function CombosView() {
   if (loading) {
     return (
       <section className="py-24 bg-white">
-        <div className="flex items-center justify-center">
-          <div className="inline-flex items-center gap-2 text-sm font-semibold text-gray-400">
-            <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-            </svg>
-            Cargando combos...
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="bg-white rounded-2xl overflow-hidden border border-gray-100 animate-pulse">
+                <div className="aspect-[3/2] bg-gray-200/70" />
+                <div className="p-4 space-y-3">
+                  <div className="h-4 w-2/3 bg-gray-200/70 rounded-full" />
+                  <div className="h-3 w-full bg-gray-100 rounded-full" />
+                  <div className="h-3 w-4/5 bg-gray-100 rounded-full" />
+                  <div className="flex gap-1.5 pt-1">
+                    <div className="h-5 w-14 bg-gray-100 rounded-full" />
+                    <div className="h-5 w-14 bg-gray-100 rounded-full" />
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -188,7 +221,7 @@ export default function CombosView() {
                     Combo
                   </span>
                 </div>
-                <div className="relative overflow-hidden h-44">
+                <div className="relative overflow-hidden aspect-[3/2]">
                   {combo.image ? (
                     <img
                       src={transformCloudinaryUrl(combo.image)}
@@ -197,8 +230,8 @@ export default function CombosView() {
                       alt={combo.name}
                       className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500"
                       loading="lazy"
-                      width="800"
-                      height="600"
+                      width="1200"
+                      height="800"
                     />
                   ) : (
                     <div className="w-full h-full bg-gradient-to-br from-brand-red/5 to-brand-orange/5 flex items-center justify-center">
@@ -261,25 +294,22 @@ export default function CombosView() {
               <div className="absolute bottom-0 left-0 w-56 h-56 bg-brand-orange/5 rounded-full blur-3xl translate-y-1/3 -translate-x-1/4 pointer-events-none" />
 
               <div className="relative max-h-[90vh] overflow-y-auto">
-                <div className="relative h-64 sm:h-72 overflow-hidden bg-gray-50">
+                <div className="relative aspect-[4/5] max-h-[45vh] w-full overflow-hidden bg-gray-900">
                   {(() => {
                     const mmList = selectedCombo.multimedia;
                     const hasMm = mmList.length > 0;
                     if (hasMm) {
                       return (
                         <>
-                          <AnimatePresence mode="wait">
-                            <motion.img
-                              key={carouselIndex}
-                              src={transformCloudinaryUrl(mmList[carouselIndex].urlRecurso)}
-                              alt={mmList[carouselIndex].altText ?? selectedCombo.name}
-                              className="w-full h-full object-cover absolute"
-                              initial={{ opacity: 0 }}
-                              animate={{ opacity: 1 }}
-                              exit={{ opacity: 0 }}
-                              transition={{ duration: 0.3 }}
-                            />
-                          </AnimatePresence>
+                          <motion.img
+                            key={carouselIndex}
+                            src={transformCloudinaryUrl(mmList[carouselIndex].urlRecurso)}
+                            alt={mmList[carouselIndex].altText ?? selectedCombo.name}
+                            className="w-full h-full object-cover"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ duration: 0.4 }}
+                          />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
                           {mmList.length > 1 && (
                             <>
@@ -370,59 +400,64 @@ export default function CombosView() {
                           Incluye
                         </p>
                         <div className="bg-gray-50 rounded-xl p-4 space-y-3">
-                          {selectedCombo.detalles.map((d, i) => (
-                            <div key={i} className="space-y-2">
-                              <div className="flex items-center gap-3">
-                                <span className="w-6 h-6 rounded-full bg-brand-red/10 flex items-center justify-center text-[10px] font-black text-brand-red">{d.cantidad}</span>
-                                <span className="text-sm font-bold text-gray-700">{d.nombreProducto}</span>
-                              </div>
-                              {d.toppingGroups && d.toppingGroups.length > 0 && (
-                                <div className="ml-9 space-y-2">
-                                  {d.toppingGroups.map((g) => {
-                                    const gKey = `combo-${i}-${g.idGrupo}`;
-                                    const groupSelected = comboToppings[gKey] ?? [];
-                                    const atMax = g.maxSeleccionados > 0 && groupSelected.length >= g.maxSeleccionados;
-                                    return (
-                                      <div key={g.idGrupo}>
-                                        <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">
-                                          {g.nombre}
-                                          {g.maxSeleccionados > 0 && (
-                                            <span className={`ml-1 text-[9px] font-semibold px-1.5 py-0.5 rounded-full ${atMax ? 'bg-brand-red/10 text-brand-red' : 'bg-gray-100 text-gray-500'}`}>
-                                              {groupSelected.length}/{g.maxSeleccionados}
-                                            </span>
-                                          )}
-                                        </p>
-                                        <div className="flex flex-wrap gap-1.5">
-                                          {g.toppings.map((t) => {
-                                            const selected = groupSelected.some((st) => st.idTopping === t.idTopping);
-                                            const disabled = !selected && atMax;
-                                            return (
-                                              <button
-                                                key={t.idTopping}
-                                                type="button"
-                                                disabled={disabled}
-                                                onClick={() => toggleComboTopping(gKey, t)}
-                                                className={`text-[10px] font-bold px-2 py-1 rounded-lg border transition-colors ${
-                                                  selected
-                                                    ? "bg-brand-red text-white border-brand-red"
-                                                    : disabled
-                                                      ? "bg-gray-50 text-gray-300 border-gray-100 cursor-not-allowed"
-                                                      : "bg-white text-gray-600 border-gray-200 hover:border-brand-red/50"
-                                                }`}
-                                              >
-                                                {t.nombre}
-                                                {Number(t.precioExtra) > 0 && ` +$${Number(t.precioExtra).toFixed(2)}`}
-                                              </button>
-                                            );
-                                          })}
-                                        </div>
-                                      </div>
-                                    );
-                                  })}
+                          {selectedCombo.detalles.flatMap((d, di) =>
+                            Array.from({ length: d.cantidad }, (_, instanceIdx) => {
+                              const expandedKey = `${di}-${instanceIdx}`;
+                              return (
+                                <div key={expandedKey} className="space-y-2">
+                                  <div className="flex items-center gap-3">
+                                    <span className="w-6 h-6 rounded-full bg-brand-red/10 flex items-center justify-center text-[10px] font-black text-brand-red">{d.cantidad > 1 ? `${instanceIdx + 1}/${d.cantidad}` : d.cantidad}</span>
+                                    <span className="text-sm font-bold text-gray-700">{d.nombreProducto}</span>
+                                  </div>
+                                  {d.toppingGroups && d.toppingGroups.length > 0 && (
+                                    <div className="ml-9 space-y-2">
+                                      {d.toppingGroups.map((g) => {
+                                        const gKey = `combo-${di}-${instanceIdx}-${g.idGrupo}`;
+                                        const groupSelected = comboToppings[gKey] ?? [];
+                                        const atMax = g.maxSeleccionados > 0 && groupSelected.length >= g.maxSeleccionados;
+                                        return (
+                                          <div key={g.idGrupo}>
+                                            <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">
+                                              {g.nombre}
+                                              {g.maxSeleccionados > 0 && (
+                                                <span className={`ml-1 text-[9px] font-semibold px-1.5 py-0.5 rounded-full ${atMax ? 'bg-brand-red/10 text-brand-red' : 'bg-gray-100 text-gray-500'}`}>
+                                                  {groupSelected.length}/{g.maxSeleccionados}
+                                                </span>
+                                              )}
+                                            </p>
+                                            <div className="flex flex-wrap gap-1.5">
+                                              {g.toppings.map((t) => {
+                                                const selected = groupSelected.some((st) => st.idTopping === t.idTopping);
+                                                const disabled = !selected && atMax;
+                                                return (
+                                                  <button
+                                                    key={t.idTopping}
+                                                    type="button"
+                                                    disabled={disabled}
+                                                    onClick={() => toggleComboTopping(gKey, t)}
+                                                    className={`text-[10px] font-bold px-2 py-1 rounded-lg border transition-colors ${
+                                                      selected
+                                                        ? "bg-brand-red text-white border-brand-red"
+                                                        : disabled
+                                                          ? "bg-gray-50 text-gray-300 border-gray-100 cursor-not-allowed"
+                                                          : "bg-white text-gray-600 border-gray-200 hover:border-brand-red/50"
+                                                    }`}
+                                                  >
+                                                    {t.nombre}
+                                                    {Number(t.precioExtra) > 0 && ` +$${Number(t.precioExtra).toFixed(2)}`}
+                                                  </button>
+                                                );
+                                              })}
+                                            </div>
+                                          </div>
+                                        );
+                                      })}
+                                    </div>
+                                  )}
                                 </div>
-                              )}
-                            </div>
-                          ))}
+                              );
+                            })
+                          )}
                         </div>
                       </div>
                     )}

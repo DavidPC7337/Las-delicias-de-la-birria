@@ -29,8 +29,7 @@ export const insertProductoMultimedia = async (data: {
   createUserId: number;
   updateUserId: number;
 }) => {
-  const [result] = await db.insert(productoMultimedia).values(data).returning();
-  return result;
+  await db.insert(productoMultimedia).values(data);
 };
 
 export const deleteMultimediaByProductId = async (productId: number) => {
@@ -46,10 +45,8 @@ export const deleteMultimediaById = async (id: number) => {
 };
 
 export const setPrincipalMultimedia = async (id: number) => {
-  const [result] = await db
+  await db
     .update(productoMultimedia)
     .set({ esPrincipal: true })
-    .where(eq(productoMultimedia.idProductoMultimedia, id))
-    .returning();
-  return result;
+    .where(eq(productoMultimedia.idProductoMultimedia, id));
 };

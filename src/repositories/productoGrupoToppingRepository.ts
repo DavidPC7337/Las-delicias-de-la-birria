@@ -28,11 +28,7 @@ export const insertProductoGrupo = async (data: {
   createUserId: number;
   updateUserId: number;
 }) => {
-  const [result] = await db
-    .insert(productoGruposToppings)
-    .values(data)
-    .returning();
-  return result;
+  await db.insert(productoGruposToppings).values(data);
 };
 
 export const deleteProductoGrupo = async (productId: number, grupoId: number) => {

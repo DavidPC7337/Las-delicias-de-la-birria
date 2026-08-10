@@ -26,6 +26,7 @@ type PromoItem = {
     nombreItem: string;
     cantidad: number;
     tipo: "producto" | "combo";
+    precioProducto: number;
     toppingGroups?: {
       idGrupo: number;
       nombre: string;
@@ -75,6 +76,15 @@ export default function PromosView() {
     return () => window.removeEventListener("sucursal-changed", onSucursalChange);
   }, []);
 
+  useEffect(() => {
+    if (!selectedPromo) return;
+    setCarouselIndex(0);
+    const mm = selectedPromo.multimedia;
+    if (mm.length <= 1) return;
+    const timer = setInterval(() => setCarouselIndex((prev) => (prev + 1) % mm.length), 3500);
+    return () => clearInterval(timer);
+  }, [selectedPromo]);
+
   const openDetail = (promo: PromoItem) => {
     setSelectedPromo(promo);
     setQuantity(1);
@@ -103,7 +113,23 @@ export default function PromosView() {
   const handleAddToCart = () => {
     if (!selectedPromo) return;
 
-    const allToppings = Object.values(promoToppings).flat().filter(Boolean);
+    const detallesConToppings = selectedPromo.detalles.flatMap((d, di) =>
+      Array.from({ length: d.cantidad }, (_, instanceIdx) => {
+        const detailToppings = Object.entries(promoToppings)
+          .filter(([key]) => key.startsWith(`${di}-${instanceIdx}-`))
+          .flatMap(([, toppings]) => toppings);
+        return {
+          nombreProducto: d.nombreItem,
+          cantidad: 1,
+          idProducto: d.idProducto,
+          idCombo: d.idCombo,
+          precioProducto: d.precioProducto,
+          toppings: detailToppings,
+        };
+      })
+    );
+
+    const allToppings = detallesConToppings.flatMap((d) => d.toppings ?? []);
 
     addToCart(
       {
@@ -114,12 +140,7 @@ export default function PromosView() {
         isPromo: true,
         tipoDescuento: selectedPromo.tipoDescuento,
         valorDescuento: selectedPromo.valorDescuento,
-        detalles: selectedPromo.detalles.map((d) => ({
-          nombreProducto: d.nombreItem,
-          cantidad: d.cantidad,
-          idProducto: d.idProducto,
-          idCombo: d.idCombo,
-        })),
+        detalles: detallesConToppings,
         selectedToppings: allToppings,
       },
       quantity,
@@ -136,13 +157,22 @@ export default function PromosView() {
   if (loading) {
     return (
       <section className="py-24 bg-white">
-        <div className="flex items-center justify-center">
-          <div className="inline-flex items-center gap-2 text-sm font-semibold text-gray-400">
-            <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-            </svg>
-            Cargando promociones...
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="bg-white rounded-2xl overflow-hidden border border-gray-100 animate-pulse">
+                <div className="aspect-[3/2] bg-gray-200/70" />
+                <div className="p-4 space-y-3">
+                  <div className="h-4 w-2/3 bg-gray-200/70 rounded-full" />
+                  <div className="h-3 w-full bg-gray-100 rounded-full" />
+                  <div className="h-3 w-4/5 bg-gray-100 rounded-full" />
+                  <div className="flex gap-1.5 pt-1">
+                    <div className="h-5 w-14 bg-gray-100 rounded-full" />
+                    <div className="h-5 w-14 bg-gray-100 rounded-full" />
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -150,6 +180,11 @@ export default function PromosView() {
   }
 
   const now = new Date();
+
+  const visiblePromos = promos.filter((promo) => {
+    const fin = promo.vigenciaFin ? new Date(promo.vigenciaFin) : null;
+    return !fin || fin >= now;
+  });
 
   return (
     <>
@@ -176,13 +211,13 @@ export default function PromosView() {
             <div className="w-12 h-1 bg-brand-red rounded-full mx-auto mt-4" />
           </motion.div>
 
-          {promos.length === 0 ? (
+          {visiblePromos.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-center">
               <svg className="w-20 h-20 text-gray-300 mb-5" fill="none" viewBox="0 0 24 24" stroke-width={1} stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
               </svg>
               <p className="text-xl font-black text-gray-400 uppercase tracking-wide">
-                Sin promociones en esta sucursal
+                Sin promociones activas
               </p>
               <p className="text-sm text-gray-400 font-semibold mt-2">
                 Intenta seleccionar otra sucursal
@@ -190,12 +225,10 @@ export default function PromosView() {
             </div>
           ) : (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {promos.map((promo) => {
-                const fin = new Date(promo.vigenciaFin);
-                const isActive = fin >= now;
-                const badgeText = promo.tipoDescuento === "Porcentaje"
-                  ? `${promo.valorDescuento}% OFF`
-                  : `$${promo.valorDescuento}`;
+              {visiblePromos.map((promo) => {
+                const bandText = promo.tipoDescuento === "Porcentaje"
+                  ? `DESCUENTO ${promo.valorDescuento}%`
+                  : `DESCUENTO $${promo.valorDescuento}`;
 
                 return (
                   <motion.button
@@ -206,22 +239,7 @@ export default function PromosView() {
                     onClick={() => openDetail(promo)}
                     className="group bg-white rounded-2xl overflow-hidden shadow-xl border border-brand-red/10 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl text-left w-full cursor-pointer relative"
                   >
-                    <div className="absolute top-3 left-3 z-20">
-                      <span className="bg-gradient-to-r from-brand-red to-brand-dark-red text-white text-[10px] font-black px-2.5 py-1 rounded-full shadow-lg flex items-center gap-1">
-                        <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke-width={2} stroke="currentColor">
-                          <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" />
-                        </svg>
-                        Promo
-                      </span>
-                    </div>
-                    {!isActive && (
-                      <div className="absolute top-3 right-3 z-20">
-                        <span className="bg-gray-800/80 text-white text-[10px] font-black px-2.5 py-1 rounded-full shadow-lg">
-                          VENCIDA
-                        </span>
-                      </div>
-                    )}
-                    <div className="relative overflow-hidden h-44">
+                    <div className="relative overflow-hidden aspect-[3/2]">
                       {promo.image ? (
                         <img
                           src={transformCloudinaryUrl(promo.image)}
@@ -230,8 +248,8 @@ export default function PromosView() {
                           alt={promo.nombre}
                           className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500"
                           loading="lazy"
-                          width="800"
-                          height="600"
+                          width="1200"
+                          height="800"
                         />
                       ) : (
                         <div className="w-full h-full bg-gradient-to-br from-brand-red/5 to-brand-orange/5 flex items-center justify-center">
@@ -240,10 +258,8 @@ export default function PromosView() {
                           </svg>
                         </div>
                       )}
-                      <div className="absolute top-3 right-3 z-20">
-                        <span className="bg-gradient-to-r from-brand-red to-brand-dark-red text-white text-xs font-black px-3 py-1.5 rounded-full shadow-lg shadow-brand-red/25">
-                          {badgeText}
-                        </span>
+                      <div className="absolute top-14 -right-14 rotate-45 z-10 bg-gradient-to-r from-brand-red via-brand-dark-red to-brand-red text-white text-xs font-black uppercase tracking-widest px-12 py-2 shadow-lg shadow-brand-red/40 ring-1 ring-white/20">
+                        {bandText}
                       </div>
                       <div className="absolute bottom-3 left-3 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                         <span className="bg-white/90 backdrop-blur-sm text-black text-[10px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full shadow-lg">
@@ -263,7 +279,9 @@ export default function PromosView() {
                         <svg className="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width={2} stroke="currentColor">
                           <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
-                        {new Date(promo.vigenciaInicio).toLocaleDateString("es-MX", { day: "numeric", month: "short" })} - {new Date(promo.vigenciaFin).toLocaleDateString("es-MX", { year: "numeric", month: "short", day: "numeric" })}
+                        {promo.vigenciaInicio && promo.vigenciaFin
+                          ? `${new Date(promo.vigenciaInicio).toLocaleDateString("es-MX", { day: "numeric", month: "short" })} - ${new Date(promo.vigenciaFin).toLocaleDateString("es-MX", { year: "numeric", month: "short", day: "numeric" })}`
+                          : "Vigente para siempre"}
                       </div>
                     </div>
                   </motion.button>
@@ -295,25 +313,22 @@ export default function PromosView() {
               <div className="absolute bottom-0 left-0 w-56 h-56 bg-brand-orange/5 rounded-full blur-3xl translate-y-1/3 -translate-x-1/4 pointer-events-none" />
 
               <div className="relative max-h-[90vh] overflow-y-auto">
-                <div className="relative h-64 sm:h-72 overflow-hidden bg-gray-50">
+                <div className="relative aspect-[4/5] max-h-[45vh] w-full overflow-hidden bg-gray-900">
                   {(() => {
                     const mmList = selectedPromo.multimedia;
                     const hasMm = mmList.length > 0;
                     if (hasMm) {
                       return (
                         <>
-                          <AnimatePresence mode="wait">
-                            <motion.img
-                              key={carouselIndex}
-                              src={transformCloudinaryUrl(mmList[carouselIndex].urlRecurso)}
-                              alt={mmList[carouselIndex].altText ?? selectedPromo.nombre}
-                              className="w-full h-full object-cover absolute"
-                              initial={{ opacity: 0 }}
-                              animate={{ opacity: 1 }}
-                              exit={{ opacity: 0 }}
-                              transition={{ duration: 0.3 }}
-                            />
-                          </AnimatePresence>
+                          <motion.img
+                            key={carouselIndex}
+                            src={transformCloudinaryUrl(mmList[carouselIndex].urlRecurso)}
+                            alt={mmList[carouselIndex].altText ?? selectedPromo.nombre}
+                            className="w-full h-full object-cover"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ duration: 0.4 }}
+                          />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
                           {mmList.length > 1 && (
                             <>
@@ -394,7 +409,9 @@ export default function PromosView() {
                       <svg className="w-4 h-4 text-brand-red" fill="none" viewBox="0 0 24 24" stroke-width={2} stroke="currentColor">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
                       </svg>
-                      {new Date(selectedPromo.vigenciaInicio).toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" })} - {new Date(selectedPromo.vigenciaFin).toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" })}
+                      {selectedPromo.vigenciaInicio && selectedPromo.vigenciaFin
+                        ? `${new Date(selectedPromo.vigenciaInicio).toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" })} - ${new Date(selectedPromo.vigenciaFin).toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" })}`
+                        : "Vigente para siempre"}
                     </div>
 
                     {selectedPromo.descripcion && (
@@ -413,69 +430,74 @@ export default function PromosView() {
                           Incluye
                         </p>
                         <div className="bg-gray-50 rounded-xl p-4 space-y-2">
-                          {selectedPromo.detalles.map((d, i) => (
-                            <div key={i} className="space-y-2">
-                              <div className="flex items-center gap-3">
-                                <span className="w-6 h-6 rounded-full bg-brand-red/10 flex items-center justify-center text-[10px] font-black text-brand-red">{d.cantidad}</span>
-                                <div className="flex items-center gap-2">
-                                  <span className={`text-[9px] font-black uppercase px-1.5 py-0.5 rounded ${
-                                    d.tipo === "producto" ? "bg-blue-100 text-blue-600" : "bg-purple-100 text-purple-600"
-                                  }`}>
-                                    {d.tipo === "producto" ? "P" : "C"}
-                                  </span>
-                                  <span className="text-sm font-bold text-gray-700">{d.nombreItem}</span>
+                          {selectedPromo.detalles.flatMap((d, di) =>
+                            Array.from({ length: d.cantidad }, (_, instanceIdx) => {
+                              const expandedKey = `${di}-${instanceIdx}`;
+                              return (
+                                <div key={expandedKey} className="space-y-2">
+                                  <div className="flex items-center gap-3">
+                                    <span className="w-6 h-6 rounded-full bg-brand-red/10 flex items-center justify-center text-[10px] font-black text-brand-red">{d.cantidad > 1 ? `${instanceIdx + 1}/${d.cantidad}` : d.cantidad}</span>
+                                    <div className="flex items-center gap-2">
+                                      <span className={`text-[9px] font-black uppercase px-1.5 py-0.5 rounded ${
+                                        d.tipo === "producto" ? "bg-blue-100 text-blue-600" : "bg-purple-100 text-purple-600"
+                                      }`}>
+                                        {d.tipo === "producto" ? "P" : "C"}
+                                      </span>
+                                      <span className="text-sm font-bold text-gray-700">{d.nombreItem}</span>
+                                    </div>
+                                  </div>
+                                  {d.toppingGroups && d.toppingGroups.length > 0 && (
+                                    <div className="ml-9 space-y-2">
+                                      {d.toppingGroups.map((g) => {
+                                        const gKey = `${di}-${instanceIdx}-${g.idGrupo}`;
+                                        const groupSelected = promoToppings[gKey] ?? [];
+                                        const atMax = g.maxSeleccionados > 0 && groupSelected.length >= g.maxSeleccionados;
+                                        return (
+                                          <div key={g.idGrupo}>
+                                            <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">
+                                              {g.nombre}
+                                              {g.maxSeleccionados > 0 && (
+                                                <span className={`ml-1 text-[9px] font-semibold px-1.5 py-0.5 rounded-full ${atMax ? 'bg-brand-red/10 text-brand-red' : 'bg-gray-100 text-gray-500'}`}>
+                                                  {groupSelected.length}/{g.maxSeleccionados}
+                                                </span>
+                                              )}
+                                            </p>
+                                            <div className="flex flex-wrap gap-1.5">
+                                              {g.toppings.map((t) => {
+                                                const selected = groupSelected.some((st) => st.idTopping === t.idTopping);
+                                                const disabled = !selected && atMax;
+                                                return (
+                                                  <button
+                                                    key={t.idTopping}
+                                                    type="button"
+                                                    disabled={disabled}
+                                                    onClick={() =>
+                                                      d.idProducto != null &&
+                                                      togglePromoTopping(gKey, t)
+                                                    }
+                                                    className={`text-[10px] font-bold px-2 py-1 rounded-lg border transition-colors ${
+                                                      selected
+                                                        ? "bg-brand-red text-white border-brand-red"
+                                                        : disabled
+                                                          ? "bg-gray-50 text-gray-300 border-gray-100 cursor-not-allowed"
+                                                          : "bg-white text-gray-600 border-gray-200 hover:border-brand-red/50"
+                                                    }`}
+                                                  >
+                                                    {t.nombre}
+                                                    {Number(t.precioExtra) > 0 && ` +$${Number(t.precioExtra).toFixed(2)}`}
+                                                  </button>
+                                                );
+                                              })}
+                                            </div>
+                                          </div>
+                                        );
+                                      })}
+                                    </div>
+                                  )}
                                 </div>
-                              </div>
-                              {d.toppingGroups && d.toppingGroups.length > 0 && (
-                                <div className="ml-9 space-y-2">
-                                  {d.toppingGroups.map((g) => {
-                                    const gKey = `${i}-${g.idGrupo}`;
-                                    const groupSelected = promoToppings[gKey] ?? [];
-                                    const atMax = g.maxSeleccionados > 0 && groupSelected.length >= g.maxSeleccionados;
-                                    return (
-                                      <div key={g.idGrupo}>
-                                        <p className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">
-                                          {g.nombre}
-                                          {g.maxSeleccionados > 0 && (
-                                            <span className={`ml-1 text-[9px] font-semibold px-1.5 py-0.5 rounded-full ${atMax ? 'bg-brand-red/10 text-brand-red' : 'bg-gray-100 text-gray-500'}`}>
-                                              {groupSelected.length}/{g.maxSeleccionados}
-                                            </span>
-                                          )}
-                                        </p>
-                                        <div className="flex flex-wrap gap-1.5">
-                                          {g.toppings.map((t) => {
-                                            const selected = groupSelected.some((st) => st.idTopping === t.idTopping);
-                                            const disabled = !selected && atMax;
-                                            return (
-                                              <button
-                                                key={t.idTopping}
-                                                type="button"
-                                                disabled={disabled}
-                                                onClick={() =>
-                                                  d.idProducto != null &&
-                                                  togglePromoTopping(gKey, t)
-                                                }
-                                                className={`text-[10px] font-bold px-2 py-1 rounded-lg border transition-colors ${
-                                                  selected
-                                                    ? "bg-brand-red text-white border-brand-red"
-                                                    : disabled
-                                                      ? "bg-gray-50 text-gray-300 border-gray-100 cursor-not-allowed"
-                                                      : "bg-white text-gray-600 border-gray-200 hover:border-brand-red/50"
-                                                }`}
-                                              >
-                                                {t.nombre}
-                                                {Number(t.precioExtra) > 0 && ` +$${Number(t.precioExtra).toFixed(2)}`}
-                                              </button>
-                                            );
-                                          })}
-                                        </div>
-                                      </div>
-                                    );
-                                  })}
-                                </div>
-                              )}
-                            </div>
-                          ))}
+                              );
+                            })
+                          )}
                         </div>
                       </div>
                     )}

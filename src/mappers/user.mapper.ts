@@ -6,6 +6,7 @@ export const toUserDTO = (user: {
   correo: string;
   rol: string;
   estaActivo: boolean | null;
+  debeCambiarContrasena?: boolean | null;
 }): UserDTO => {
   return {
     id: user.idUsuario,
@@ -13,5 +14,6 @@ export const toUserDTO = (user: {
     correo: user.correo,
     rol: user.rol,
     estaActivo: user.estaActivo === true,
+    debeCambiarContrasena: user.debeCambiarContrasena === true,
   };
 };

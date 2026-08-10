@@ -41,11 +41,12 @@ type OrderRow = {
   numeroComensales: number;
   metodoPago?: string | null;
   pagaCon?: string | null;
+  pagoVerificado?: boolean;
   createDate: Date | string;
   createUserId: number;
   updateDate: Date | string;
   updateUserId: number;
-  rowId: bigint;
+  rowId: bigint | null;
   sucursal?: { nombre: string } | null;
   cliente?: { nombre: string; nombreCompleto?: string; telefono?: string } | null;
   direccion?: {
@@ -121,6 +122,7 @@ export const toOrderDTO = (order: OrderRow): OrderDTO => {
     metodoPago: order.metodoPago ?? null,
     pagaCon: order.pagaCon ?? null,
     cambio: order.pagaCon && order.total ? (Number(order.pagaCon) - Number(order.total)).toFixed(2) : null,
+    pagoVerificado: order.pagoVerificado ?? true,
     numeroComensales: Number(order.numeroComensales),
     detalles: detallesList.map(toDetalleDTO),
     createDate: String(order.createDate),

@@ -333,10 +333,23 @@
       const idDireccion = opts.idDireccion || null
 
       let idPromocion = null
-      const detalles = cart.map(item => {
+      const detalles = cart.flatMap(item => {
         if (item.isPromo) {
           idPromocion = Number(item.id)
-          return {
+          if (item.detalles && item.detalles.length > 0) {
+            return item.detalles.map(d => ({
+              idProducto: d.idProducto || null,
+              idCombo: d.idCombo || null,
+              cantidad: Number(d.cantidad) || 1,
+              precioUnitario: Number(item.price) || 0,
+              toppings: (d.toppings || []).map(t => ({
+                idTopping: Number(t.idTopping),
+                cantidad: 1,
+                precioUnitario: Number(t.precioExtra) || 0,
+              })),
+            }))
+          }
+          return [{
             idProducto: null,
             idCombo: null,
             cantidad: Number(item.quantity) || 1,
@@ -346,11 +359,37 @@
               cantidad: 1,
               precioUnitario: Number(t.precioExtra) || 0,
             })),
-          }
+          }]
         }
-        return {
-          idProducto: item.isCombo ? null : (Number(item.id) || null),
-          idCombo: item.isCombo ? (Number(item.id) || null) : null,
+        if (item.isCombo) {
+          if (item.detalles && item.detalles.length > 0) {
+            return item.detalles.map(d => ({
+              idProducto: d.idProducto || null,
+              idCombo: d.idCombo || null,
+              cantidad: Number(d.cantidad) || 1,
+              precioUnitario: Number(item.price) || 0,
+              toppings: (d.toppings || []).map(t => ({
+                idTopping: Number(t.idTopping),
+                cantidad: 1,
+                precioUnitario: Number(t.precioExtra) || 0,
+              })),
+            }))
+          }
+          return [{
+            idProducto: null,
+            idCombo: Number(item.id) || null,
+            cantidad: Number(item.quantity) || 1,
+            precioUnitario: Number(item.price) || 0,
+            toppings: (item.selectedToppings || []).map(t => ({
+              idTopping: Number(t.idTopping),
+              cantidad: 1,
+              precioUnitario: Number(t.precioExtra) || 0,
+            })),
+          }]
+        }
+        return [{
+          idProducto: Number(item.id) || null,
+          idCombo: null,
           cantidad: Number(item.quantity) || 1,
           precioUnitario: Number(item.price) || 0,
           toppings: (item.selectedToppings || []).map(t => ({
@@ -358,7 +397,7 @@
             cantidad: 1,
             precioUnitario: Number(t.precioExtra) || 0,
           })),
-        }
+        }]
       })
 
       const body: {
@@ -493,6 +532,14 @@
         ...t,
         idTopping: Number(t.idTopping) || 0,
         precioExtra: Number(t.precioExtra) || 0,
+      })),
+      detalles: item.detalles?.map(d => ({
+        ...d,
+        toppings: (d.toppings || []).map(t => ({
+          ...t,
+          idTopping: Number(t.idTopping) || 0,
+          precioExtra: Number(t.precioExtra) || 0,
+        })),
       })),
     })
 

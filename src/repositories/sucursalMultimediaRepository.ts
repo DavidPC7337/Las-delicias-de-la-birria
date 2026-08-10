@@ -20,8 +20,7 @@ export const insertSucursalMultimedia = async (data: {
   createUserId: number;
   updateUserId: number;
 }) => {
-  const [mm] = await db.insert(sucursalMultimedia).values(data).returning();
-  return mm;
+  await db.insert(sucursalMultimedia).values(data);
 };
 
 export const deleteMultimediaBySucursalId = async (idSucursal: number) => {

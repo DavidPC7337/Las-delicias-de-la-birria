@@ -42,23 +42,22 @@ export const insertPromocion = async (data: {
     vigenciaInicio: data.vigenciaInicio ? (typeof data.vigenciaInicio === "string" ? new Date(data.vigenciaInicio) : data.vigenciaInicio) : null,
     vigenciaFin: data.vigenciaFin ? (typeof data.vigenciaFin === "string" ? new Date(data.vigenciaFin) : data.vigenciaFin) : null,
   };
-  const [promo] = await db.insert(promociones).values(dbData).returning();
+  const [result] = await db.insert(promociones).values(dbData).$returningId();
+  const [promo] = await db.select().from(promociones).where(eq(promociones.idPromocion, result.idPromocion));
   return promo;
 };
 
 export const updatePromocionById = async (id: number, data: Record<string, unknown>) => {
-  const [updated] = await db
+  await db
     .update(promociones)
     .set(data)
-    .where(eq(promociones.idPromocion, id))
-    .returning();
+    .where(eq(promociones.idPromocion, id));
+  const [updated] = await db.select().from(promociones).where(eq(promociones.idPromocion, id));
   return updated;
 };
 
 export const deletePromocionById = async (id: number) => {
-  const [deleted] = await db
+  await db
     .delete(promociones)
-    .where(eq(promociones.idPromocion, id))
-    .returning();
-  return deleted;
+    .where(eq(promociones.idPromocion, id));
 };

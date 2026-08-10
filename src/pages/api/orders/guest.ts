@@ -48,7 +48,7 @@ export const POST: APIRoute = async ({ request }) => {
     return new Response(JSON.stringify(response), { status: 400 });
   }
 
-  const { items, tipoEntrega, nombre, telefono, direccion } = resultSchema.data;
+  const { items, tipoEntrega, idSucursal, nombre, telefono, direccion } = resultSchema.data;
 
   const guestNombre = nombre.trim();
   let guestTelefono = telefono.trim().replace(/[^0-9]/g, "");
@@ -89,22 +89,109 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   let idPromocion = null;
-  const guestOrderItems = items.map((item) => ({
-    idProducto: item.isCombo ? null : (item.isPromo ? null : item.id),
-    idCombo: item.isCombo ? item.id : null,
-    cantidad: item.quantity,
-    precioUnitario: item.price,
-    toppings: (item.selectedToppings || []).map((t) => ({
-      idTopping: t.idTopping,
-      cantidad: 1,
-      precioUnitario: t.precioExtra,
-    })),
-    isPromo: item.isPromo ?? false,
-    id: item.id,
-  }));
+  const guestOrderItems: {
+    idProducto: number | null;
+    idCombo: number | null;
+    cantidad: number;
+    precioUnitario: number;
+    toppings: { idTopping: number; cantidad: number; precioUnitario: number }[];
+    isPromo: boolean;
+    id: number;
+  }[] = [];
+
+  for (const item of items) {
+    if (item.isPromo) {
+      idPromocion = Number(item.id);
+      if (item.detalles && item.detalles.length > 0) {
+        const promoPrice = Number(item.price) || 0;
+        const totalIndiv = item.detalles.reduce((s, d) => s + (Number(d.precioProducto) || 0) * (Number(d.cantidad) || 1), 0);
+        for (const d of item.detalles) {
+          const qty = Number(d.cantidad) || 1;
+          const distPrice = totalIndiv > 0 ? Math.round((promoPrice * ((Number(d.precioProducto) || 0) * qty / totalIndiv)) * 100) / 100 : Math.round((promoPrice / item.detalles.length) * 100) / 100;
+          guestOrderItems.push({
+            idProducto: d.idProducto || null,
+            idCombo: d.idCombo || null,
+            cantidad: qty,
+            precioUnitario: distPrice,
+            toppings: (d.toppings || []).map((t) => ({
+              idTopping: t.idTopping,
+              cantidad: 1,
+              precioUnitario: t.precioExtra || 0,
+            })),
+            isPromo: true,
+            id: item.id,
+          });
+        }
+      } else {
+        guestOrderItems.push({
+          idProducto: null,
+          idCombo: null,
+          cantidad: item.quantity,
+          precioUnitario: item.price,
+          toppings: (item.selectedToppings || []).map((t) => ({
+            idTopping: t.idTopping,
+            cantidad: 1,
+            precioUnitario: t.precioExtra || 0,
+          })),
+          isPromo: true,
+          id: item.id,
+        });
+      }
+    } else if (item.isCombo) {
+      if (item.detalles && item.detalles.length > 0) {
+        const bundlePrice = Number(item.price) || 0;
+        const totalIndiv = item.detalles.reduce((s, d) => s + (Number(d.precioProducto) || 0) * (Number(d.cantidad) || 1), 0);
+        for (const d of item.detalles) {
+          const qty = Number(d.cantidad) || 1;
+          const distPrice = totalIndiv > 0 ? Math.round((bundlePrice * ((Number(d.precioProducto) || 0) * qty / totalIndiv)) * 100) / 100 : Math.round((bundlePrice / item.detalles.length) * 100) / 100;
+          guestOrderItems.push({
+            idProducto: d.idProducto || null,
+            idCombo: d.idCombo || null,
+            cantidad: qty,
+            precioUnitario: distPrice,
+            toppings: (d.toppings || []).map((t) => ({
+              idTopping: t.idTopping,
+              cantidad: 1,
+              precioUnitario: t.precioExtra || 0,
+            })),
+            isPromo: false,
+            id: item.id,
+          });
+        }
+      } else {
+        guestOrderItems.push({
+          idProducto: null,
+          idCombo: item.id,
+          cantidad: item.quantity,
+          precioUnitario: item.price,
+          toppings: (item.selectedToppings || []).map((t) => ({
+            idTopping: t.idTopping,
+            cantidad: 1,
+            precioUnitario: t.precioExtra || 0,
+          })),
+          isPromo: false,
+          id: item.id,
+        });
+      }
+    } else {
+      guestOrderItems.push({
+        idProducto: item.id,
+        idCombo: null,
+        cantidad: item.quantity,
+        precioUnitario: item.price,
+        toppings: (item.selectedToppings || []).map((t) => ({
+          idTopping: t.idTopping,
+          cantidad: 1,
+          precioUnitario: t.precioExtra || 0,
+        })),
+        isPromo: false,
+        id: item.id,
+      });
+    }
+  }
 
   const orderData = {
-    idSucursal: 1,
+    idSucursal,
     idCliente: guestClient.idCliente,
     idDireccion,
     tipoEntrega,
@@ -112,16 +199,9 @@ export const POST: APIRoute = async ({ request }) => {
     detalles: guestOrderItems.map((item) => {
       if (item.isPromo) {
         idPromocion = Number(item.id);
-        return {
-          idProducto: null as number | null,
-          idCombo: null as number | null,
-          cantidad: item.cantidad,
-          precioUnitario: item.precioUnitario,
-          toppings: item.toppings,
-        };
       }
       return {
-        idProducto: item.idCombo != null ? null : item.id,
+        idProducto: item.idCombo != null ? null : item.idProducto,
         idCombo: item.idCombo ?? null,
         cantidad: item.cantidad,
         precioUnitario: item.precioUnitario,

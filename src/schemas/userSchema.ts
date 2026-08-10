@@ -5,7 +5,7 @@ const nombreSchema = z
   .trim()
   .min(3, "El nombre debe tener al menos 3 caracteres")
   .max(100, "El nombre no puede exceder 100 caracteres")
-  .regex(/^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/, "Solo se permiten letras y espacios");
+  .regex(/^[A-Za-zÁÉÍÓÚáéíóúÑñ0-9\s]+$/, "Solo se permiten letras, números y espacios");
 
 export const correoSchema = z
   .string()
@@ -15,8 +15,8 @@ export const correoSchema = z
 
 const passwordSchema = z
   .string()
-  .min(8, "La contraseña debe tener al menos 8 caracteres")
-  .max(12, "La contraseña no puede exceder 12 caracteres")
+  .min(4, "La contraseña debe tener al menos 4 caracteres")
+  .max(20, "La contraseña no puede exceder 20 caracteres")
   .regex(/[A-Z]/, "Debe contener una mayúscula")
   .regex(/[a-z]/, "Debe contener una minúscula")
   .regex(/[0-9]/, "Debe contener un número")
@@ -44,6 +44,16 @@ export const updateUserSchema = z.object({
 export const changePasswordSchema = z
   .object({
     passwordActual: z.string(),
+    passwordNueva: passwordSchema,
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.passwordNueva === data.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Las contraseñas no coinciden",
+  });
+
+export const adminResetPasswordSchema = z
+  .object({
     passwordNueva: passwordSchema,
     confirmPassword: z.string(),
   })

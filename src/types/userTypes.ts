@@ -18,4 +18,5 @@ export type UserAccount = {
   rol: string;
   passwordHash: string;
   estaActivo: boolean | null;
+  debeCambiarContrasena: boolean | null;
 };

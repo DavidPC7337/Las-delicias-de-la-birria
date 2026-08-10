@@ -56,11 +56,14 @@ export default function Productos() {
   const [idCategoria, setIdCategoria] = useState("");
   const [imagenFiles, setImagenFiles] = useState<File[]>([]);
   const [existingMultimedia, setExistingMultimedia] = useState<MultimediaItem[]>([]);
+  const [dragImgIndex, setDragImgIndex] = useState<number | null>(null);
+  const [dragExistingIndex, setDragExistingIndex] = useState<number | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [carouselIndex, setCarouselIndex] = useState(0);
   const [successMsg, setSuccessMsg] = useState("");
   const [errorModalOpen, setErrorModalOpen] = useState(false);
   const [errorModalMessage, setErrorModalMessage] = useState("");
+  const [successModalOpen, setSuccessModalOpen] = useState(false);
 
   const [showNewCategory, setShowNewCategory] = useState(false);
   const [newCatNombre, setNewCatNombre] = useState("");
@@ -107,6 +110,15 @@ export default function Productos() {
   }, []);
 
   useEffect(() => {
+    if (!selectedProduct) return;
+    setCarouselIndex(0);
+    const mm = selectedProduct.multimedia;
+    if (mm.length <= 1) return;
+    const timer = setInterval(() => setCarouselIndex((prev) => (prev + 1) % mm.length), 3500);
+    return () => clearInterval(timer);
+  }, [selectedProduct]);
+
+  useEffect(() => {
     if (view === "form") {
       setSelectedGrupoIds([]);
       const selectedCat = categories.find((c) => String(c.idCategoria) === idCategoria);
@@ -144,6 +156,9 @@ export default function Productos() {
     setSuccessMsg("");
     setErrorModalOpen(false);
     setErrorModalMessage("");
+    setSuccessModalOpen(false);
+    setDragImgIndex(null);
+    setDragExistingIndex(null);
     setShowNewCategory(false);
     setNewCatNombre("");
     setNewCatDescripcion("");
@@ -200,6 +215,26 @@ export default function Productos() {
     }
   };
 
+  const reorderImagenFiles = (from: number, to: number) => {
+    if (from === to) return;
+    setImagenFiles((prev) => {
+      const next = [...prev];
+      const [moved] = next.splice(from, 1);
+      next.splice(to, 0, moved);
+      return next;
+    });
+  };
+
+  const reorderExistingMultimedia = (from: number, to: number) => {
+    if (from === to) return;
+    setExistingMultimedia((prev) => {
+      const next = [...prev];
+      const [moved] = next.splice(from, 1);
+      next.splice(to, 0, moved);
+      return next;
+    });
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSuccessMsg("");
@@ -239,8 +274,8 @@ export default function Productos() {
     try {
       let multimedia: { urlRecurso: string; nombre: string; tipoArchivo: string; esPrincipal: boolean }[] | undefined;
 
+      const uploaded: { urlRecurso: string; nombre: string; tipoArchivo: string; esPrincipal: boolean }[] = [];
       if (imagenFiles.length > 0) {
-        multimedia = [];
         for (const file of imagenFiles) {
           const uploadForm = new FormData();
           uploadForm.append("image", file);
@@ -254,11 +289,30 @@ export default function Productos() {
             showError("Error al subir imagen");
             return;
           }
-          multimedia.push({ urlRecurso: uploadJson.data.url, nombre: file.name, tipoArchivo: "Imagen", esPrincipal: false });
+          uploaded.push({ urlRecurso: uploadJson.data.url, nombre: file.name, tipoArchivo: "Imagen", esPrincipal: false });
         }
-        if (multimedia.length > 0) multimedia[0].esPrincipal = true;
-      } else if (editingProduct) {
-        multimedia = undefined;
+      }
+
+      if (editingProduct) {
+        const originalIds = (editingProduct.multimedia ?? []).map((m) => m.idProductoMultimedia).join(",");
+        const currentIds = existingMultimedia.map((m) => m.idProductoMultimedia).join(",");
+        const multimediaChanged = imagenFiles.length > 0 || originalIds !== currentIds;
+        if (multimediaChanged) {
+          multimedia = [
+            ...existingMultimedia.map((m) => ({
+              urlRecurso: m.urlRecurso,
+              nombre: m.nombre,
+              tipoArchivo: m.tipoArchivo,
+              altText: m.altText,
+              esPrincipal: false,
+            })),
+            ...uploaded,
+          ];
+          if (multimedia.length > 0) multimedia[0].esPrincipal = true;
+        }
+      } else if (uploaded.length > 0) {
+        multimedia = uploaded;
+        multimedia[0].esPrincipal = true;
       }
 
       const body: Record<string, unknown> = {
@@ -320,12 +374,9 @@ export default function Productos() {
       }
 
       setSuccessMsg(editingProduct ? "Producto actualizado correctamente" : "Producto creado correctamente");
-      setTimeout(() => {
-        resetForm();
-        setView("grid");
-        setLoading(true);
-        fetchProducts();
-      }, 1200);
+      setSuccessModalOpen(true);
+      setLoading(true);
+      fetchProducts();
     } catch {
       showError("Error de conexión al servidor");
     } finally {
@@ -558,7 +609,10 @@ export default function Productos() {
                   step="0.01"
                   min="0"
                   value={precio}
-                  onChange={(e) => setPrecio(e.target.value)}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    setPrecio(v === "" ? v : String(Math.round(parseFloat(v) * 100) / 100));
+                  }}
                   placeholder="0.00"
                   className="w-full pl-8 pr-4 py-3 rounded-xl border border-gray-200 bg-gray-50/50 text-sm font-semibold text-black placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red transition-all"
                   required
@@ -642,7 +696,7 @@ export default function Productos() {
                   <span className="text-xs font-bold text-gray-500 group-hover:text-brand-red/60 transition-colors">
                     {editingProduct ? "Agregar más imágenes" : "Seleccionar imágenes"}
                   </span>
-                  <span className="text-[10px] text-gray-500 font-semibold">PNG, JPG, WebP — máx 5MB c/u</span>
+                  <span className="text-[10px] text-gray-500 font-semibold">PNG, JPG, WebP — máx 5MB c/u · Resolución recomendada: 1200×800px (horizontal)</span>
                 </div>
               )}
               <input
@@ -661,7 +715,18 @@ export default function Productos() {
             {imagenFiles.length > 0 && (
               <div className="grid grid-cols-4 sm:grid-cols-6 gap-2 mt-2">
                 {imagenFiles.map((file, i) => (
-                  <div key={i} className="relative group rounded-xl overflow-hidden border border-gray-200">
+                  <div
+                    key={i}
+                    draggable
+                    onDragStart={() => setDragImgIndex(i)}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      reorderImagenFiles(dragImgIndex ?? i, i);
+                      setDragImgIndex(null);
+                    }}
+                    className={`relative group rounded-xl overflow-hidden border border-gray-200 cursor-grab active:cursor-grabbing ${dragImgIndex === i ? "ring-2 ring-brand-red/60 opacity-60" : ""}`}
+                  >
                     <img
                       src={URL.createObjectURL(file)}
                       alt={file.name}
@@ -683,11 +748,38 @@ export default function Productos() {
 
             {editingProduct && existingMultimedia.length > 0 && (
               <div className="mt-2">
-                <p className="text-[10px] font-semibold text-gray-500 mb-2">Imágenes actuales (se mantendrán si no se suben nuevas):</p>
+                <p className="text-[10px] font-semibold text-gray-500 mb-2">
+                  Imágenes actuales (arrastra para reordenar — la primera es la principal — usa ✕ para quitar):
+                </p>
                 <div className="grid grid-cols-4 sm:grid-cols-6 gap-2">
-                  {existingMultimedia.map((mm) => (
-                    <div key={mm.idProductoMultimedia} className="relative rounded-xl overflow-hidden border border-gray-200">
+                  {existingMultimedia.map((mm, i) => (
+                    <div
+                      key={mm.idProductoMultimedia}
+                      draggable
+                      onDragStart={() => setDragExistingIndex(i)}
+                      onDragOver={(e) => e.preventDefault()}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        reorderExistingMultimedia(dragExistingIndex ?? i, i);
+                        setDragExistingIndex(null);
+                      }}
+                      className={`relative group rounded-xl overflow-hidden border border-gray-200 cursor-grab active:cursor-grabbing ${dragExistingIndex === i ? "ring-2 ring-brand-red/60 opacity-60" : ""}`}
+                    >
                       <img src={mm.urlRecurso} alt={mm.altText ?? ""} className="w-full h-20 object-cover" />
+                      {i === 0 && (
+                        <span className="absolute bottom-1 left-1 text-[9px] font-black uppercase tracking-wider bg-brand-red text-white px-1.5 py-0.5 rounded-md shadow">
+                          Principal
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setExistingMultimedia(existingMultimedia.filter((m) => m.idProductoMultimedia !== mm.idProductoMultimedia))}
+                        className="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/60 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                      >
+                        <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke-width={3} stroke="currentColor">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                      </button>
                     </div>
                   ))}
                 </div>
@@ -823,6 +915,51 @@ export default function Productos() {
               </motion.div>
             </motion.div>
           )}
+
+          {successModalOpen && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm"
+              onClick={() => { setSuccessModalOpen(false); resetForm(); setView("grid"); }}
+            >
+              <motion.div
+                initial={{ opacity: 0, scale: 0.92, y: 30 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.92, y: 30 }}
+                transition={{ type: "spring", duration: 0.5 }}
+                onClick={(e) => e.stopPropagation()}
+                className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl border border-gray-200/60 overflow-hidden"
+              >
+                <div className="absolute top-0 right-0 w-48 h-48 bg-green-500/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4 pointer-events-none" />
+                <div className="absolute bottom-0 left-0 w-40 h-40 bg-brand-red/5 rounded-full blur-3xl translate-y-1/3 -translate-x-1/4 pointer-events-none" />
+
+                <div className="relative p-8">
+                  <div className="w-14 h-14 rounded-2xl bg-green-50 flex items-center justify-center mx-auto mb-5">
+                    <svg className="w-7 h-7 text-green-600" fill="none" viewBox="0 0 24 24" stroke-width={2} stroke="currentColor">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+
+                  <h3 className="text-lg font-black text-black text-center uppercase tracking-tight mb-3">¡Éxito!</h3>
+
+                  <div className="bg-green-50/50 rounded-2xl p-4 border border-green-100/50">
+                    <p className="text-sm font-semibold text-green-700 text-center whitespace-pre-line leading-relaxed">
+                      {successMsg}
+                    </p>
+                  </div>
+
+                  <button
+                    onClick={() => { setSuccessModalOpen(false); resetForm(); setView("grid"); }}
+                    className="mt-6 w-full py-3 bg-brand-red text-white text-xs font-black uppercase tracking-wider rounded-xl hover:bg-red-700 transition-colors shadow-lg shadow-brand-red/20"
+                  >
+                    Entendido
+                  </button>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
         </AnimatePresence>
       </motion.div>
     );
@@ -885,7 +1022,7 @@ export default function Productos() {
                       onClick={() => setSelectedProduct(product)}
                       className="group bg-white rounded-2xl shadow-xl border border-gray-200/60 overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-1 text-left w-full cursor-pointer"
                     >
-                      <div className="relative h-40 overflow-hidden">
+                      <div className="relative aspect-[3/2] overflow-hidden">
                         {product.imagen ? (
                           <>
                             <img
@@ -893,8 +1030,8 @@ export default function Productos() {
                               alt={product.nombre}
                               className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500"
                               loading="lazy"
-                              width="400"
-                              height="300"
+                              width="600"
+                              height="400"
                             />
                             <div className="absolute inset-0 bg-gradient-to-t from-black/10 to-transparent" />
                           </>
@@ -957,22 +1094,19 @@ export default function Productos() {
               <div className="absolute top-0 right-0 w-56 h-56 bg-brand-red/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/4 pointer-events-none" />
               <div className="absolute bottom-0 left-0 w-48 h-48 bg-brand-orange/5 rounded-full blur-3xl translate-y-1/3 -translate-x-1/4 pointer-events-none" />
 
-              <div className="relative">
-                <div className="relative h-52 overflow-hidden bg-gray-50">
+              <div className="relative max-h-[90vh] overflow-y-auto">
+                <div className="relative aspect-[4/5] max-h-[45vh] w-full overflow-hidden bg-gray-900">
                   {selectedProduct.multimedia.length > 0 ? (
                     <>
-                      <AnimatePresence mode="wait">
-                        <motion.img
-                          key={carouselIndex}
-                          src={selectedProduct.multimedia[carouselIndex].urlRecurso}
-                          alt={selectedProduct.multimedia[carouselIndex].altText ?? ""}
-                          className="w-full h-full object-cover absolute"
-                          initial={{ opacity: 0 }}
-                          animate={{ opacity: 1 }}
-                          exit={{ opacity: 0 }}
-                          transition={{ duration: 0.3 }}
-                        />
-                      </AnimatePresence>
+                      <motion.img
+                        key={carouselIndex}
+                        src={selectedProduct.multimedia[carouselIndex].urlRecurso}
+                        alt={selectedProduct.multimedia[carouselIndex].altText ?? ""}
+                        className="w-full h-full object-cover"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ duration: 0.4 }}
+                      />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent" />
                       {selectedProduct.multimedia.length > 1 && (
                         <>

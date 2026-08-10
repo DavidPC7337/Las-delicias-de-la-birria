@@ -26,8 +26,12 @@ export const insertTopping = async (data: {
   createUserId: number;
   updateUserId: number;
 }) => {
-  const [result] = await db.insert(toppings).values(data).returning();
-  return result;
+  const [result] = await db.insert(toppings).values({
+    ...data,
+    vigenciaHasta: data.vigenciaHasta ? new Date(data.vigenciaHasta) : null,
+  }).$returningId();
+  const [topping] = await db.select().from(toppings).where(eq(toppings.idTopping, result.idTopping));
+  return topping;
 };
 
 export const updateTopping = async (
@@ -42,11 +46,14 @@ export const updateTopping = async (
     updateUserId: number;
   }>,
 ) => {
-  const [result] = await db
+  await db
     .update(toppings)
-    .set(data)
-    .where(eq(toppings.idTopping, id))
-    .returning();
+    .set({
+      ...data,
+      vigenciaHasta: data.vigenciaHasta ? new Date(data.vigenciaHasta) : (data.vigenciaHasta === null ? null : undefined),
+    })
+    .where(eq(toppings.idTopping, id));
+  const [result] = await db.select().from(toppings).where(eq(toppings.idTopping, id));
   return result ?? null;
 };
 

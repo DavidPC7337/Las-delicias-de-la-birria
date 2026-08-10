@@ -110,13 +110,16 @@ export const createOrder = async (
     toppings?: Array<{ idTopping: number; cantidad: number; precioUnitario?: string | number }>;
   }> = [];
 
+  let serverExpandedPromo = false;
+
   for (const det of data.detalles) {
     if (data.idPromocion && det.idProducto == null && det.idCombo == null) {
+      serverExpandedPromo = true;
       const promoDetalles = await findDetallesByPromocionId(data.idPromocion);
       const promoToppings = det.toppings ?? [];
       logger.info("Expanding promo items for order", { promoId: data.idPromocion, subItems: promoDetalles.length, toppingsCount: promoToppings.length });
-      let firstExpanded = true;
-      for (const pd of promoDetalles) {
+      for (let pi = 0; pi < promoDetalles.length; pi++) {
+        const pd = promoDetalles[pi];
         let unitPrice = 0;
         if (pd.idProducto != null) {
           const prod = await findProductById(pd.idProducto);
@@ -130,9 +133,8 @@ export const createOrder = async (
           idCombo: pd.idCombo ?? null,
           cantidad: Number(pd.cantidad) * Number(det.cantidad),
           precioUnitario: unitPrice,
-          toppings: firstExpanded ? promoToppings : [],
+          toppings: promoToppings,
         });
-        firstExpanded = false;
       }
     } else {
       expandedDetalles.push(det);
@@ -150,12 +152,19 @@ export const createOrder = async (
   for (const det of expandedDetalles) {
     if (det.idCombo != null) {
       const comboItems = await findDetallesByComboId(det.idCombo);
+      const clientPrice = typeof det.precioUnitario === "string" ? parseFloat(det.precioUnitario) : Number(det.precioUnitario) || 0;
+      const totalDbPrice = comboItems.reduce((s, item) => s + Number(item.productos?.precio ?? 0) * Number(item.combo_detalles?.cantidad ?? 1), 0) || 1;
       for (const item of comboItems) {
+        const dbUnitPrice = Number(item.productos?.precio ?? 0);
+        const qty = Number(item.combo_detalles.cantidad) * Number(det.cantidad);
+        const unitPrice = totalDbPrice > 0
+          ? Math.round((clientPrice * (dbUnitPrice / totalDbPrice)) * 100) / 100
+          : Math.round((clientPrice / comboItems.length) * 100) / 100;
         finalDetalles.push({
           idProducto: item.combo_detalles.idProducto,
           idCombo: null,
-          cantidad: Number(item.combo_detalles.cantidad) * Number(det.cantidad),
-          precioUnitario: Number(item.productos?.precio ?? 0),
+          cantidad: qty,
+          precioUnitario: unitPrice,
           toppings: det.toppings ?? [],
         });
       }
@@ -168,7 +177,7 @@ export const createOrder = async (
 
   const subtotalValue = calculateTotals(finalDetalles);
 
-  if (data.idPromocion) {
+  if (data.idPromocion && serverExpandedPromo) {
     const promo = await findPromocionById(data.idPromocion);
     if (promo) {
       if (promo.tipoDescuento === "Porcentaje") {
@@ -336,6 +345,15 @@ export const updateOrderStatus = async (
     return { success: false, error: "ORDER_NOT_FOUND" };
   }
 
+  if (
+    existing.metodoPago === "transferencia" &&
+    !existing.pagoVerificado &&
+    estadoOrden !== "Recibida" &&
+    estadoOrden !== "Cancelada"
+  ) {
+    return { success: false, error: "PAYMENT_NOT_VERIFIED" };
+  }
+
   const updated = await updateOrderById(id, { estadoOrden, updateDate: new Date() });
   if (!updated) {
     return { success: false, error: "ORDER_NOT_FOUND" };
@@ -345,8 +363,18 @@ export const updateOrderStatus = async (
     await updateMesaEstado(existing.idMesa, "Libre");
   }
 
-  if (estadoOrden === "Cancelada" && existing.idMesa) {
-    await updateMesaEstado(existing.idMesa, "Libre");
+  if (estadoOrden === "Cancelada") {
+    if (existing.idMesa) {
+      await updateMesaEstado(existing.idMesa, "Libre");
+    }
+    const detalles = await findDetallesByOrderId(id);
+    for (const det of detalles) {
+      await updateDetalleById(det.idDetalle, {
+        estadoItem: "Cancelado",
+        updateDate: new Date(),
+        updateUserId: Number(existing.updateUserId) || Number(existing.createUserId),
+      });
+    }
   }
 
   const enriched = await enrichWithRelations(updated);
@@ -381,9 +409,33 @@ export const updateItemStatus = async (
   const padres = detalles.filter((d) => !d.idDetallePadre);
   const order = await findOrderById(detalle.idOrden);
 
-  if (estadoItem === "Listo" && order) {
-    const allDone = padres.every((d) => d.estadoItem === "Listo");
-    if (allDone && order.estadoOrden === "En Preparacion") {
+  if (order) {
+    const activePadres = padres.filter((d) => d.estadoItem !== "Cancelado");
+
+    if (activePadres.length === 0) {
+      await updateOrderById(detalle.idOrden, {
+        estadoOrden: "Cancelada",
+        updateDate: new Date(),
+        updateUserId: userId,
+      });
+      if (order.idMesa) {
+        await updateMesaEstado(order.idMesa, "Libre");
+      }
+      logger.info("Order auto-cancelled (no active items)", { orderId: detalle.idOrden });
+
+      const autoOrder = await findOrderById(detalle.idOrden);
+      if (autoOrder) {
+        const autoEnriched = await enrichWithRelations(autoOrder);
+        const autoDTO = toOrderDTO(autoEnriched as Parameters<typeof toOrderDTO>[0]);
+        getWhatsAppService().sendOrderStatusUpdate(autoDTO, "Cancelada").catch((e) =>
+          logger.error("WhatsApp auto-cancel update failed", { orderId: detalle.idOrden, error: e })
+        );
+      }
+    } else if (
+      estadoItem === "Listo" &&
+      activePadres.every((d) => d.estadoItem === "Listo") &&
+      order.estadoOrden === "En Preparacion"
+    ) {
       await updateOrderById(detalle.idOrden, { estadoOrden: "Lista", updateDate: new Date() });
       logger.info("Order auto-advanced to Lista", { orderId: detalle.idOrden });
 
@@ -401,6 +453,118 @@ export const updateItemStatus = async (
   return { success: true, data: { detalleId, estadoItem, orderId: detalle.idOrden } };
 };
 
+export const cancelOrderItem = async (
+  detalleId: number,
+  userId: number,
+): Promise<ServiceResponse<OrderDTO>> => {
+  const detalle = await findDetalleById(detalleId);
+  if (!detalle) {
+    return { success: false, error: "ITEM_NOT_FOUND" };
+  }
+
+  if (detalle.estadoItem === "Cancelado") {
+    return { success: false, error: "ITEM_ALREADY_CANCELLED" };
+  }
+
+  const order = await findOrderById(detalle.idOrden);
+  if (!order) {
+    return { success: false, error: "ORDER_NOT_FOUND" };
+  }
+
+  if (order.estadoOrden === "Cancelada") {
+    return { success: false, error: "ORDER_ALREADY_CANCELLED" };
+  }
+
+  await updateDetalleById(detalleId, {
+    estadoItem: "Cancelado",
+    updateDate: new Date(),
+    updateUserId: userId,
+  });
+
+  const detalles = await findDetallesByOrderId(detalle.idOrden);
+  const children = detalles.filter((d) => d.idDetallePadre === detalleId);
+  for (const child of children) {
+    await updateDetalleById(child.idDetalle, {
+      estadoItem: "Cancelado",
+      updateDate: new Date(),
+      updateUserId: userId,
+    });
+  }
+
+  const allDetails = await findDetallesByOrderId(detalle.idOrden);
+  const activeRows = allDetails.filter((d) => d.estadoItem !== "Cancelado");
+  const activePadres = activeRows.filter((d) => !d.idDetallePadre);
+
+  if (activePadres.length === 0) {
+    await updateOrderById(detalle.idOrden, {
+      estadoOrden: "Cancelada",
+      updateDate: new Date(),
+      updateUserId: userId,
+    });
+    if (order.idMesa) {
+      await updateMesaEstado(order.idMesa, "Libre");
+    }
+    logger.info("Order auto-cancelled after last item cancelled", { orderId: detalle.idOrden, detalleId });
+
+    const cancelledOrder = await findOrderById(detalle.idOrden);
+    if (cancelledOrder) {
+      const enriched = await enrichWithRelations(cancelledOrder);
+      const orderDTO = toOrderDTO(enriched as Parameters<typeof toOrderDTO>[0]);
+      getWhatsAppService().sendOrderStatusUpdate(orderDTO, "Cancelada").catch((e) =>
+        logger.error("WhatsApp cancel update failed", { orderId: detalle.idOrden, error: e })
+      );
+      return { success: true, data: orderDTO };
+    }
+    return { success: false, error: "ORDER_NOT_FOUND" };
+  }
+
+  const subtotalValue = activeRows.reduce((sum, d) => sum + parseFloat(String(d.subtotal)), 0);
+  const originalSubtotal = parseFloat(String(order.subtotal)) || subtotalValue;
+  const originalDescuento = parseFloat(String(order.descuento)) || 0;
+  const descuento =
+    originalDescuento > 0 && originalSubtotal > 0
+      ? Math.min(originalDescuento, (subtotalValue / originalSubtotal) * originalDescuento)
+      : 0;
+
+  const subtotalStr = subtotalValue.toFixed(2);
+  const descuentoStr = descuento.toFixed(2);
+  const totalStr = Math.max(0, subtotalValue - descuento).toFixed(2);
+
+  await updateOrderById(detalle.idOrden, {
+    subtotal: subtotalStr,
+    descuento: descuentoStr,
+    total: totalStr,
+    updateDate: new Date(),
+    updateUserId: userId,
+  });
+  logger.info("Item cancelled, totals recomputed", {
+    orderId: detalle.idOrden,
+    detalleId,
+    subtotal: subtotalStr,
+    descuento: descuentoStr,
+    total: totalStr,
+  });
+
+  if (
+    order.estadoOrden === "En Preparacion" &&
+    activePadres.every((d) => d.estadoItem === "Listo")
+  ) {
+    await updateOrderById(detalle.idOrden, {
+      estadoOrden: "Lista",
+      updateDate: new Date(),
+      updateUserId: userId,
+    });
+    logger.info("Order auto-advanced to Lista after item cancelled", { orderId: detalle.idOrden });
+  }
+
+  const refreshedOrder = await findOrderById(detalle.idOrden);
+  if (!refreshedOrder) {
+    return { success: false, error: "ORDER_NOT_FOUND" };
+  }
+  const enriched = await enrichWithRelations(refreshedOrder);
+  return { success: true, data: toOrderDTO(enriched as Parameters<typeof toOrderDTO>[0]) };
+};
+
 export const updateOrderPayment = async (
   id: number,
   metodoPago: string,
@@ -413,6 +577,7 @@ export const updateOrderPayment = async (
 
   const data: Record<string, unknown> = {
     metodoPago,
+    pagoVerificado: metodoPago !== "transferencia",
     updateDate: new Date(),
     updateUserId: Number(existing.updateUserId),
   };
@@ -428,6 +593,28 @@ export const updateOrderPayment = async (
 
   const enriched = await enrichWithRelations(updated);
   logger.info("Order payment method updated", { orderId: id, metodoPago, pagaCon });
+  return { success: true, data: toOrderDTO(enriched as Parameters<typeof toOrderDTO>[0]) };
+};
+
+export const verifyOrderPayment = async (
+  id: number,
+): Promise<ServiceResponse<OrderDTO>> => {
+  const existing = await findOrderById(id);
+  if (!existing) {
+    return { success: false, error: "ORDER_NOT_FOUND" };
+  }
+
+  const updated = await updateOrderById(id, {
+    pagoVerificado: true,
+    updateDate: new Date(),
+    updateUserId: Number(existing.updateUserId),
+  });
+  if (!updated) {
+    return { success: false, error: "ORDER_NOT_FOUND" };
+  }
+
+  const enriched = await enrichWithRelations(updated);
+  logger.info("Order payment verified", { orderId: id });
   return { success: true, data: toOrderDTO(enriched as Parameters<typeof toOrderDTO>[0]) };
 };
 

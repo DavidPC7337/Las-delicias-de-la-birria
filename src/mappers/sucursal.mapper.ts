@@ -14,7 +14,7 @@ export type SucursalMultimediaRow = {
   createUserId: number;
   updateDate: Date;
   updateUserId: number;
-  rowId: bigint;
+  rowId: bigint | null;
 };
 
 export type SucursalRow = {
@@ -31,7 +31,7 @@ export type SucursalRow = {
   createUserId: number;
   updateDate: Date;
   updateUserId: number;
-  rowId: bigint;
+  rowId: bigint | null;
   empresas?: { nombreComercial: string } | null;
   multimedia?: SucursalMultimediaRow[];
 };

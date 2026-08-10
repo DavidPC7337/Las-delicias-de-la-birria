@@ -1,4 +1,5 @@
 import { defineMiddleware } from "astro:middleware";
+import "./lib/processGuard";
 import { authMiddleware } from "./middlewares/authMiddleware";
 import { roleMiddleware } from "./middlewares/rolMiddleware";
 

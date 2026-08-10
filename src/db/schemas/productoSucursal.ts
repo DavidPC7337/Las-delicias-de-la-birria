@@ -1,39 +1,22 @@
 import {
-  pgTable,
-  serial,
-  integer,
+  mysqlTable,
+  int,
   boolean,
   timestamp,
-  bigserial,
-} from "drizzle-orm/pg-core";
+  bigint,
+} from "drizzle-orm/mysql-core";
 import { productos } from "./productos";
 import { sucursales } from "./sucursales";
 import { usuarios } from "./usuarios";
 
-export const productoSucursal = pgTable("producto_sucursal", {
-  idProductoSucursal: serial("id_producto_sucursal").primaryKey(),
-
-  idProducto: integer("id_producto")
-    .references(() => productos.idProducto, { onDelete: "cascade" })
-    .notNull(),
-
-  idSucursal: integer("id_sucursal")
-    .references(() => sucursales.idSucursal, { onDelete: "cascade" })
-    .notNull(),
-
+export const productoSucursal = mysqlTable("producto_sucursal", {
+  idProductoSucursal: int("id_producto_sucursal").primaryKey().autoincrement(),
+  idProducto: int("id_producto").references(() => productos.idProducto, { onDelete: "cascade" }).notNull(),
+  idSucursal: int("id_sucursal").references(() => sucursales.idSucursal, { onDelete: "cascade" }).notNull(),
   disponible: boolean("disponible").default(true).notNull(),
-
   createDate: timestamp("create_date").defaultNow().notNull(),
-
-  createUserId: integer("create_user_id")
-    .references(() => usuarios.idUsuario)
-    .notNull(),
-
+  createUserId: int("create_user_id").references(() => usuarios.idUsuario).notNull(),
   updateDate: timestamp("update_date").defaultNow().notNull(),
-
-  updateUserId: integer("update_user_id")
-    .references(() => usuarios.idUsuario)
-    .notNull(),
-
-  rowId: bigserial("row_id", { mode: "bigint" }).notNull(),
+  updateUserId: int("update_user_id").references(() => usuarios.idUsuario).notNull(),
+  rowId: bigint("row_id", { mode: "bigint" }),
 });

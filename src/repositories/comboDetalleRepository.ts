@@ -17,8 +17,7 @@ export const insertComboDetalle = async (data: {
   createUserId: number;
   updateUserId: number;
 }) => {
-  const [result] = await db.insert(comboDetalles).values(data).returning();
-  return result;
+  await db.insert(comboDetalles).values(data);
 };
 
 export const deleteDetallesByComboId = async (comboId: number) => {

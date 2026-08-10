@@ -24,12 +24,12 @@ type ProductRow = {
   descripcion: string | null;
   gramaje: string | null;
   precio: string;
-  vigenciaHasta: string | null;
+  vigenciaHasta: string | Date | null;
   createDate: Date;
   createUserId: number;
   updateDate: Date;
   updateUserId: number;
-  rowId: bigint;
+  rowId: bigint | null;
   categoria?: { nombre: string } | null;
   multimedia?: ProductoMultimediaRow[];
 };
@@ -45,6 +45,12 @@ const toMultimediaDTO = (mm: ProductoMultimediaRow): ProductoMultimediaDTO => ({
   esPrincipal: mm.esPrincipal ?? false,
 });
 
+const toDateStr = (v: string | Date | null | undefined): string | null => {
+  if (v == null) return null;
+  if (v instanceof Date) return v.toISOString().split("T")[0];
+  return v;
+};
+
 export const toProductDTO = (product: ProductRow): ProductDTO => {
   const multimediaList = product.multimedia ?? [];
   const principal = multimediaList.find((m) => m.esPrincipal) ?? multimediaList[0];
@@ -57,7 +63,7 @@ export const toProductDTO = (product: ProductRow): ProductDTO => {
     descripcion: product.descripcion ?? null,
     gramaje: product.gramaje ?? null,
     precio: product.precio,
-    vigenciaHasta: product.vigenciaHasta ?? null,
+    vigenciaHasta: toDateStr(product.vigenciaHasta),
     imagen: principal?.urlRecurso ?? null,
     multimedia: multimediaList.map(toMultimediaDTO),
   };

@@ -1,39 +1,22 @@
 import {
-  pgTable,
-  serial,
-  integer,
+  mysqlTable,
+  int,
   boolean,
   timestamp,
-  bigserial,
-} from "drizzle-orm/pg-core";
+  bigint,
+} from "drizzle-orm/mysql-core";
 import { combos } from "./combos";
 import { sucursales } from "./sucursales";
 import { usuarios } from "./usuarios";
 
-export const comboSucursal = pgTable("combo_sucursal", {
-  idComboSucursal: serial("id_combo_sucursal").primaryKey(),
-
-  idCombo: integer("id_combo")
-    .references(() => combos.idCombo, { onDelete: "cascade" })
-    .notNull(),
-
-  idSucursal: integer("id_sucursal")
-    .references(() => sucursales.idSucursal, { onDelete: "cascade" })
-    .notNull(),
-
+export const comboSucursal = mysqlTable("combo_sucursal", {
+  idComboSucursal: int("id_combo_sucursal").primaryKey().autoincrement(),
+  idCombo: int("id_combo").references(() => combos.idCombo, { onDelete: "cascade" }).notNull(),
+  idSucursal: int("id_sucursal").references(() => sucursales.idSucursal, { onDelete: "cascade" }).notNull(),
   disponible: boolean("disponible").default(true).notNull(),
-
   createDate: timestamp("create_date").defaultNow().notNull(),
-
-  createUserId: integer("create_user_id")
-    .references(() => usuarios.idUsuario)
-    .notNull(),
-
+  createUserId: int("create_user_id").references(() => usuarios.idUsuario).notNull(),
   updateDate: timestamp("update_date").defaultNow().notNull(),
-
-  updateUserId: integer("update_user_id")
-    .references(() => usuarios.idUsuario)
-    .notNull(),
-
-  rowId: bigserial("row_id", { mode: "bigint" }).notNull(),
+  updateUserId: int("update_user_id").references(() => usuarios.idUsuario).notNull(),
+  rowId: bigint("row_id", { mode: "bigint" }),
 });

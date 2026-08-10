@@ -1,3 +1,5 @@
+export type ToppingSelection = { idTopping: number; nombre: string; precioExtra: number };
+
 export type CartItem = {
   id: number;
   name: string;
@@ -8,8 +10,15 @@ export type CartItem = {
   isPromo?: boolean;
   tipoDescuento?: string;
   valorDescuento?: string;
-  detalles?: { nombreProducto: string; cantidad: number; idProducto?: number | null; idCombo?: number | null }[];
-  selectedToppings: { idTopping: number; nombre: string; precioExtra: number }[];
+  detalles?: {
+    nombreProducto: string;
+    cantidad: number;
+    idProducto?: number | null;
+    idCombo?: number | null;
+    precioProducto?: number;
+    toppings?: ToppingSelection[];
+  }[];
+  selectedToppings: ToppingSelection[];
 };
 
 const CART_KEY = "las-delicias-cart";

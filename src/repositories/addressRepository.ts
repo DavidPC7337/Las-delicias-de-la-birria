@@ -25,21 +25,19 @@ export const insertAddress = async (data: {
   createUserId: number;
   updateUserId: number;
 }) => {
+  const [result] = await db.insert(direccionesClientes).values(data).$returningId();
   const [address] = await db
-    .insert(direccionesClientes)
-    .values(data)
-    .returning();
+    .select()
+    .from(direccionesClientes)
+    .where(eq(direccionesClientes.idDireccion, result.idDireccion));
 
   return address;
 };
 
 export const deleteAddressById = async (idDireccion: number) => {
-  const [deleted] = await db
+  await db
     .delete(direccionesClientes)
-    .where(eq(direccionesClientes.idDireccion, idDireccion))
-    .returning();
-
-  return deleted;
+    .where(eq(direccionesClientes.idDireccion, idDireccion));
 };
 
 export const findAddressById = async (idDireccion: number) => {

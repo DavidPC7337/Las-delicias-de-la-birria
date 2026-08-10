@@ -92,6 +92,14 @@ export default function MenuView() {
     return () => window.removeEventListener("sucursal-changed", onSucursalChange);
   }, []);
 
+  useEffect(() => {
+    if (!selectedItem || detailLoading) return;
+    const mm = productDetail?.multimedia ?? [];
+    if (mm.length <= 1) return;
+    const timer = setInterval(() => setCarouselIndex((prev) => (prev + 1) % mm.length), 3500);
+    return () => clearInterval(timer);
+  }, [selectedItem, detailLoading, productDetail]);
+
   const openDetail = async (item: MenuItemType) => {
     setSelectedItem(item);
     setDetailLoading(true);
@@ -126,7 +134,7 @@ export default function MenuView() {
         return { ...prev, [grupoId]: current.filter((t) => t.idTopping !== topping.idTopping) };
       }
 
-      const max = group?.maxSeleccionados ?? 99;
+      const max = group?.maxSeleccionados && group.maxSeleccionados > 0 ? group.maxSeleccionados : Infinity;
       if (current.length >= max) {
         return prev;
       }
@@ -168,13 +176,22 @@ export default function MenuView() {
   if (loading) {
     return (
       <section className="py-24 bg-white">
-        <div className="flex items-center justify-center">
-          <div className="inline-flex items-center gap-2 text-sm font-semibold text-gray-400">
-            <svg className="animate-spin w-4 h-4" fill="none" viewBox="0 0 24 24">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-            </svg>
-            Cargando menú...
+        <div className="max-w-6xl mx-auto px-6">
+          <div className="flex flex-col items-center mb-12">
+            <div className="h-8 w-64 bg-gray-200/70 animate-pulse rounded-full" />
+            <div className="w-12 h-1 bg-gray-200/70 animate-pulse rounded-full mt-4" />
+          </div>
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="bg-white rounded-2xl overflow-hidden border border-gray-100 animate-pulse">
+                <div className="aspect-[3/2] bg-gray-200/70" />
+                <div className="p-5 space-y-3">
+                  <div className="h-4 w-2/3 bg-gray-200/70 rounded-full" />
+                  <div className="h-3 w-full bg-gray-100 rounded-full" />
+                  <div className="h-3 w-4/5 bg-gray-100 rounded-full" />
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -219,7 +236,7 @@ export default function MenuView() {
                       onClick={() => openDetail(item)}
                       className="group bg-white rounded-2xl overflow-hidden shadow-xl border border-gray-200/60 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl text-left w-full cursor-pointer"
                     >
-                      <div className="relative overflow-hidden h-44">
+                      <div className="relative overflow-hidden aspect-[3/2]">
                         {item.image ? (
                           <img
                             src={transformCloudinaryUrl(item.image)}
@@ -228,8 +245,8 @@ export default function MenuView() {
                             alt={item.name}
                             className="w-full h-full object-cover transform group-hover:scale-110 transition-transform duration-500"
                             loading="lazy"
-                            width="800"
-                            height="600"
+                            width="1200"
+                            height="800"
                           />
                         ) : (
                           <div className={`w-full h-full bg-gradient-to-br ${gradient} flex items-center justify-center`}>
@@ -319,7 +336,7 @@ export default function MenuView() {
 
               <div className="relative max-h-[90vh] overflow-y-auto">
                 {/* Image carousel */}
-                <div className="relative h-64 sm:h-72 overflow-hidden bg-gray-50">
+                <div className="relative aspect-[4/5] max-h-[45vh] w-full overflow-hidden bg-gray-900">
                   {(() => {
                     const mmList = detailLoading ? [] : productDetail?.multimedia ?? [];
                     const hasMm = mmList.length > 0;
@@ -336,18 +353,15 @@ export default function MenuView() {
                     if (hasMm) {
                       return (
                         <>
-                          <AnimatePresence mode="wait">
-                            <motion.img
-                              key={carouselIndex}
-                              src={transformCloudinaryUrl(mmList[carouselIndex].urlRecurso)}
-                              alt={mmList[carouselIndex].altText ?? productDetail?.nombre}
-                              className="w-full h-full object-cover absolute"
-                              initial={{ opacity: 0 }}
-                              animate={{ opacity: 1 }}
-                              exit={{ opacity: 0 }}
-                              transition={{ duration: 0.3 }}
-                            />
-                          </AnimatePresence>
+                          <motion.img
+                            key={carouselIndex}
+                            src={transformCloudinaryUrl(mmList[carouselIndex].urlRecurso)}
+                            alt={mmList[carouselIndex].altText ?? productDetail?.nombre}
+                            className="w-full h-full object-cover"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ duration: 0.4 }}
+                          />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
                           {mmList.length > 1 && (
                             <>

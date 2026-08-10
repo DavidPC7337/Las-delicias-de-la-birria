@@ -595,7 +595,7 @@ export default function Empresas() {
                   <span className="text-xs font-bold text-gray-400 group-hover:text-brand-red/60 transition-colors">
                     {sucursalMode === "create" ? "Seleccionar imágenes" : "Agregar más imágenes"}
                   </span>
-                  <span className="text-[10px] text-gray-500 font-semibold">PNG, JPG, WebP — máx 5MB c/u</span>
+                  <span className="text-[10px] text-gray-500 font-semibold">PNG, JPG, WebP — máx 5MB c/u · Resolución recomendada: 1200×800px (horizontal)</span>
                 </div>
               )}
               <input

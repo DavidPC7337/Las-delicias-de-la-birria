@@ -1,26 +1,25 @@
-import pg from "pg";
+import mysql from "mysql2/promise";
 
-const client = new pg.Client({ connectionString: "postgresql://birria:birria123@localhost:5432/las_delicias_birria" });
-await client.connect();
+const connection = await mysql.createConnection("mysql://birria_user:birria123@localhost:3306/las_delicias_birria");
 
-await client.query(`
+await connection.query(`
   CREATE TABLE IF NOT EXISTS promociones_detalles (
-    id_promocion_detalle SERIAL PRIMARY KEY,
-    id_promocion INTEGER NOT NULL REFERENCES promociones(id_promocion) ON DELETE CASCADE,
-    id_producto INTEGER REFERENCES productos(id_producto),
-    id_combo INTEGER REFERENCES combos(id_combo),
-    cantidad INTEGER NOT NULL DEFAULT 1,
-    create_date TIMESTAMP NOT NULL DEFAULT NOW(),
-    create_user_id INTEGER NOT NULL REFERENCES usuarios(id_usuario),
-    update_date TIMESTAMP NOT NULL DEFAULT NOW(),
-    update_user_id INTEGER NOT NULL REFERENCES usuarios(id_usuario),
-    row_id BIGSERIAL NOT NULL
+    id_promocion_detalle INT AUTO_INCREMENT PRIMARY KEY,
+    id_promocion INT NOT NULL,
+    id_producto INT,
+    id_combo INT,
+    cantidad INT NOT NULL DEFAULT 1,
+    create_date TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    create_user_id INT NOT NULL,
+    update_date TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    update_user_id INT NOT NULL,
+    row_id BIGINT NOT NULL
   );
 `);
 
 console.log("Table promociones_detalles created successfully");
 
-const [r] = (await client.query("SELECT EXISTS (SELECT FROM information_schema.tables WHERE table_name = 'promociones_detalles')")).rows;
-console.log("Exists:", r.exists);
+const [tables] = await connection.query("SELECT EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name = 'promociones_detalles') AS `exists`");
+console.log("Exists:", tables[0].exists);
 
-await client.end();
+await connection.end();

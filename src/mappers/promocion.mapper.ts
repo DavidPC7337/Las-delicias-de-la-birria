@@ -23,8 +23,8 @@ type PromocionDetalleRow = {
   idCombo: number | null;
   cantidad: number;
   promocionesDetalles?: { idPromocionDetalle: number; idPromocion: number; idProducto: number | null; idCombo: number | null; cantidad: number };
-  productos?: { nombre: string } | null;
-  combos?: { nombre: string } | null;
+  productos?: { nombre: string; precio?: string | number } | null;
+  combos?: { nombre: string; precio?: string | number } | null;
   toppingGroups?: {
     idGrupo: number;
     nombre: string;
@@ -51,7 +51,7 @@ type PromocionRow = {
   createUserId: number;
   updateDate: Date;
   updateUserId: number;
-  rowId: bigint;
+  rowId: bigint | null;
   multimedia?: PromocionMultimediaRow[];
   detalles?: PromocionDetalleRow[];
 };
@@ -80,6 +80,7 @@ const toDetalleDTO = (det: PromocionDetalleRow): PromocionDetalleDTO => {
     nombreItem: isProducto ? (producto?.nombre ?? "") : (combo?.nombre ?? ""),
     cantidad: Number(row.cantidad),
     tipo: isProducto ? "producto" : "combo",
+    precioProducto: isProducto ? Number(producto?.precio ?? 0) : Number(combo?.precio ?? 0),
     toppingGroups: det.toppingGroups,
   };
 };

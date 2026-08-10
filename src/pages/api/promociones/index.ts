@@ -21,7 +21,7 @@ export const GET: APIRoute = async ({ url }) => {
     vigenciaInicio: p.vigenciaInicio,
     vigenciaFin: p.vigenciaFin,
     image: p.multimedia.find((m) => m.esPrincipal)?.urlRecurso ?? p.multimedia[0]?.urlRecurso ?? null,
-    multimedia: p.multimedia.map((m) => ({ urlRecurso: m.urlRecurso, altText: m.altText })),
+    multimedia: p.multimedia,
     detalles: p.detalles,
   }));
 

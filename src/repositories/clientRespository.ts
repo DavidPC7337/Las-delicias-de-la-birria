@@ -29,15 +29,19 @@ export const updateClientStatus = async (
   estaActivo: boolean,
   updateUserId: number,
 ) => {
-  const [client] = await db
+  await db
     .update(clientes)
     .set({
       estaActivo,
       updateDate: new Date(),
       updateUserId,
     })
-    .where(eq(clientes.idCliente, id))
-    .returning();
+    .where(eq(clientes.idCliente, id));
+
+  const [client] = await db
+    .select()
+    .from(clientes)
+    .where(eq(clientes.idCliente, id));
 
   return client;
 };
@@ -53,7 +57,20 @@ export const insertClient = async (data: {
   createUserId: number;
   updateUserId: number;
 }) => {
-  const [client] = await db.insert(clientes).values(data).returning();
-
+  const [result] = await db.insert(clientes).values(data).$returningId();
+  const [client] = await db.select().from(clientes).where(eq(clientes.idCliente, result.idCliente));
   return client;
+};
+
+export const updateClientPassword = async (
+  id: number,
+  passwordHash: string,
+) => {
+  await db
+    .update(clientes)
+    .set({
+      passwordHash,
+      updateDate: new Date(),
+    })
+    .where(eq(clientes.idCliente, id));
 };
