@@ -1,7 +1,6 @@
 import {
   mysqlTable,
   int,
-  varchar,
   boolean,
   timestamp,
   bigint,

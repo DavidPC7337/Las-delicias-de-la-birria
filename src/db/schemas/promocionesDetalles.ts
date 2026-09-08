@@ -1,7 +1,6 @@
 import {
   mysqlTable,
   int,
-  varchar,
   timestamp,
   bigint,
 } from "drizzle-orm/mysql-core";

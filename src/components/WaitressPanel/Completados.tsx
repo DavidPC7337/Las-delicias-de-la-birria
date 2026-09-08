@@ -47,6 +47,7 @@ export type Order = {
   numeroComensales: number;
   detalles: OrderDetail[];
   createDate: string;
+  fechaEstado: string;
   idDireccion: number | null;
   direccionCalle: string | null;
   direccionNumeroExterior: string | null;
@@ -72,12 +73,16 @@ export default function Completados({
   filter,
   onFilterChange,
   onOrdersChange,
+  fecha,
+  onFechaChange,
 }: {
   orders: Order[];
   loading: boolean;
   filter: string;
   onFilterChange: (key: string) => void;
   onOrdersChange: (orders: Order[]) => void;
+  fecha: string;
+  onFechaChange: (fecha: string) => void;
 }) {
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [cancelling, setCancelling] = useState<number | null>(null);
@@ -116,10 +121,11 @@ export default function Completados({
     }
   };
 
-  const filteredOrders =
-    filter === "todos"
-      ? orders
-      : orders.filter((o) => o.estadoOrden === filter);
+  const filteredOrders = orders.filter((o) => {
+    if (filter !== "todos" && o.estadoOrden !== filter) return false;
+    const orderFecha = new Date(o.fechaEstado).toLocaleDateString("en-CA");
+    return orderFecha === fecha;
+  });
 
   const formatDate = (dateStr: string) => {
     const d = new Date(dateStr);
@@ -143,9 +149,20 @@ export default function Completados({
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-5">
       <div className="hidden xl:block space-y-5">
-        <p className="text-sm text-gray-500 font-semibold">
-          Total de completados: <span className="text-black font-black">{orders.length}</span>
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-gray-500 font-semibold">
+            Total de completados: <span className="text-black font-black">{filteredOrders.length}</span>
+          </p>
+          <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-wider text-gray-500">
+            <span>Fecha</span>
+            <input
+              type="date"
+              value={fecha}
+              onChange={(e) => onFechaChange(e.target.value)}
+              className="px-3 py-2 rounded-xl bg-white text-gray-700 border border-gray-200 text-[11px] font-bold focus:outline-none focus:border-brand-red"
+            />
+          </label>
+        </div>
 
         <StatusTabs filter={filter} onFilterChange={onFilterChange} filters={completedStatusFilters} />
       </div>

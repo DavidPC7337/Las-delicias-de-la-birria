@@ -89,7 +89,7 @@ export default function AddDirections({
     }));
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent) => {
     e.preventDefault();
 
     if (!form.aliasDireccion.trim()) return;

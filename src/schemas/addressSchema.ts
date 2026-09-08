@@ -27,7 +27,7 @@ export const createAddressSchema = z.object({
 
   referencias: z.string().trim().max(500).optional(),
 
-  urlMaps: z.string().url("URL inválida").optional(),
+  urlMaps: z.url("URL inválida").optional(),
 
   esPrincipal: z.boolean().optional().default(false),
 });

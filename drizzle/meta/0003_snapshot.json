@@ -1,0 +1,3661 @@
+{
+  "version": "5",
+  "dialect": "mysql",
+  "id": "1f0ca71d-4164-4098-9606-3eaa244ad724",
+  "prevId": "c915e342-a95f-4ac4-a58c-23faa13999fb",
+  "tables": {
+    "categorias": {
+      "name": "categorias",
+      "columns": {
+        "id_categoria": {
+          "name": "id_categoria",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "descripcion": {
+          "name": "descripcion",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "tipo_categoria": {
+          "name": "tipo_categoria",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'comida'"
+        },
+        "create_date": {
+          "name": "create_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "create_user_id": {
+          "name": "create_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "update_date": {
+          "name": "update_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "update_user_id": {
+          "name": "update_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "row_id": {
+          "name": "row_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "categorias_create_user_id_usuarios_id_usuario_fk": {
+          "name": "categorias_create_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "categorias",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "create_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "categorias_update_user_id_usuarios_id_usuario_fk": {
+          "name": "categorias_update_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "categorias",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "update_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "categorias_id_categoria": {
+          "name": "categorias_id_categoria",
+          "columns": [
+            "id_categoria"
+          ]
+        }
+      },
+      "uniqueConstraints": {
+        "categorias_nombre_unique": {
+          "name": "categorias_nombre_unique",
+          "columns": [
+            "nombre"
+          ]
+        }
+      },
+      "checkConstraint": {}
+    },
+    "clientes": {
+      "name": "clientes",
+      "columns": {
+        "id_cliente": {
+          "name": "id_cliente",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "apellido_paterno": {
+          "name": "apellido_paterno",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "apellido_materno": {
+          "name": "apellido_materno",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "telefono": {
+          "name": "telefono",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "correo": {
+          "name": "correo",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "password_hash": {
+          "name": "password_hash",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "esta_activo": {
+          "name": "esta_activo",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": true
+        },
+        "create_date": {
+          "name": "create_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "create_user_id": {
+          "name": "create_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "update_date": {
+          "name": "update_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "update_user_id": {
+          "name": "update_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "row_id": {
+          "name": "row_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "clientes_create_user_id_usuarios_id_usuario_fk": {
+          "name": "clientes_create_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "clientes",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "create_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "clientes_update_user_id_usuarios_id_usuario_fk": {
+          "name": "clientes_update_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "clientes",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "update_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "clientes_id_cliente": {
+          "name": "clientes_id_cliente",
+          "columns": [
+            "id_cliente"
+          ]
+        }
+      },
+      "uniqueConstraints": {
+        "clientes_correo_unique": {
+          "name": "clientes_correo_unique",
+          "columns": [
+            "correo"
+          ]
+        }
+      },
+      "checkConstraint": {}
+    },
+    "combo_detalles": {
+      "name": "combo_detalles",
+      "columns": {
+        "id_combo_detalle": {
+          "name": "id_combo_detalle",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "id_combo": {
+          "name": "id_combo",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "id_producto": {
+          "name": "id_producto",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "cantidad": {
+          "name": "cantidad",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
+        },
+        "create_date": {
+          "name": "create_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "create_user_id": {
+          "name": "create_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "update_date": {
+          "name": "update_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "update_user_id": {
+          "name": "update_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "row_id": {
+          "name": "row_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "combo_detalles_id_combo_combos_id_combo_fk": {
+          "name": "combo_detalles_id_combo_combos_id_combo_fk",
+          "tableFrom": "combo_detalles",
+          "tableTo": "combos",
+          "columnsFrom": [
+            "id_combo"
+          ],
+          "columnsTo": [
+            "id_combo"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "combo_detalles_id_producto_productos_id_producto_fk": {
+          "name": "combo_detalles_id_producto_productos_id_producto_fk",
+          "tableFrom": "combo_detalles",
+          "tableTo": "productos",
+          "columnsFrom": [
+            "id_producto"
+          ],
+          "columnsTo": [
+            "id_producto"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "combo_detalles_create_user_id_usuarios_id_usuario_fk": {
+          "name": "combo_detalles_create_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "combo_detalles",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "create_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "combo_detalles_update_user_id_usuarios_id_usuario_fk": {
+          "name": "combo_detalles_update_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "combo_detalles",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "update_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "combo_detalles_id_combo_detalle": {
+          "name": "combo_detalles_id_combo_detalle",
+          "columns": [
+            "id_combo_detalle"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "combo_multimedia": {
+      "name": "combo_multimedia",
+      "columns": {
+        "id_combo_multimedia": {
+          "name": "id_combo_multimedia",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "id_combo": {
+          "name": "id_combo",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "varchar(150)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "descripcion": {
+          "name": "descripcion",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "tipo_archivo": {
+          "name": "tipo_archivo",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "url_recurso": {
+          "name": "url_recurso",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "alt_text": {
+          "name": "alt_text",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "es_principal": {
+          "name": "es_principal",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": false
+        },
+        "create_date": {
+          "name": "create_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "create_user_id": {
+          "name": "create_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "update_date": {
+          "name": "update_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "update_user_id": {
+          "name": "update_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "row_id": {
+          "name": "row_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "combo_multimedia_id_combo_combos_id_combo_fk": {
+          "name": "combo_multimedia_id_combo_combos_id_combo_fk",
+          "tableFrom": "combo_multimedia",
+          "tableTo": "combos",
+          "columnsFrom": [
+            "id_combo"
+          ],
+          "columnsTo": [
+            "id_combo"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "combo_multimedia_create_user_id_usuarios_id_usuario_fk": {
+          "name": "combo_multimedia_create_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "combo_multimedia",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "create_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "combo_multimedia_update_user_id_usuarios_id_usuario_fk": {
+          "name": "combo_multimedia_update_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "combo_multimedia",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "update_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "combo_multimedia_id_combo_multimedia": {
+          "name": "combo_multimedia_id_combo_multimedia",
+          "columns": [
+            "id_combo_multimedia"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "combos": {
+      "name": "combos",
+      "columns": {
+        "id_combo": {
+          "name": "id_combo",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "descripcion": {
+          "name": "descripcion",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "precio": {
+          "name": "precio",
+          "type": "decimal(10,2)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "vigencia_hasta": {
+          "name": "vigencia_hasta",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "create_date": {
+          "name": "create_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "create_user_id": {
+          "name": "create_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "update_date": {
+          "name": "update_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "update_user_id": {
+          "name": "update_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "row_id": {
+          "name": "row_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "combos_create_user_id_usuarios_id_usuario_fk": {
+          "name": "combos_create_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "combos",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "create_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "combos_update_user_id_usuarios_id_usuario_fk": {
+          "name": "combos_update_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "combos",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "update_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "combos_id_combo": {
+          "name": "combos_id_combo",
+          "columns": [
+            "id_combo"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "combo_sucursal": {
+      "name": "combo_sucursal",
+      "columns": {
+        "id_combo_sucursal": {
+          "name": "id_combo_sucursal",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "id_combo": {
+          "name": "id_combo",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "id_sucursal": {
+          "name": "id_sucursal",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "disponible": {
+          "name": "disponible",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": true
+        },
+        "create_date": {
+          "name": "create_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "create_user_id": {
+          "name": "create_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "update_date": {
+          "name": "update_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "update_user_id": {
+          "name": "update_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "row_id": {
+          "name": "row_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "combo_sucursal_id_combo_combos_id_combo_fk": {
+          "name": "combo_sucursal_id_combo_combos_id_combo_fk",
+          "tableFrom": "combo_sucursal",
+          "tableTo": "combos",
+          "columnsFrom": [
+            "id_combo"
+          ],
+          "columnsTo": [
+            "id_combo"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "combo_sucursal_id_sucursal_sucursal_id_sucursal_fk": {
+          "name": "combo_sucursal_id_sucursal_sucursal_id_sucursal_fk",
+          "tableFrom": "combo_sucursal",
+          "tableTo": "sucursal",
+          "columnsFrom": [
+            "id_sucursal"
+          ],
+          "columnsTo": [
+            "id_sucursal"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "combo_sucursal_create_user_id_usuarios_id_usuario_fk": {
+          "name": "combo_sucursal_create_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "combo_sucursal",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "create_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "combo_sucursal_update_user_id_usuarios_id_usuario_fk": {
+          "name": "combo_sucursal_update_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "combo_sucursal",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "update_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "combo_sucursal_id_combo_sucursal": {
+          "name": "combo_sucursal_id_combo_sucursal",
+          "columns": [
+            "id_combo_sucursal"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "detalle_ordenes": {
+      "name": "detalle_ordenes",
+      "columns": {
+        "id_detalle": {
+          "name": "id_detalle",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "id_orden": {
+          "name": "id_orden",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "id_producto": {
+          "name": "id_producto",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "id_combo": {
+          "name": "id_combo",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "id_topping": {
+          "name": "id_topping",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "id_detalle_padre": {
+          "name": "id_detalle_padre",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "cantidad": {
+          "name": "cantidad",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "precio_unitario": {
+          "name": "precio_unitario",
+          "type": "decimal(10,2)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "subtotal": {
+          "name": "subtotal",
+          "type": "decimal(10,2)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "estado_item": {
+          "name": "estado_item",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'Pendiente'"
+        },
+        "tipo_item": {
+          "name": "tipo_item",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'comida'"
+        },
+        "create_date": {
+          "name": "create_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "create_user_id": {
+          "name": "create_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "update_date": {
+          "name": "update_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "update_user_id": {
+          "name": "update_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "row_id": {
+          "name": "row_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "detalle_ordenes_id_orden_ordenes_id_orden_fk": {
+          "name": "detalle_ordenes_id_orden_ordenes_id_orden_fk",
+          "tableFrom": "detalle_ordenes",
+          "tableTo": "ordenes",
+          "columnsFrom": [
+            "id_orden"
+          ],
+          "columnsTo": [
+            "id_orden"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "detalle_ordenes_id_producto_productos_id_producto_fk": {
+          "name": "detalle_ordenes_id_producto_productos_id_producto_fk",
+          "tableFrom": "detalle_ordenes",
+          "tableTo": "productos",
+          "columnsFrom": [
+            "id_producto"
+          ],
+          "columnsTo": [
+            "id_producto"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "detalle_ordenes_id_combo_combos_id_combo_fk": {
+          "name": "detalle_ordenes_id_combo_combos_id_combo_fk",
+          "tableFrom": "detalle_ordenes",
+          "tableTo": "combos",
+          "columnsFrom": [
+            "id_combo"
+          ],
+          "columnsTo": [
+            "id_combo"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "detalle_ordenes_id_topping_toppings_id_topping_fk": {
+          "name": "detalle_ordenes_id_topping_toppings_id_topping_fk",
+          "tableFrom": "detalle_ordenes",
+          "tableTo": "toppings",
+          "columnsFrom": [
+            "id_topping"
+          ],
+          "columnsTo": [
+            "id_topping"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "detalle_ordenes_create_user_id_usuarios_id_usuario_fk": {
+          "name": "detalle_ordenes_create_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "detalle_ordenes",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "create_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "detalle_ordenes_update_user_id_usuarios_id_usuario_fk": {
+          "name": "detalle_ordenes_update_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "detalle_ordenes",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "update_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "detalle_ordenes_id_detalle": {
+          "name": "detalle_ordenes_id_detalle",
+          "columns": [
+            "id_detalle"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "direcciones_clientes": {
+      "name": "direcciones_clientes",
+      "columns": {
+        "id_direccion": {
+          "name": "id_direccion",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "id_cliente": {
+          "name": "id_cliente",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "alias_direccion": {
+          "name": "alias_direccion",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "calle": {
+          "name": "calle",
+          "type": "varchar(150)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "numero_exterior": {
+          "name": "numero_exterior",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "numero_interior": {
+          "name": "numero_interior",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "colonia": {
+          "name": "colonia",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "codigo_postal": {
+          "name": "codigo_postal",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "referencias": {
+          "name": "referencias",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "url_maps": {
+          "name": "url_maps",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "es_principal": {
+          "name": "es_principal",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "create_date": {
+          "name": "create_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "create_user_id": {
+          "name": "create_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "update_date": {
+          "name": "update_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "update_user_id": {
+          "name": "update_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "row_id": {
+          "name": "row_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "direcciones_clientes_id_cliente_clientes_id_cliente_fk": {
+          "name": "direcciones_clientes_id_cliente_clientes_id_cliente_fk",
+          "tableFrom": "direcciones_clientes",
+          "tableTo": "clientes",
+          "columnsFrom": [
+            "id_cliente"
+          ],
+          "columnsTo": [
+            "id_cliente"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "direcciones_clientes_create_user_id_usuarios_id_usuario_fk": {
+          "name": "direcciones_clientes_create_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "direcciones_clientes",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "create_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "direcciones_clientes_update_user_id_usuarios_id_usuario_fk": {
+          "name": "direcciones_clientes_update_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "direcciones_clientes",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "update_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "direcciones_clientes_id_direccion": {
+          "name": "direcciones_clientes_id_direccion",
+          "columns": [
+            "id_direccion"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "empresas": {
+      "name": "empresas",
+      "columns": {
+        "id_empresa": {
+          "name": "id_empresa",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "nombre_comercial": {
+          "name": "nombre_comercial",
+          "type": "varchar(150)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "razon_social": {
+          "name": "razon_social",
+          "type": "varchar(150)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "rfc": {
+          "name": "rfc",
+          "type": "varchar(13)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "whatsapp": {
+          "name": "whatsapp",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "domicilio_fiscal": {
+          "name": "domicilio_fiscal",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "create_date": {
+          "name": "create_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "create_user_id": {
+          "name": "create_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "update_date": {
+          "name": "update_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "update_user_id": {
+          "name": "update_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "row_id": {
+          "name": "row_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "empresas_create_user_id_usuarios_id_usuario_fk": {
+          "name": "empresas_create_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "empresas",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "create_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "empresas_update_user_id_usuarios_id_usuario_fk": {
+          "name": "empresas_update_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "empresas",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "update_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "empresas_id_empresa": {
+          "name": "empresas_id_empresa",
+          "columns": [
+            "id_empresa"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "grupos_toppings": {
+      "name": "grupos_toppings",
+      "columns": {
+        "id_grupo": {
+          "name": "id_grupo",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "descripcion": {
+          "name": "descripcion",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "tipo_categoria": {
+          "name": "tipo_categoria",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'comida'"
+        },
+        "max_seleccionados": {
+          "name": "max_seleccionados",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 0
+        },
+        "create_date": {
+          "name": "create_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "create_user_id": {
+          "name": "create_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "update_date": {
+          "name": "update_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "update_user_id": {
+          "name": "update_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "row_id": {
+          "name": "row_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "grupos_toppings_create_user_id_usuarios_id_usuario_fk": {
+          "name": "grupos_toppings_create_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "grupos_toppings",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "create_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "grupos_toppings_update_user_id_usuarios_id_usuario_fk": {
+          "name": "grupos_toppings_update_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "grupos_toppings",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "update_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "grupos_toppings_id_grupo": {
+          "name": "grupos_toppings_id_grupo",
+          "columns": [
+            "id_grupo"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "mesas": {
+      "name": "mesas",
+      "columns": {
+        "id_mesa": {
+          "name": "id_mesa",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "id_sucursal": {
+          "name": "id_sucursal",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "numero_mesa": {
+          "name": "numero_mesa",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "capacidad": {
+          "name": "capacidad",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 4
+        },
+        "estado": {
+          "name": "estado",
+          "type": "varchar(30)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'Libre'"
+        },
+        "create_date": {
+          "name": "create_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "create_user_id": {
+          "name": "create_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "update_date": {
+          "name": "update_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "update_user_id": {
+          "name": "update_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "row_id": {
+          "name": "row_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "mesas_id_sucursal_sucursal_id_sucursal_fk": {
+          "name": "mesas_id_sucursal_sucursal_id_sucursal_fk",
+          "tableFrom": "mesas",
+          "tableTo": "sucursal",
+          "columnsFrom": [
+            "id_sucursal"
+          ],
+          "columnsTo": [
+            "id_sucursal"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "mesas_create_user_id_usuarios_id_usuario_fk": {
+          "name": "mesas_create_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "mesas",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "create_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "mesas_update_user_id_usuarios_id_usuario_fk": {
+          "name": "mesas_update_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "mesas",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "update_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "mesas_id_mesa": {
+          "name": "mesas_id_mesa",
+          "columns": [
+            "id_mesa"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "ordenes": {
+      "name": "ordenes",
+      "columns": {
+        "id_orden": {
+          "name": "id_orden",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "id_sucursal": {
+          "name": "id_sucursal",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "id_cliente": {
+          "name": "id_cliente",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "id_direccion": {
+          "name": "id_direccion",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "id_mesa": {
+          "name": "id_mesa",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "id_repartidor": {
+          "name": "id_repartidor",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "id_promocion": {
+          "name": "id_promocion",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "subtotal": {
+          "name": "subtotal",
+          "type": "decimal(10,2)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "descuento": {
+          "name": "descuento",
+          "type": "decimal(10,2)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'0'"
+        },
+        "total": {
+          "name": "total",
+          "type": "decimal(10,2)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "tipo_entrega": {
+          "name": "tipo_entrega",
+          "type": "varchar(30)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "estado_orden": {
+          "name": "estado_orden",
+          "type": "varchar(30)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'Recibida'"
+        },
+        "metodo_pago": {
+          "name": "metodo_pago",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "paga_con": {
+          "name": "paga_con",
+          "type": "decimal(10,2)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "pago_verificado": {
+          "name": "pago_verificado",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": true
+        },
+        "numero_comensales": {
+          "name": "numero_comensales",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
+        },
+        "create_date": {
+          "name": "create_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "create_user_id": {
+          "name": "create_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "update_date": {
+          "name": "update_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "update_user_id": {
+          "name": "update_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "fecha_estado": {
+          "name": "fecha_estado",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "row_id": {
+          "name": "row_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "ordenes_id_sucursal_sucursal_id_sucursal_fk": {
+          "name": "ordenes_id_sucursal_sucursal_id_sucursal_fk",
+          "tableFrom": "ordenes",
+          "tableTo": "sucursal",
+          "columnsFrom": [
+            "id_sucursal"
+          ],
+          "columnsTo": [
+            "id_sucursal"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "ordenes_id_cliente_clientes_id_cliente_fk": {
+          "name": "ordenes_id_cliente_clientes_id_cliente_fk",
+          "tableFrom": "ordenes",
+          "tableTo": "clientes",
+          "columnsFrom": [
+            "id_cliente"
+          ],
+          "columnsTo": [
+            "id_cliente"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "ordenes_id_direccion_direcciones_clientes_id_direccion_fk": {
+          "name": "ordenes_id_direccion_direcciones_clientes_id_direccion_fk",
+          "tableFrom": "ordenes",
+          "tableTo": "direcciones_clientes",
+          "columnsFrom": [
+            "id_direccion"
+          ],
+          "columnsTo": [
+            "id_direccion"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "ordenes_id_mesa_mesas_id_mesa_fk": {
+          "name": "ordenes_id_mesa_mesas_id_mesa_fk",
+          "tableFrom": "ordenes",
+          "tableTo": "mesas",
+          "columnsFrom": [
+            "id_mesa"
+          ],
+          "columnsTo": [
+            "id_mesa"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "ordenes_id_repartidor_usuarios_id_usuario_fk": {
+          "name": "ordenes_id_repartidor_usuarios_id_usuario_fk",
+          "tableFrom": "ordenes",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "id_repartidor"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "ordenes_id_promocion_promociones_id_promocion_fk": {
+          "name": "ordenes_id_promocion_promociones_id_promocion_fk",
+          "tableFrom": "ordenes",
+          "tableTo": "promociones",
+          "columnsFrom": [
+            "id_promocion"
+          ],
+          "columnsTo": [
+            "id_promocion"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "ordenes_create_user_id_usuarios_id_usuario_fk": {
+          "name": "ordenes_create_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "ordenes",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "create_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "ordenes_update_user_id_usuarios_id_usuario_fk": {
+          "name": "ordenes_update_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "ordenes",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "update_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "ordenes_id_orden": {
+          "name": "ordenes_id_orden",
+          "columns": [
+            "id_orden"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "producto_grupos_toppings": {
+      "name": "producto_grupos_toppings",
+      "columns": {
+        "id_producto": {
+          "name": "id_producto",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "id_grupo": {
+          "name": "id_grupo",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "create_date": {
+          "name": "create_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "create_user_id": {
+          "name": "create_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "update_date": {
+          "name": "update_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "update_user_id": {
+          "name": "update_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "row_id": {
+          "name": "row_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "producto_grupos_toppings_id_producto_productos_id_producto_fk": {
+          "name": "producto_grupos_toppings_id_producto_productos_id_producto_fk",
+          "tableFrom": "producto_grupos_toppings",
+          "tableTo": "productos",
+          "columnsFrom": [
+            "id_producto"
+          ],
+          "columnsTo": [
+            "id_producto"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "producto_grupos_toppings_id_grupo_grupos_toppings_id_grupo_fk": {
+          "name": "producto_grupos_toppings_id_grupo_grupos_toppings_id_grupo_fk",
+          "tableFrom": "producto_grupos_toppings",
+          "tableTo": "grupos_toppings",
+          "columnsFrom": [
+            "id_grupo"
+          ],
+          "columnsTo": [
+            "id_grupo"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "producto_grupos_toppings_create_user_id_usuarios_id_usuario_fk": {
+          "name": "producto_grupos_toppings_create_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "producto_grupos_toppings",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "create_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "producto_grupos_toppings_update_user_id_usuarios_id_usuario_fk": {
+          "name": "producto_grupos_toppings_update_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "producto_grupos_toppings",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "update_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "producto_multimedia": {
+      "name": "producto_multimedia",
+      "columns": {
+        "id_producto_multimedia": {
+          "name": "id_producto_multimedia",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "id_producto": {
+          "name": "id_producto",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "varchar(150)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "descripcion": {
+          "name": "descripcion",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "tipo_archivo": {
+          "name": "tipo_archivo",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "url_recurso": {
+          "name": "url_recurso",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "alt_text": {
+          "name": "alt_text",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "es_principal": {
+          "name": "es_principal",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": false
+        },
+        "create_date": {
+          "name": "create_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "create_user_id": {
+          "name": "create_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "update_date": {
+          "name": "update_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "update_user_id": {
+          "name": "update_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "row_id": {
+          "name": "row_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "producto_multimedia_id_producto_productos_id_producto_fk": {
+          "name": "producto_multimedia_id_producto_productos_id_producto_fk",
+          "tableFrom": "producto_multimedia",
+          "tableTo": "productos",
+          "columnsFrom": [
+            "id_producto"
+          ],
+          "columnsTo": [
+            "id_producto"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "producto_multimedia_create_user_id_usuarios_id_usuario_fk": {
+          "name": "producto_multimedia_create_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "producto_multimedia",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "create_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "producto_multimedia_update_user_id_usuarios_id_usuario_fk": {
+          "name": "producto_multimedia_update_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "producto_multimedia",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "update_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "producto_multimedia_id_producto_multimedia": {
+          "name": "producto_multimedia_id_producto_multimedia",
+          "columns": [
+            "id_producto_multimedia"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "producto_sucursal": {
+      "name": "producto_sucursal",
+      "columns": {
+        "id_producto_sucursal": {
+          "name": "id_producto_sucursal",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "id_producto": {
+          "name": "id_producto",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "id_sucursal": {
+          "name": "id_sucursal",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "disponible": {
+          "name": "disponible",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": true
+        },
+        "create_date": {
+          "name": "create_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "create_user_id": {
+          "name": "create_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "update_date": {
+          "name": "update_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "update_user_id": {
+          "name": "update_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "row_id": {
+          "name": "row_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "producto_sucursal_id_producto_productos_id_producto_fk": {
+          "name": "producto_sucursal_id_producto_productos_id_producto_fk",
+          "tableFrom": "producto_sucursal",
+          "tableTo": "productos",
+          "columnsFrom": [
+            "id_producto"
+          ],
+          "columnsTo": [
+            "id_producto"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "producto_sucursal_id_sucursal_sucursal_id_sucursal_fk": {
+          "name": "producto_sucursal_id_sucursal_sucursal_id_sucursal_fk",
+          "tableFrom": "producto_sucursal",
+          "tableTo": "sucursal",
+          "columnsFrom": [
+            "id_sucursal"
+          ],
+          "columnsTo": [
+            "id_sucursal"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "producto_sucursal_create_user_id_usuarios_id_usuario_fk": {
+          "name": "producto_sucursal_create_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "producto_sucursal",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "create_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "producto_sucursal_update_user_id_usuarios_id_usuario_fk": {
+          "name": "producto_sucursal_update_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "producto_sucursal",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "update_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "producto_sucursal_id_producto_sucursal": {
+          "name": "producto_sucursal_id_producto_sucursal",
+          "columns": [
+            "id_producto_sucursal"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "productos": {
+      "name": "productos",
+      "columns": {
+        "id_producto": {
+          "name": "id_producto",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "id_categoria": {
+          "name": "id_categoria",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "descripcion": {
+          "name": "descripcion",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "gramaje": {
+          "name": "gramaje",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "precio": {
+          "name": "precio",
+          "type": "decimal(10,2)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "vigencia_hasta": {
+          "name": "vigencia_hasta",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "create_date": {
+          "name": "create_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "create_user_id": {
+          "name": "create_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "update_date": {
+          "name": "update_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "update_user_id": {
+          "name": "update_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "row_id": {
+          "name": "row_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "productos_id_categoria_categorias_id_categoria_fk": {
+          "name": "productos_id_categoria_categorias_id_categoria_fk",
+          "tableFrom": "productos",
+          "tableTo": "categorias",
+          "columnsFrom": [
+            "id_categoria"
+          ],
+          "columnsTo": [
+            "id_categoria"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "productos_create_user_id_usuarios_id_usuario_fk": {
+          "name": "productos_create_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "productos",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "create_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "productos_update_user_id_usuarios_id_usuario_fk": {
+          "name": "productos_update_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "productos",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "update_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "productos_id_producto": {
+          "name": "productos_id_producto",
+          "columns": [
+            "id_producto"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "promocion_sucursal": {
+      "name": "promocion_sucursal",
+      "columns": {
+        "id_promocion_sucursal": {
+          "name": "id_promocion_sucursal",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "id_promocion": {
+          "name": "id_promocion",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "id_sucursal": {
+          "name": "id_sucursal",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "create_date": {
+          "name": "create_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "create_user_id": {
+          "name": "create_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "update_date": {
+          "name": "update_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "update_user_id": {
+          "name": "update_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "row_id": {
+          "name": "row_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "promocion_sucursal_id_promocion_promociones_id_promocion_fk": {
+          "name": "promocion_sucursal_id_promocion_promociones_id_promocion_fk",
+          "tableFrom": "promocion_sucursal",
+          "tableTo": "promociones",
+          "columnsFrom": [
+            "id_promocion"
+          ],
+          "columnsTo": [
+            "id_promocion"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "promocion_sucursal_id_sucursal_sucursal_id_sucursal_fk": {
+          "name": "promocion_sucursal_id_sucursal_sucursal_id_sucursal_fk",
+          "tableFrom": "promocion_sucursal",
+          "tableTo": "sucursal",
+          "columnsFrom": [
+            "id_sucursal"
+          ],
+          "columnsTo": [
+            "id_sucursal"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "promocion_sucursal_create_user_id_usuarios_id_usuario_fk": {
+          "name": "promocion_sucursal_create_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "promocion_sucursal",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "create_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "promocion_sucursal_update_user_id_usuarios_id_usuario_fk": {
+          "name": "promocion_sucursal_update_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "promocion_sucursal",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "update_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "promocion_sucursal_id_promocion_sucursal": {
+          "name": "promocion_sucursal_id_promocion_sucursal",
+          "columns": [
+            "id_promocion_sucursal"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "promociones": {
+      "name": "promociones",
+      "columns": {
+        "id_promocion": {
+          "name": "id_promocion",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "varchar(200)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "descripcion": {
+          "name": "descripcion",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "tipo_descuento": {
+          "name": "tipo_descuento",
+          "type": "varchar(50)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "valor_descuento": {
+          "name": "valor_descuento",
+          "type": "decimal(10,2)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "vigencia_inicio": {
+          "name": "vigencia_inicio",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "vigencia_fin": {
+          "name": "vigencia_fin",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "create_date": {
+          "name": "create_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "create_user_id": {
+          "name": "create_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "update_date": {
+          "name": "update_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "update_user_id": {
+          "name": "update_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "row_id": {
+          "name": "row_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "promociones_create_user_id_usuarios_id_usuario_fk": {
+          "name": "promociones_create_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "promociones",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "create_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "promociones_update_user_id_usuarios_id_usuario_fk": {
+          "name": "promociones_update_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "promociones",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "update_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "promociones_id_promocion": {
+          "name": "promociones_id_promocion",
+          "columns": [
+            "id_promocion"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "promociones_detalles": {
+      "name": "promociones_detalles",
+      "columns": {
+        "id_promocion_detalle": {
+          "name": "id_promocion_detalle",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "id_promocion": {
+          "name": "id_promocion",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "id_producto": {
+          "name": "id_producto",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "id_combo": {
+          "name": "id_combo",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "cantidad": {
+          "name": "cantidad",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": 1
+        },
+        "create_date": {
+          "name": "create_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "create_user_id": {
+          "name": "create_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "update_date": {
+          "name": "update_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "update_user_id": {
+          "name": "update_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "row_id": {
+          "name": "row_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "promociones_detalles_id_promocion_promociones_id_promocion_fk": {
+          "name": "promociones_detalles_id_promocion_promociones_id_promocion_fk",
+          "tableFrom": "promociones_detalles",
+          "tableTo": "promociones",
+          "columnsFrom": [
+            "id_promocion"
+          ],
+          "columnsTo": [
+            "id_promocion"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "promociones_detalles_id_producto_productos_id_producto_fk": {
+          "name": "promociones_detalles_id_producto_productos_id_producto_fk",
+          "tableFrom": "promociones_detalles",
+          "tableTo": "productos",
+          "columnsFrom": [
+            "id_producto"
+          ],
+          "columnsTo": [
+            "id_producto"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "promociones_detalles_id_combo_combos_id_combo_fk": {
+          "name": "promociones_detalles_id_combo_combos_id_combo_fk",
+          "tableFrom": "promociones_detalles",
+          "tableTo": "combos",
+          "columnsFrom": [
+            "id_combo"
+          ],
+          "columnsTo": [
+            "id_combo"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        },
+        "promociones_detalles_create_user_id_usuarios_id_usuario_fk": {
+          "name": "promociones_detalles_create_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "promociones_detalles",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "create_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "promociones_detalles_update_user_id_usuarios_id_usuario_fk": {
+          "name": "promociones_detalles_update_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "promociones_detalles",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "update_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "promociones_detalles_id_promocion_detalle": {
+          "name": "promociones_detalles_id_promocion_detalle",
+          "columns": [
+            "id_promocion_detalle"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "promociones_multimedia": {
+      "name": "promociones_multimedia",
+      "columns": {
+        "id_promocion_multimedia": {
+          "name": "id_promocion_multimedia",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "id_promocion": {
+          "name": "id_promocion",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "varchar(150)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "descripcion": {
+          "name": "descripcion",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "tipo_archivo": {
+          "name": "tipo_archivo",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "url_recurso": {
+          "name": "url_recurso",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "alt_text": {
+          "name": "alt_text",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "es_principal": {
+          "name": "es_principal",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": false
+        },
+        "create_date": {
+          "name": "create_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "create_user_id": {
+          "name": "create_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "update_date": {
+          "name": "update_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "update_user_id": {
+          "name": "update_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "row_id": {
+          "name": "row_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "promociones_multimedia_id_promocion_promociones_id_promocion_fk": {
+          "name": "promociones_multimedia_id_promocion_promociones_id_promocion_fk",
+          "tableFrom": "promociones_multimedia",
+          "tableTo": "promociones",
+          "columnsFrom": [
+            "id_promocion"
+          ],
+          "columnsTo": [
+            "id_promocion"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "promociones_multimedia_create_user_id_usuarios_id_usuario_fk": {
+          "name": "promociones_multimedia_create_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "promociones_multimedia",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "create_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "promociones_multimedia_update_user_id_usuarios_id_usuario_fk": {
+          "name": "promociones_multimedia_update_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "promociones_multimedia",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "update_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "promociones_multimedia_id_promocion_multimedia": {
+          "name": "promociones_multimedia_id_promocion_multimedia",
+          "columns": [
+            "id_promocion_multimedia"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "sucursal_multimedia": {
+      "name": "sucursal_multimedia",
+      "columns": {
+        "id_sucursal_multimedia": {
+          "name": "id_sucursal_multimedia",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "id_sucursal": {
+          "name": "id_sucursal",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "varchar(150)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "descripcion": {
+          "name": "descripcion",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "tipo_archivo": {
+          "name": "tipo_archivo",
+          "type": "varchar(20)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "url_recurso": {
+          "name": "url_recurso",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "alt_text": {
+          "name": "alt_text",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "es_principal": {
+          "name": "es_principal",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": false
+        },
+        "create_date": {
+          "name": "create_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "create_user_id": {
+          "name": "create_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "update_date": {
+          "name": "update_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "update_user_id": {
+          "name": "update_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "row_id": {
+          "name": "row_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "sucursal_multimedia_id_sucursal_sucursal_id_sucursal_fk": {
+          "name": "sucursal_multimedia_id_sucursal_sucursal_id_sucursal_fk",
+          "tableFrom": "sucursal_multimedia",
+          "tableTo": "sucursal",
+          "columnsFrom": [
+            "id_sucursal"
+          ],
+          "columnsTo": [
+            "id_sucursal"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "sucursal_multimedia_create_user_id_usuarios_id_usuario_fk": {
+          "name": "sucursal_multimedia_create_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "sucursal_multimedia",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "create_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "sucursal_multimedia_update_user_id_usuarios_id_usuario_fk": {
+          "name": "sucursal_multimedia_update_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "sucursal_multimedia",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "update_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "sucursal_multimedia_id_sucursal_multimedia": {
+          "name": "sucursal_multimedia_id_sucursal_multimedia",
+          "columns": [
+            "id_sucursal_multimedia"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "sucursal": {
+      "name": "sucursal",
+      "columns": {
+        "id_sucursal": {
+          "name": "id_sucursal",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "id_empresa": {
+          "name": "id_empresa",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "whatsapp": {
+          "name": "whatsapp",
+          "type": "varchar(15)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "calle": {
+          "name": "calle",
+          "type": "varchar(150)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "colonia": {
+          "name": "colonia",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "codigo_postal": {
+          "name": "codigo_postal",
+          "type": "varchar(10)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "url_maps": {
+          "name": "url_maps",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "esta_activa": {
+          "name": "esta_activa",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": true
+        },
+        "create_date": {
+          "name": "create_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "create_user_id": {
+          "name": "create_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "update_date": {
+          "name": "update_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "update_user_id": {
+          "name": "update_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "row_id": {
+          "name": "row_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "sucursal_id_empresa_empresas_id_empresa_fk": {
+          "name": "sucursal_id_empresa_empresas_id_empresa_fk",
+          "tableFrom": "sucursal",
+          "tableTo": "empresas",
+          "columnsFrom": [
+            "id_empresa"
+          ],
+          "columnsTo": [
+            "id_empresa"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "sucursal_create_user_id_usuarios_id_usuario_fk": {
+          "name": "sucursal_create_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "sucursal",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "create_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "sucursal_update_user_id_usuarios_id_usuario_fk": {
+          "name": "sucursal_update_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "sucursal",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "update_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "sucursal_id_sucursal": {
+          "name": "sucursal_id_sucursal",
+          "columns": [
+            "id_sucursal"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "topping_sucursal": {
+      "name": "topping_sucursal",
+      "columns": {
+        "id_topping_sucursal": {
+          "name": "id_topping_sucursal",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "id_topping": {
+          "name": "id_topping",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "id_sucursal": {
+          "name": "id_sucursal",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "disponible": {
+          "name": "disponible",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": true
+        },
+        "create_date": {
+          "name": "create_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "create_user_id": {
+          "name": "create_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "update_date": {
+          "name": "update_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "update_user_id": {
+          "name": "update_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "row_id": {
+          "name": "row_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "topping_sucursal_id_topping_toppings_id_topping_fk": {
+          "name": "topping_sucursal_id_topping_toppings_id_topping_fk",
+          "tableFrom": "topping_sucursal",
+          "tableTo": "toppings",
+          "columnsFrom": [
+            "id_topping"
+          ],
+          "columnsTo": [
+            "id_topping"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "topping_sucursal_id_sucursal_sucursal_id_sucursal_fk": {
+          "name": "topping_sucursal_id_sucursal_sucursal_id_sucursal_fk",
+          "tableFrom": "topping_sucursal",
+          "tableTo": "sucursal",
+          "columnsFrom": [
+            "id_sucursal"
+          ],
+          "columnsTo": [
+            "id_sucursal"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "topping_sucursal_create_user_id_usuarios_id_usuario_fk": {
+          "name": "topping_sucursal_create_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "topping_sucursal",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "create_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "topping_sucursal_update_user_id_usuarios_id_usuario_fk": {
+          "name": "topping_sucursal_update_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "topping_sucursal",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "update_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "topping_sucursal_id_topping_sucursal": {
+          "name": "topping_sucursal_id_topping_sucursal",
+          "columns": [
+            "id_topping_sucursal"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "toppings": {
+      "name": "toppings",
+      "columns": {
+        "id_topping": {
+          "name": "id_topping",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "id_grupo": {
+          "name": "id_grupo",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "descripcion": {
+          "name": "descripcion",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "precio_extra": {
+          "name": "precio_extra",
+          "type": "decimal(10,2)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "'0'"
+        },
+        "vigencia_hasta": {
+          "name": "vigencia_hasta",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "create_date": {
+          "name": "create_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "create_user_id": {
+          "name": "create_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "update_date": {
+          "name": "update_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "update_user_id": {
+          "name": "update_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "row_id": {
+          "name": "row_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "toppings_id_grupo_grupos_toppings_id_grupo_fk": {
+          "name": "toppings_id_grupo_grupos_toppings_id_grupo_fk",
+          "tableFrom": "toppings",
+          "tableTo": "grupos_toppings",
+          "columnsFrom": [
+            "id_grupo"
+          ],
+          "columnsTo": [
+            "id_grupo"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "toppings_create_user_id_usuarios_id_usuario_fk": {
+          "name": "toppings_create_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "toppings",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "create_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "toppings_update_user_id_usuarios_id_usuario_fk": {
+          "name": "toppings_update_user_id_usuarios_id_usuario_fk",
+          "tableFrom": "toppings",
+          "tableTo": "usuarios",
+          "columnsFrom": [
+            "update_user_id"
+          ],
+          "columnsTo": [
+            "id_usuario"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "toppings_id_topping": {
+          "name": "toppings_id_topping",
+          "columns": [
+            "id_topping"
+          ]
+        }
+      },
+      "uniqueConstraints": {},
+      "checkConstraint": {}
+    },
+    "usuarios": {
+      "name": "usuarios",
+      "columns": {
+        "id_usuario": {
+          "name": "id_usuario",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": true
+        },
+        "nombre": {
+          "name": "nombre",
+          "type": "varchar(100)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "correo": {
+          "name": "correo",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "passwordHash": {
+          "name": "passwordHash",
+          "type": "varchar(255)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "rol": {
+          "name": "rol",
+          "type": "varchar(30)",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "esta_activo": {
+          "name": "esta_activo",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false,
+          "default": true
+        },
+        "debe_cambiar_contrasena": {
+          "name": "debe_cambiar_contrasena",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": false
+        },
+        "create_date": {
+          "name": "create_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "create_user_id": {
+          "name": "create_user_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "update_date": {
+          "name": "update_date",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "(now())"
+        },
+        "update_user_id": {
+          "name": "update_user_id",
+          "type": "int",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
+        "row_id": {
+          "name": "row_id",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {
+        "usuarios_id_usuario": {
+          "name": "usuarios_id_usuario",
+          "columns": [
+            "id_usuario"
+          ]
+        }
+      },
+      "uniqueConstraints": {
+        "usuarios_correo_unique": {
+          "name": "usuarios_correo_unique",
+          "columns": [
+            "correo"
+          ]
+        }
+      },
+      "checkConstraint": {}
+    }
+  },
+  "views": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "internal": {
+    "tables": {},
+    "indexes": {}
+  }
+}

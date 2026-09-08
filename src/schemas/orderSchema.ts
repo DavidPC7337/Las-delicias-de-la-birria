@@ -79,6 +79,7 @@ const guestItemDetalleSchema = z.object({
   idCombo: z.number().int().positive().optional().nullable(),
   nombreProducto: z.string().optional(),
   cantidad: z.number().int().positive(),
+  precioProducto: z.number().min(0).optional(),
   toppings: z.array(guestItemToppingSchema).optional(),
 });
 

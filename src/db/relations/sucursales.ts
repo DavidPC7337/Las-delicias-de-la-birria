@@ -1,7 +1,7 @@
 import { relations } from "drizzle-orm";
 import { empresas, sucursales, usuarios } from "../schemas";
 
-export const sucursalesRelaciones = relations(sucursales, ({ one, many }) => ({
+export const sucursalesRelaciones = relations(sucursales, ({ one }) => ({
   createUser: one(usuarios, {
     fields: [sucursales.createUserId],
     references: [usuarios.idUsuario],

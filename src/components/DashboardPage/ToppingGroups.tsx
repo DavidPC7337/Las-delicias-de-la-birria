@@ -90,7 +90,7 @@ export default function ToppingGroups() {
     setErrorModalMessage("");
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent) => {
     e.preventDefault();
     if (!nombre.trim()) return;
     setSubmitting(true);
@@ -139,7 +139,7 @@ export default function ToppingGroups() {
     }
   };
 
-  const handleToppingSubmit = async (e: React.FormEvent) => {
+  const handleToppingSubmit = async (e: React.SubmitEvent) => {
     e.preventDefault();
     if (!selectedGrupo) return;
 

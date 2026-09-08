@@ -11,7 +11,7 @@ import { safeSerialize } from "../../../lib/serialize";
 import { authMiddleware } from "../../../middlewares/authMiddleware";
 import { roleMiddleware } from "../../../middlewares/rolMiddleware";
 
-export const GET: APIRoute = async ({ request, params }) => {
+export const GET: APIRoute = async ({ params }) => {
   const id = Number(params.id);
   if (isNaN(id)) {
     return new Response(JSON.stringify(errorResponse("INVALID_ID")), {

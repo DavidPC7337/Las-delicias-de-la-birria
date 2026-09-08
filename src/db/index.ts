@@ -17,17 +17,18 @@ const poolKey = "__lasDeliciasDbPool";
 const g = globalThis as unknown as Record<string, unknown>;
 
 if (!g[poolKey]) {
-  const pool = mysql.createPool(connectionString, {
-    connectionLimit: 2,
-    maxIdle: 1,
+  const pool = mysql.createPool({
+    uri: connectionString,
+    connectionLimit: 10,
+    maxIdle: 2,
     idleTimeout: 60000,
     waitForConnections: true,
-    queueLimit: 20,
+    queueLimit: 100,
     enableKeepAlive: true,
     keepAliveInitialDelay: 0,
   });
 
-  pool.on("error", (err) => {
+  (pool as unknown as import("node:events").EventEmitter).on("error", (err) => {
     console.error("[db] Pool error:", err?.message ?? err);
   });
 

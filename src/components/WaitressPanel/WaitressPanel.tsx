@@ -16,6 +16,8 @@ export const WaitressPanel = ({ initialTab = "pedidos" }: { initialTab?: string 
   const [completedOrders, setCompletedOrders] = useState<Order[]>([]);
   const [completedLoading, setCompletedLoading] = useState(true);
   const [completedFilter, setCompletedFilter] = useState("Entregada");
+  const [fecha, setFecha] = useState(() => new Date().toLocaleDateString("en-CA"));
+  const [completedFecha, setCompletedFecha] = useState(() => new Date().toLocaleDateString("en-CA"));
 
   const fetchOrders = async () => {
     try {
@@ -68,6 +70,8 @@ export const WaitressPanel = ({ initialTab = "pedidos" }: { initialTab?: string 
             filter={filter}
             onFilterChange={setFilter}
             onOrdersChange={setOrders}
+            fecha={fecha}
+            onFechaChange={setFecha}
           />
         );
       case "completados":
@@ -78,6 +82,8 @@ export const WaitressPanel = ({ initialTab = "pedidos" }: { initialTab?: string 
             filter={completedFilter}
             onFilterChange={setCompletedFilter}
             onOrdersChange={setCompletedOrders}
+            fecha={completedFecha}
+            onFechaChange={setCompletedFecha}
           />
         );
       case "perfil":
@@ -90,6 +96,8 @@ export const WaitressPanel = ({ initialTab = "pedidos" }: { initialTab?: string 
             filter={filter}
             onFilterChange={setFilter}
             onOrdersChange={setOrders}
+            fecha={fecha}
+            onFechaChange={setFecha}
           />
         );
     }
@@ -150,11 +158,29 @@ export const WaitressPanel = ({ initialTab = "pedidos" }: { initialTab?: string 
           </div>
           {active === "pedidos" && (
             <div className="mt-3 -mx-1 xl:hidden">
+              <label className="flex items-center justify-between gap-2 px-1 mb-2 text-[10px] font-black uppercase tracking-wider text-gray-500">
+                <span>Fecha de consulta</span>
+                <input
+                  type="date"
+                  value={fecha}
+                  onChange={(e) => setFecha(e.target.value)}
+                  className="px-3 py-2 rounded-xl bg-white text-gray-700 border border-gray-200 text-[11px] font-bold focus:outline-none focus:border-brand-red"
+                />
+              </label>
               <StatusTabs filter={filter} onFilterChange={setFilter} />
             </div>
           )}
           {active === "completados" && (
             <div className="mt-3 -mx-1 xl:hidden">
+              <label className="flex items-center justify-between gap-2 px-1 mb-2 text-[10px] font-black uppercase tracking-wider text-gray-500">
+                <span>Fecha de consulta</span>
+                <input
+                  type="date"
+                  value={completedFecha}
+                  onChange={(e) => setCompletedFecha(e.target.value)}
+                  className="px-3 py-2 rounded-xl bg-white text-gray-700 border border-gray-200 text-[11px] font-bold focus:outline-none focus:border-brand-red"
+                />
+              </label>
               <StatusTabs
                 filter={completedFilter}
                 onFilterChange={setCompletedFilter}

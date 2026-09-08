@@ -36,7 +36,6 @@ export const createSucursalSchema = z.object({
     .min(1, "El código postal es requerido")
     .max(10, "El código postal no puede exceder 10 caracteres"),
   urlMaps: z
-    .string()
     .url("La URL de Maps no es válida")
     .optional()
     .nullable(),
@@ -77,7 +76,6 @@ export const updateSucursalSchema = z.object({
     .max(10)
     .optional(),
   urlMaps: z
-    .string()
     .url("La URL de Maps no es válida")
     .optional()
     .nullable(),

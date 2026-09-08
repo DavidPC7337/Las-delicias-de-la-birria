@@ -251,7 +251,7 @@ export default function Promociones() {
     });
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent) => {
     e.preventDefault();
     setSuccessMsg("");
 

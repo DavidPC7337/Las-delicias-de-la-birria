@@ -46,6 +46,7 @@ type OrderRow = {
   createUserId: number;
   updateDate: Date | string;
   updateUserId: number;
+  fechaEstado?: Date | string;
   rowId: bigint | null;
   sucursal?: { nombre: string } | null;
   cliente?: { nombre: string; nombreCompleto?: string; telefono?: string } | null;
@@ -126,5 +127,6 @@ export const toOrderDTO = (order: OrderRow): OrderDTO => {
     numeroComensales: Number(order.numeroComensales),
     detalles: detallesList.map(toDetalleDTO),
     createDate: String(order.createDate),
+    fechaEstado: String(order.fechaEstado ?? order.createDate),
   };
 };

@@ -96,13 +96,28 @@ export const formatStatusUpdateMessage = (order: OrderDTO, newStatus: string): s
 
   const addressText = formatAddress(order);
 
+  const sinTotal = ["En Preparacion", "Entregada"].includes(newStatus);
+  const totalLine = sinTotal
+    ? ""
+    : `💰 *Total: $${parseFloat(order.total).toFixed(2)}*\n\n`;
+
+  let paymentLine = "";
+  if (newStatus === "En Camino") {
+    if (order.metodoPago === "efectivo") {
+      paymentLine = `💵 Por favor, prepare el importe de pago.\n\n`;
+    } else if (order.metodoPago === "tarjeta") {
+      paymentLine = `💳 Por favor, prepare su tarjeta(s) de preferencia para el pago, por favor.\n\n`;
+    }
+  }
+
   return (
     `${HEADER}` +
     `¡Hola *${order.nombreCliente}*!\n\n` +
     `${emoji} *${title}* ${emoji}\n\n` +
     `Tu pedido *#${order.id}* ${text}\n\n` +
     (addressText ? `${addressText}\n\n` : "") +
-    `💰 *Total: $${parseFloat(order.total).toFixed(2)}*\n\n` +
+    totalLine +
+    paymentLine +
     `━━━━━━━━━━━━━━━━━━━━━━━━\n` +
     `📞 Contáctanos si necesitas ayuda.\n` +
     `🙌 ¡Gracias por tu preferencia!`

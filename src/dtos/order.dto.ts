@@ -55,4 +55,5 @@ export type OrderDTO = {
   numeroComensales: number;
   detalles: OrderDetailDTO[];
   createDate: string;
+  fechaEstado: string;
 };

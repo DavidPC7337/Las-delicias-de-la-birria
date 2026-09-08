@@ -14,7 +14,7 @@ type ProductoMultimediaRow = {
   createUserId: number;
   updateDate: Date;
   updateUserId: number;
-  rowId: number;
+  rowId: bigint | null;
 };
 
 type ProductRow = {

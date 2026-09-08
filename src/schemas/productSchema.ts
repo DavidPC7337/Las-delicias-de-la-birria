@@ -40,7 +40,7 @@ const vigenciaHastaSchema = z
   }, "La vigencia debe ser una fecha igual o posterior a hoy");
 
 const multimediaItemSchema = z.object({
-  urlRecurso: z.string().url("La URL del recurso no es válida"),
+  urlRecurso: z.url("La URL del recurso no es válida"),
   nombre: z.string().min(1, "El nombre del archivo es requerido").max(150),
   tipoArchivo: z.string().min(1, "El tipo de archivo es requerido").max(20),
   altText: z.string().nullable().optional(),

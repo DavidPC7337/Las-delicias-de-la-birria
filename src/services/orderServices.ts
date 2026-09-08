@@ -1,5 +1,5 @@
 import { findAllOrders, findAllOrdersByClientId, findOrderById, insertOrder, updateOrderById, deleteOrderById } from "../repositories/orderRepository";
-import { findDetallesByOrderId, findDetallesByOrderIdWithCategory, findDetalleById, insertDetalle, updateDetalleById, deleteDetallesByOrderId } from "../repositories/orderDetailRepository";
+import { findDetallesByOrderId, findDetalleById, insertDetalle, updateDetalleById, deleteDetallesByOrderId } from "../repositories/orderDetailRepository";
 import { findAddressById } from "../repositories/addressRepository";
 import { findClientById } from "../repositories/clientRespository";
 import { findSucursalById } from "../repositories/sucursalRepository";
@@ -285,6 +285,9 @@ export const updateOrder = async (
   }
 
   const { detalles: detallesInput, ...orderData } = data;
+  if (orderData.estadoOrden && orderData.estadoOrden !== existing.estadoOrden) {
+    orderData.fechaEstado = new Date();
+  }
   const updated = await updateOrderById(id, orderData);
   if (!updated) {
     return { success: false, error: "ORDER_NOT_FOUND" };
@@ -354,7 +357,7 @@ export const updateOrderStatus = async (
     return { success: false, error: "PAYMENT_NOT_VERIFIED" };
   }
 
-  const updated = await updateOrderById(id, { estadoOrden, updateDate: new Date() });
+  const updated = await updateOrderById(id, { estadoOrden, updateDate: new Date(), fechaEstado: new Date() });
   if (!updated) {
     return { success: false, error: "ORDER_NOT_FOUND" };
   }
@@ -417,6 +420,7 @@ export const updateItemStatus = async (
         estadoOrden: "Cancelada",
         updateDate: new Date(),
         updateUserId: userId,
+        fechaEstado: new Date(),
       });
       if (order.idMesa) {
         await updateMesaEstado(order.idMesa, "Libre");
@@ -436,7 +440,7 @@ export const updateItemStatus = async (
       activePadres.every((d) => d.estadoItem === "Listo") &&
       order.estadoOrden === "En Preparacion"
     ) {
-      await updateOrderById(detalle.idOrden, { estadoOrden: "Lista", updateDate: new Date() });
+      await updateOrderById(detalle.idOrden, { estadoOrden: "Lista", updateDate: new Date(), fechaEstado: new Date() });
       logger.info("Order auto-advanced to Lista", { orderId: detalle.idOrden });
 
       const autoOrder = await findOrderById(detalle.idOrden);
@@ -500,6 +504,7 @@ export const cancelOrderItem = async (
       estadoOrden: "Cancelada",
       updateDate: new Date(),
       updateUserId: userId,
+      fechaEstado: new Date(),
     });
     if (order.idMesa) {
       await updateMesaEstado(order.idMesa, "Libre");
@@ -553,6 +558,7 @@ export const cancelOrderItem = async (
       estadoOrden: "Lista",
       updateDate: new Date(),
       updateUserId: userId,
+      fechaEstado: new Date(),
     });
     logger.info("Order auto-advanced to Lista after item cancelled", { orderId: detalle.idOrden });
   }

@@ -47,6 +47,7 @@ export type Order = {
   numeroComensales: number;
   detalles: OrderDetail[];
   createDate: string;
+  fechaEstado: string;
   idDireccion: number | null;
   direccionCalle: string | null;
   direccionNumeroExterior: string | null;
@@ -114,11 +115,26 @@ function getWhatsAppStatusLink(order: Order, status: string): string | null {
     phone = `52${phone}`;
   }
 
+  const sinTotal = ["En Preparacion", "Entregada"].includes(status);
+  const totalLine = sinTotal
+    ? ""
+    : `💰 Total: $${parseFloat(order.total).toFixed(2)}\n\n`;
+
+  let paymentLine = "";
+  if (status === "Enviada") {
+    if (order.metodoPago === "efectivo") {
+      paymentLine = `💵 Por favor, prepare el importe de pago.\n\n`;
+    } else if (order.metodoPago === "tarjeta") {
+      paymentLine = `💳 Por favor, prepare su tarjeta(s) de preferencia para el pago, por favor.\n\n`;
+    }
+  }
+
   const message = encodeURIComponent(
     `🔥 *LAS DELICIAS DE LA BIRRIA*\n\n` +
     `¡Hola *${order.nombreCliente}*!\n\n` +
     `${msg.emoji} Tu pedido *#${order.id}* ${msg.emoji} ${msg.text}\n\n` +
-    `💰 Total: $${parseFloat(order.total).toFixed(2)}\n\n` +
+    `${totalLine}` +
+    `${paymentLine}` +
     `📞 Contáctanos si necesitas ayuda.\n` +
     `🙌 ¡Gracias por tu preferencia!`
   );
@@ -137,12 +153,16 @@ export default function Pedidos({
   filter,
   onFilterChange,
   onOrdersChange,
+  fecha,
+  onFechaChange,
 }: {
   orders: Order[];
   loading: boolean;
   filter: string;
   onFilterChange: (key: string) => void;
   onOrdersChange: (orders: Order[]) => void;
+  fecha: string;
+  onFechaChange: (fecha: string) => void;
 }) {
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [updating, setUpdating] = useState<number | null>(null);
@@ -157,10 +177,11 @@ export default function Pedidos({
   const [whatsappOrder, setWhatsappOrder] = useState<Order | null>(null);
   const [whatsappStatus, setWhatsappStatus] = useState<string | null>(null);
 
-  const filteredOrders =
-    filter === "todos"
-      ? orders
-      : orders.filter((o) => o.estadoOrden === filter);
+  const filteredOrders = orders.filter((o) => {
+    if (filter !== "todos" && o.estadoOrden !== filter) return false;
+    const orderFecha = new Date(o.fechaEstado).toLocaleDateString("en-CA");
+    return orderFecha === fecha;
+  });
 
   const updateStatus = async (orderId: number, newStatus: string) => {
     setUpdating(orderId);
@@ -307,9 +328,20 @@ export default function Pedidos({
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-5">
       <div className="hidden xl:block space-y-5">
-        <p className="text-sm text-gray-500 font-semibold">
-          Total de pedidos: <span className="text-black font-black">{orders.length}</span>
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-gray-500 font-semibold">
+            Total de pedidos: <span className="text-black font-black">{filteredOrders.length}</span>
+          </p>
+          <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-wider text-gray-500">
+            <span>Fecha</span>
+            <input
+              type="date"
+              value={fecha}
+              onChange={(e) => onFechaChange(e.target.value)}
+              className="px-3 py-2 rounded-xl bg-white text-gray-700 border border-gray-200 text-[11px] font-bold focus:outline-none focus:border-brand-red"
+            />
+          </label>
+        </div>
 
         <StatusTabs filter={filter} onFilterChange={onFilterChange} />
       </div>

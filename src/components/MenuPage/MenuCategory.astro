@@ -1,7 +1,11 @@
 ---
 import MenuItem from "./MenuItem.astro";
 
-const { name, items, catIndex } = Astro.props;
+const { name, items, catIndex } = Astro.props as {
+  name: string;
+  catIndex: number;
+  items: { name: string; description?: string; price: string | number; image?: string }[];
+};
 const isEven = catIndex % 2 === 0;
 ---
 

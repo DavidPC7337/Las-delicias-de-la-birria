@@ -212,7 +212,7 @@ export default function Combos() {
     });
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent) => {
     e.preventDefault();
     setSuccessMsg("");
 
@@ -324,10 +324,6 @@ export default function Combos() {
       setSubmitting(false);
     }
   };
-
-  const allMedia = (selectedCombo?.multimedia ?? []).concat(
-    existingMultimedia.filter((m) => selectedCombo?.multimedia?.every((sm) => sm.idComboMultimedia !== m.idComboMultimedia) ?? true),
-  );
 
   if (loading && view === "grid") {
     return (
@@ -820,7 +816,6 @@ export default function Combos() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {combos.map((combo, idx) => {
               const imagen = combo.multimedia.find((m) => m.esPrincipal)?.urlRecurso ?? combo.multimedia[0]?.urlRecurso ?? null;
-              const ahorro = 0;
               return (
                 <motion.button
                   key={combo.id}

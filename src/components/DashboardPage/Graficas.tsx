@@ -252,7 +252,6 @@ export default function Graficas() {
                 <circle cx="18" cy="18" r="15.9" fill="none" stroke="#f3f4f6" strokeWidth="3" />
                 {donutSegments.map((s, i) => {
                   const circumference = 100;
-                  const dashLength = (s.pct / 100) * circumference;
                   return (
                     <motion.circle
                       key={s.status}

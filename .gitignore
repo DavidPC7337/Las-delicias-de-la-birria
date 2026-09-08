@@ -22,3 +22,16 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# vscode
+.vscode/
+
+# whatsapp web session & cache
+whatsapp-session/
+.wwebjs_cache/
+
+# deployment packages
+*.zip
+
+# logs
+*.log

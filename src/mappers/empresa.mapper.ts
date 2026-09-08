@@ -1,6 +1,6 @@
 import type { EmpresaDTO } from "../dtos/empresa.dto";
 import { toSucursalDTO } from "./sucursal.mapper";
-import type { SucursalMultimediaRow, SucursalRow } from "./sucursal.mapper";
+import type { SucursalRow } from "./sucursal.mapper";
 
 type EmpresaRow = {
   idEmpresa: number;

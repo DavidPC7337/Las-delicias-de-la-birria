@@ -192,9 +192,13 @@ export default function CocinaPanel({ tipo }: { tipo: "comida" | "bebida" }) {
     }
   };
 
-  const relevantOrders = orders.filter((o) =>
-    ["En Preparacion", "Lista"].includes(o.estadoOrden),
-  );
+  const relevantOrders = orders.filter((o) => {
+    if (!["En Preparacion", "Lista"].includes(o.estadoOrden)) return false;
+    const items = o.detalles.filter((d) => d.tipoItem === tipo && !d.idTopping);
+    return items.some(
+      (d) => d.estadoItem === "Pendiente" || d.estadoItem === "En Preparacion",
+    );
+  });
 
   const formatDate = (dateStr: string) => {
     const d = new Date(dateStr);
@@ -222,16 +226,15 @@ export default function CocinaPanel({ tipo }: { tipo: "comida" | "bebida" }) {
       return {
         pendientes: acc.pendientes + items.filter((d) => d.estadoItem === "Pendiente").length,
         preparando: acc.preparando + items.filter((d) => d.estadoItem === "En Preparacion").length,
-        listos: acc.listos + items.filter((d) => d.estadoItem === "Listo").length,
       };
     },
-    { pendientes: 0, preparando: 0, listos: 0 },
+    { pendientes: 0, preparando: 0 },
   );
 
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-3">
       {/* Summary bar */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="bg-white rounded-xl border border-gray-200/60 px-4 py-2 flex items-center justify-between">
           <p className="text-[10px] font-bold text-amber-600 uppercase tracking-wider">Pendientes</p>
           <p className="text-lg font-black text-amber-600">{totals.pendientes}</p>
@@ -239,10 +242,6 @@ export default function CocinaPanel({ tipo }: { tipo: "comida" | "bebida" }) {
         <div className="bg-white rounded-xl border border-gray-200/60 px-4 py-2 flex items-center justify-between">
           <p className="text-[10px] font-bold text-sky-600 uppercase tracking-wider">En Preparación</p>
           <p className="text-lg font-black text-sky-600">{totals.preparando}</p>
-        </div>
-        <div className="bg-white rounded-xl border border-gray-200/60 px-4 py-2 flex items-center justify-between">
-          <p className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider">Completados</p>
-          <p className="text-lg font-black text-emerald-600">{totals.listos}</p>
         </div>
       </div>
 

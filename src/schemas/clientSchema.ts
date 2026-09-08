@@ -15,10 +15,9 @@ export const apellidoSchema = z
   .regex(/^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/, "Solo se permiten letras y espacios");
 
 export const correoSchema = z
-  .string()
+  .email("Correo electrónico inválido")
   .trim()
   .toLowerCase()
-  .email("Correo electrónico inválido")
   .max(255, "El correo electrónico no puede exceder 255 caracteres");
 
 export const telefonoSchema = z

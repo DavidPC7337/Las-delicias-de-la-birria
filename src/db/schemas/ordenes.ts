@@ -35,5 +35,6 @@ export const ordenes = mysqlTable("ordenes", {
   createUserId: int("create_user_id").references(() => usuarios.idUsuario).notNull(),
   updateDate: timestamp("update_date").defaultNow().notNull(),
   updateUserId: int("update_user_id").references(() => usuarios.idUsuario).notNull(),
+  fechaEstado: timestamp("fecha_estado").defaultNow().notNull(),
   rowId: bigint("row_id", { mode: "bigint" }),
 });

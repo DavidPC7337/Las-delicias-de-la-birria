@@ -104,8 +104,8 @@ document.addEventListener('astro:page-load', () => {
 
     const authLink = document.getElementById("auth-link")
     const authLinkMobile = document.getElementById("auth-link-mobile")
-    const profileLink = document.getElementById("profile-link")
-    const profileLinkMobile = document.getElementById("profile-link-mobile")
+    const profileLink = document.getElementById("profile-link") as HTMLAnchorElement
+    const profileLinkMobile = document.getElementById("profile-link-mobile") as HTMLAnchorElement
 
     const logout = async () => {
         try {
@@ -121,8 +121,8 @@ document.addEventListener('astro:page-load', () => {
         }
     }
 
-    const updateUI = (user) => {
-        const isStaff = ["Mesero", "Cocinero Comida", "Cocinero Bebidas"].includes(user?.rol)
+    const updateUI = (user: { rol?: string }) => {
+        const isStaff = ["Mesero", "Cocinero Comida", "Cocinero Bebidas"].includes(user?.rol ?? '')
         const isAdmin = user?.rol === "Administrador"
 
         if (isAdmin) {

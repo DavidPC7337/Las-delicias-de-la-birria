@@ -34,7 +34,6 @@
     const confirmOk = document.getElementById('confirm-ok')
     const guestModal = document.getElementById('guest-modal')
     const guestPrompt = document.getElementById('guest-prompt')
-    const guestLoginBtn = document.getElementById('guest-login-btn')
     const guestContinueBtn = document.getElementById('guest-continue-btn')
     const guestCloseBtn = document.getElementById('guest-close-btn')
     const guestForm = document.getElementById('guest-form')
@@ -400,15 +399,7 @@
         }]
       })
 
-      const body: {
-        idSucursal: number
-        idCliente: number | null
-        tipoEntrega: string
-        numeroComensales: number
-        detalles: typeof detalles
-        idDireccion?: number | null
-        idPromocion?: number | null
-      } = {
+      const body = {
         idSucursal: Number(localStorage.getItem("las-delicias-sucursal")) || 1,
         idCliente: clientId,
         tipoEntrega,
@@ -428,7 +419,7 @@
         body: JSON.stringify(body),
       })
       const text = await res.text()
-      let result: Record<string, unknown>
+      let result
       try { result = JSON.parse(text) } catch { result = { success: false, error: text } }
       if (!result.success) {
         console.error('API error:', res.status, result)
@@ -547,11 +538,6 @@
       if (!apiResult.details || !Array.isArray(apiResult.details) || apiResult.details.length === 0) return apiResult.error || 'Error desconocido'
 
       const first = apiResult.details[0]
-      const raw = first.path || []
-      let field = raw
-        .map(seg => (typeof seg === 'number' ? `Producto #${seg + 1}` : seg))
-        .filter(seg => seg !== 'items')
-        .join(' → ') || 'General'
       let msg = first.message || 'Error de validación'
       return msg
     }

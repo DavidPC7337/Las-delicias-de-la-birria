@@ -6,7 +6,7 @@ import { usuarios } from "../schemas/usuarios";
 
 export const direccionesClientesRelaciones = relations(
   direccionesClientes,
-  ({ one, many }) => ({
+  ({ one }) => ({
     createUser: one(usuarios, {
       fields: [direccionesClientes.createUserId],
       references: [usuarios.idUsuario],

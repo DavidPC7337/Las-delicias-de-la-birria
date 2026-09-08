@@ -8,10 +8,9 @@ const nombreSchema = z
   .regex(/^[A-Za-zÁÉÍÓÚáéíóúÑñ0-9\s]+$/, "Solo se permiten letras, números y espacios");
 
 export const correoSchema = z
-  .string()
+  .email("Correo electrónico inválido")
   .trim()
-  .toLowerCase()
-  .email("Correo electrónico inválido");
+  .toLowerCase();
 
 const passwordSchema = z
   .string()

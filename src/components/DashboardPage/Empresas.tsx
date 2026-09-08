@@ -256,7 +256,7 @@ export default function Empresas() {
     setSucursalModal(true);
   };
 
-  const handleEmpresaSubmit = async (e: React.FormEvent) => {
+  const handleEmpresaSubmit = async (e: React.SubmitEvent) => {
     e.preventDefault();
     setSubmitting(true);
     try {
@@ -290,7 +290,7 @@ export default function Empresas() {
     }
   };
 
-  const handleSucursalSubmit = async (e: React.FormEvent) => {
+  const handleSucursalSubmit = async (e: React.SubmitEvent) => {
     e.preventDefault();
     setSubmitting(true);
     try {

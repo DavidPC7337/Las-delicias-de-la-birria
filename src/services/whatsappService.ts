@@ -59,11 +59,26 @@ class WhatsAppService {
     const cfg = statusConfig[status];
     if (!cfg) return null;
 
+    const sinTotal = ["En Preparacion", "Entregada"].includes(status);
+    const totalLine = sinTotal
+      ? ""
+      : `💰 Total: $${parseFloat(order.total).toFixed(2)}\n\n`;
+
+    let paymentLine = "";
+    if (status === "Enviada") {
+      if (order.metodoPago === "efectivo") {
+        paymentLine = `💵 Por favor, prepare el importe de pago.\n\n`;
+      } else if (order.metodoPago === "tarjeta") {
+        paymentLine = `💳 Por favor, prepare su tarjeta(s) de preferencia para el pago, por favor.\n\n`;
+      }
+    }
+
     const msg = encodeURIComponent(
       `🔥 *LAS DELICIAS DE LA BIRRIA*\n\n` +
       `¡Hola *${order.nombreCliente}*!\n\n` +
       `${cfg.emoji} Tu pedido *#${order.id}* ${cfg.emoji} ${cfg.text}\n\n` +
-      `💰 Total: $${parseFloat(order.total).toFixed(2)}\n\n` +
+      totalLine +
+      paymentLine +
       `📞 Contáctanos si necesitas ayuda.\n` +
       `🙌 ¡Gracias por tu preferencia!`
     );

@@ -319,8 +319,52 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
 </div>
 
 <script>
-  const cloudinaryUrl = (url) => {
-    if (!url || !/^https?:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(url)) return url
+  type CartTopping = { idTopping: number; nombre: string; precioExtra: number }
+  type CartDetail = {
+    idProducto?: number | null
+    idCombo?: number | null
+    cantidad: number
+    precioProducto?: number
+    toppings?: CartTopping[]
+  }
+  type CartItem = {
+    id: number
+    name: string
+    price: number
+    quantity: number
+    image?: string
+    isCombo?: boolean
+    isPromo?: boolean
+    multimedia?: { url?: string }[]
+    detalles?: CartDetail[]
+    selectedToppings?: CartTopping[]
+  }
+  type OrderItem = {
+    cantidad: number
+    nombreProducto?: string | null
+    nombreCombo?: string | null
+    subtotal: string
+    toppings?: { nombreTopping: string; subtotal: string }[]
+  }
+  type Order = {
+    id: number
+    total: string
+    subtotal: string
+    descuento: string
+    tipoEntrega?: string
+    nombreCliente?: string
+    telefonoCliente?: string | null
+    direccionCalle?: string
+    direccionNumeroExterior?: string
+    direccionNumeroInterior?: string
+    direccionColonia?: string
+    direccionCodigoPostal?: string
+    detalles: OrderItem[]
+  }
+  type PaymentInfo = { clabe?: string; banco?: string; whatsappPhone?: string }
+
+  const cloudinaryUrl = (url?: string): string => {
+    if (!url || !/^https?:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\//.test(url)) return url ?? ''
     return url.replace('/image/upload/', '/image/upload/f_auto,q_auto/')
   }
 
@@ -340,24 +384,23 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
       sessionStorage.removeItem('order-idempotency-key')
     }
 
-    const errorModal = document.getElementById('error-modal')
-    const errorModalMessage = document.getElementById('error-modal-message')
-    const errorModalOk = document.getElementById('error-modal-ok')
+    const errorModal = document.getElementById('error-modal') as HTMLElement
+    const errorModalMessage = document.getElementById('error-modal-message') as HTMLElement
+    const errorModalOk = document.getElementById('error-modal-ok') as HTMLButtonElement
 
-    const overlay = document.getElementById('cart-overlay')
-    const drawer = document.getElementById('cart-drawer')
-    const itemsContainer = document.getElementById('cart-items')
-    const emptyState = document.getElementById('cart-empty')
-    const totalEl = document.getElementById('cart-total')
-    const confirmModal = document.getElementById('confirm-modal')
-    const confirmCancel = document.getElementById('confirm-cancel')
-    const confirmOk = document.getElementById('confirm-ok')
-    const guestModal = document.getElementById('guest-modal')
-    const guestPrompt = document.getElementById('guest-prompt')
-    const guestLoginBtn = document.getElementById('guest-login-btn')
-    const guestContinueBtn = document.getElementById('guest-continue-btn')
-    const guestCloseBtn = document.getElementById('guest-close-btn')
-    const guestForm = document.getElementById('guest-form')
+    const overlay = document.getElementById('cart-overlay') as HTMLElement
+    const drawer = document.getElementById('cart-drawer') as HTMLElement
+    const itemsContainer = document.getElementById('cart-items') as HTMLElement
+    const emptyState = document.getElementById('cart-empty') as HTMLElement
+    const totalEl = document.getElementById('cart-total') as HTMLElement
+    const confirmModal = document.getElementById('confirm-modal') as HTMLElement
+    const confirmCancel = document.getElementById('confirm-cancel') as HTMLButtonElement
+    const confirmOk = document.getElementById('confirm-ok') as HTMLButtonElement
+    const guestModal = document.getElementById('guest-modal') as HTMLElement
+    const guestPrompt = document.getElementById('guest-prompt') as HTMLElement
+    const guestContinueBtn = document.getElementById('guest-continue-btn') as HTMLButtonElement
+    const guestCloseBtn = document.getElementById('guest-close-btn') as HTMLButtonElement
+    const guestForm = document.getElementById('guest-form') as HTMLElement
     const guestName = document.getElementById('guest-name') as HTMLInputElement | null
     const guestPhone = document.getElementById('guest-phone') as HTMLInputElement | null
     const guestStreet = document.getElementById('guest-street') as HTMLInputElement | null
@@ -365,57 +408,57 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
     const guestInt = document.getElementById('guest-int') as HTMLInputElement | null
     const guestNeighborhood = document.getElementById('guest-neighborhood') as HTMLInputElement | null
     const guestZip = document.getElementById('guest-zip') as HTMLInputElement | null
-    const guestConfirmBtn = document.getElementById('guest-confirm-btn')
-    const guestSuccess = document.getElementById('guest-success')
-    const guestWhatsappBtn = document.getElementById('guest-whatsapp-btn')
-    const confirmOrderBtn = document.getElementById('confirm-order-btn')
-    const addressModal = document.getElementById('address-modal')
-    const addressList = document.getElementById('address-list')
-    const addressLoading = document.getElementById('address-loading')
-    const addressEmpty = document.getElementById('address-empty')
-    const addressPickupBtn = document.getElementById('address-pickup-btn')
-    const addressCloseBtn = document.getElementById('address-close-btn')
+    const guestConfirmBtn = document.getElementById('guest-confirm-btn') as HTMLButtonElement
+    const guestSuccess = document.getElementById('guest-success') as HTMLElement
+    const guestWhatsappBtn = document.getElementById('guest-whatsapp-btn') as HTMLAnchorElement
+    const confirmOrderBtn = document.getElementById('confirm-order-btn') as HTMLButtonElement
+    const addressModal = document.getElementById('address-modal') as HTMLElement
+    const addressList = document.getElementById('address-list') as HTMLElement
+    const addressLoading = document.getElementById('address-loading') as HTMLElement
+    const addressEmpty = document.getElementById('address-empty') as HTMLElement
+    const addressPickupBtn = document.getElementById('address-pickup-btn') as HTMLButtonElement
+    const addressCloseBtn = document.getElementById('address-close-btn') as HTMLButtonElement
 
-    const paymentModal = document.getElementById('payment-modal')
-    const paymentCloseBtn = document.getElementById('payment-close-btn')
-    const paymentContent = document.getElementById('payment-content')
-    const paymentConfirmBtn = document.getElementById('payment-confirm-btn')
-    const payEfectivo = document.getElementById('pay-efectivo')
-    const payTransferencia = document.getElementById('pay-transferencia')
-    const payTarjeta = document.getElementById('pay-tarjeta')
-    const payEfectivoContent = document.getElementById('payment-efectivo-content')
-    const payTransferenciaContent = document.getElementById('payment-transferencia-content')
-    const payTarjetaContent = document.getElementById('payment-tarjeta-content')
+    const paymentModal = document.getElementById('payment-modal') as HTMLElement
+    const paymentCloseBtn = document.getElementById('payment-close-btn') as HTMLButtonElement
+    const paymentContent = document.getElementById('payment-content') as HTMLElement
+    const paymentConfirmBtn = document.getElementById('payment-confirm-btn') as HTMLButtonElement
+    const payEfectivo = document.getElementById('pay-efectivo') as HTMLElement
+    const payTransferencia = document.getElementById('pay-transferencia') as HTMLElement
+    const payTarjeta = document.getElementById('pay-tarjeta') as HTMLElement
+    const payEfectivoContent = document.getElementById('payment-efectivo-content') as HTMLElement
+    const payTransferenciaContent = document.getElementById('payment-transferencia-content') as HTMLElement
+    const payTarjetaContent = document.getElementById('payment-tarjeta-content') as HTMLElement
     const payCashInput = document.getElementById('pay-cash-input') as HTMLInputElement | null
-    const payCambioDisplay = document.getElementById('pay-cambio-display')
-    const payTotalDisplay = document.getElementById('pay-total-display')
-    const payTransferTotal = document.getElementById('pay-transfer-total')
-    const payClabe = document.getElementById('pay-clabe')
-    const payBanco = document.getElementById('pay-banco')
-    const payWhatsapp = document.getElementById('pay-whatsapp')
-    const paySuccessModal = document.getElementById('pay-success-modal')
-    const paySuccessIcon = document.getElementById('pay-success-icon')
-    const paySuccessTitle = document.getElementById('pay-success-title')
-    const paySuccessMsg = document.getElementById('pay-success-msg')
-    const paySuccessBtn = document.getElementById('pay-success-btn')
+    const payCambioDisplay = document.getElementById('pay-cambio-display') as HTMLElement
+    const payTotalDisplay = document.getElementById('pay-total-display') as HTMLElement
+    const payTransferTotal = document.getElementById('pay-transfer-total') as HTMLElement
+    const payClabe = document.getElementById('pay-clabe') as HTMLElement
+    const payBanco = document.getElementById('pay-banco') as HTMLElement
+    const payWhatsapp = document.getElementById('pay-whatsapp') as HTMLElement
+    const paySuccessModal = document.getElementById('pay-success-modal') as HTMLElement
+    const paySuccessIcon = document.getElementById('pay-success-icon') as HTMLElement
+    const paySuccessTitle = document.getElementById('pay-success-title') as HTMLElement
+    const paySuccessMsg = document.getElementById('pay-success-msg') as HTMLElement
+    const paySuccessBtn = document.getElementById('pay-success-btn') as HTMLButtonElement
 
     if (!overlay || !drawer) return
 
-    let pendingRemoveIndex = null
-    let pendingClientId = null
-    let pendingPaymentOrder = null
-    let pendingPaymentRedirect = null
+    let pendingRemoveIndex: number | null = null
+    let pendingClientId: number | null = null
+    let pendingPaymentOrder: Order | null = null
+    let pendingPaymentRedirect: string | null = null
 
-    const updateBadges = (cart) => {
+    const updateBadges = (cart: CartItem[]) => {
       const count = cart.reduce((sum, item) => sum + (item.quantity || 0), 0)
-      document.querySelectorAll('.cart-count-badge').forEach(el => { el.textContent = count })
+      document.querySelectorAll('.cart-count-badge').forEach(el => { el.textContent = String(count) })
     }
 
-    const getCart = () => {
-      try { return JSON.parse(localStorage.getItem('las-delicias-cart') || '[]') } catch { return [] }
+    const getCart = (): CartItem[] => {
+      try { return JSON.parse(localStorage.getItem('las-delicias-cart') || '[]') as CartItem[] } catch { return [] }
     }
 
-    const saveCart = (cart) => {
+    const saveCart = (cart: CartItem[]) => {
       localStorage.setItem('las-delicias-cart', JSON.stringify(cart))
       updateBadges(cart)
       window.dispatchEvent(new CustomEvent('cart-updated', { detail: cart }))
@@ -449,8 +492,8 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
 
         const imgSrc = cloudinaryUrl(item.image || item.multimedia?.[0]?.url || '')
 
-        const hasToppings = item.selectedToppings?.length > 0
-        const toppingItems = hasToppings
+        const hasToppings = (item.selectedToppings?.length ?? 0) > 0
+        const toppingItems = hasToppings && item.selectedToppings
           ? item.selectedToppings.map(t => `
             <div class="flex items-center justify-between py-1.5 px-1">
               <span class="text-xs font-semibold text-gray-600">${t.nombre}</span>
@@ -461,7 +504,7 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
 
         const div = document.createElement('div')
         div.className = 'cart-item bg-gray-50 rounded-xl overflow-hidden'
-        div.dataset.index = index
+        div.dataset.index = String(index)
         div.innerHTML = `
           <div class="flex gap-3 p-3 cursor-pointer toggle-details">
             ${imgSrc ? `<img src="${imgSrc}" alt="${item.name}" class="w-20 h-20 object-cover rounded-lg flex-shrink-0" width="80" height="80" loading="lazy" onerror="this.style.display='none'" />` : ''}
@@ -524,7 +567,7 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
       document.body.style.overflow = ''
     }
 
-    const showConfirmModal = (index) => {
+    const showConfirmModal = (index: number) => {
       pendingRemoveIndex = index
       confirmModal.classList.remove('opacity-0', 'pointer-events-none')
       confirmModal.classList.add('opacity-100')
@@ -536,7 +579,7 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
       confirmModal.classList.remove('opacity-100')
     }
 
-    const showErrorModal = (message) => {
+    const showErrorModal = (message: string) => {
       if (errorModalMessage) errorModalMessage.textContent = message
       errorModal.classList.remove('opacity-0', 'pointer-events-none')
       errorModal.classList.add('opacity-100')
@@ -572,7 +615,7 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
       if (guestForm) guestForm.classList.remove('hidden')
     }
 
-    const showAddressModal = async (clientId) => {
+    const showAddressModal = async (clientId: number) => {
       pendingClientId = clientId
       addressList.innerHTML = ''
       addressLoading.classList.remove('hidden')
@@ -592,7 +635,7 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
           return
         }
 
-        json.data.forEach((addr) => {
+        json.data.forEach((addr: { idDireccion: number; aliasDireccion?: string | null; numeroExterior: string; numeroInterior?: string | null; referencias?: string | null; calle: string; colonia: string; codigoPostal?: string | null }) => {
           const card = document.createElement('button')
           card.className = 'w-full text-left p-4 rounded-xl border-2 border-gray-200 hover:border-brand-red hover:bg-red-50/30 transition-all cursor-pointer'
           const aliasHtml = addr.aliasDireccion ? `<p class="text-xs font-bold text-brand-red uppercase tracking-wider mb-1">${addr.aliasDireccion}</p>` : ''
@@ -619,7 +662,7 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
       addressModal.classList.remove('opacity-100')
     }
 
-    const selectAddress = async (idDireccion, clientId) => {
+    const selectAddress = async (idDireccion: number, clientId: number) => {
       hideAddressModal()
       try {
         confirmOrderBtn.textContent = 'Procesando...'
@@ -632,19 +675,19 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
         confirmOrderBtn.textContent = 'Confirmar Orden'
         confirmOrderBtn.disabled = false
         if (order) {
-          showPaymentModal(order, '/client?tab=pedidos')
+          showPaymentModal(order as Order, '/client?tab=pedidos')
           return
         }
         window.location.href = '/client?tab=pedidos'
       } catch (err) {
         console.error('Error al crear pedido:', err)
-        showErrorModal(err.message)
+        showErrorModal(err instanceof Error ? err.message : 'Error al crear el pedido')
         confirmOrderBtn.textContent = 'Confirmar Orden'
         confirmOrderBtn.disabled = false
       }
     }
 
-    const createOrderForClient = async (clientId, opts = {}) => {
+    const createOrderForClient = async (clientId: number | null, opts: { tipoEntrega?: string; idDireccion?: number | null } = {}) => {
       const cart = getCart()
       if (cart.length === 0) return null
 
@@ -660,7 +703,7 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
             const totalIndiv = item.detalles.reduce((s, d) => s + (Number(d.precioProducto) || 0) * (Number(d.cantidad) || 1), 0)
             return item.detalles.map(d => {
               const qty = Number(d.cantidad) || 1
-              const distPrice = totalIndiv > 0 ? Math.round((promoPrice * ((Number(d.precioProducto) || 0) * qty / totalIndiv)) * 100) / 100 : Math.round((promoPrice / item.detalles.length) * 100) / 100
+              const distPrice = totalIndiv > 0 ? Math.round((promoPrice * ((Number(d.precioProducto) || 0) * qty / totalIndiv)) * 100) / 100 : Math.round((promoPrice / (item.detalles?.length || 1)) * 100) / 100
               return {
                 idProducto: d.idProducto || null,
                 idCombo: d.idCombo || null,
@@ -692,7 +735,7 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
             const totalIndiv = item.detalles.reduce((s, d) => s + (Number(d.precioProducto) || 0) * (Number(d.cantidad) || 1), 0)
             return item.detalles.map(d => {
               const qty = Number(d.cantidad) || 1
-              const distPrice = totalIndiv > 0 ? Math.round((bundlePrice * ((Number(d.precioProducto) || 0) * qty / totalIndiv)) * 100) / 100 : Math.round((bundlePrice / item.detalles.length) * 100) / 100
+              const distPrice = totalIndiv > 0 ? Math.round((bundlePrice * ((Number(d.precioProducto) || 0) * qty / totalIndiv)) * 100) / 100 : Math.round((bundlePrice / (item.detalles?.length || 1)) * 100) / 100
               return {
                 idProducto: d.idProducto || null,
                 idCombo: null,
@@ -763,7 +806,7 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
       try { result = JSON.parse(text) } catch { result = { success: false, error: text } }
       if (!result.success) {
         console.error('API error:', res.status, result)
-        throw new Error(friendlyError(result))
+        throw new Error(friendlyError(result as Parameters<typeof friendlyError>[0]))
       }
       return result.data
     }
@@ -801,29 +844,29 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
         confirmOrderBtn.textContent = 'Confirmar Orden'
         confirmOrderBtn.disabled = false
         if (order) {
-          showPaymentModal(order, '/client?tab=pedidos')
+          showPaymentModal(order as Order, '/client?tab=pedidos')
           return
         }
         window.location.href = '/client?tab=pedidos'
       } catch (err) {
         console.error('Error al crear pedido:', err)
-        showErrorModal(err.message)
+        showErrorModal(err instanceof Error ? err.message : 'Error al crear el pedido')
         confirmOrderBtn.textContent = 'Confirmar Orden'
         confirmOrderBtn.disabled = false
       }
     }
 
-    const paymentLabel = (metodo) => {
+    const paymentLabel = (metodo: string): string => {
       if (metodo === 'efectivo') return 'Efectivo 💵'
       if (metodo === 'transferencia') return 'Transferencia 🏦'
       if (metodo === 'tarjeta') return 'Tarjeta 💳'
       return ''
     }
 
-    const formatWhatsAppMessage = (order, metodo) => {
+    const formatWhatsAppMessage = (order: Order, metodo?: string | null): string => {
       const items = order.detalles.map(d => {
         const base = `▸ ${d.cantidad}x ${d.nombreProducto ?? d.nombreCombo} — $${parseFloat(d.subtotal).toFixed(2)}`
-        const toppings = d.toppings.map(t =>
+        const toppings = (d.toppings ?? []).map(t =>
           `   └ ${t.nombreTopping} — $${parseFloat(t.subtotal).toFixed(2)}`
         ).join('\n')
         return toppings ? `${base}\n${toppings}` : base
@@ -837,7 +880,7 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
         ? `🏷️ Descuento: -$${parseFloat(order.descuento).toFixed(2)}\n`
         : ''
 
-      const metodoLabel = paymentLabel(metodo)
+      const metodoLabel = paymentLabel(metodo ?? '')
       const metodoText = metodoLabel
         ? `💳 *Método de pago:* ${metodoLabel}\n`
         : ''
@@ -867,7 +910,7 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
       )
     }
 
-    const normalizeCartItem = (item) => ({
+    const normalizeCartItem = (item: CartItem): CartItem => ({
       ...item,
       id: Number(item.id) || 0,
       price: Number(item.price) || 0,
@@ -889,16 +932,11 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
       })),
     })
 
-    const friendlyError = (apiResult) => {
+    const friendlyError = (apiResult: { details?: { path?: (string | number)[]; message?: string }[]; error?: string }): string => {
       if (!apiResult.details || !Array.isArray(apiResult.details) || apiResult.details.length === 0) return apiResult.error || 'Error desconocido'
 
       const first = apiResult.details[0]
-      const raw = first.path || []
-      let field = raw
-        .map(seg => (typeof seg === 'number' ? `Producto #${seg + 1}` : seg))
-        .filter(seg => seg !== 'items')
-        .join(' → ') || 'General'
-      let msg = first.message || 'Error de validación'
+      const msg = first.message || 'Error de validación'
       return msg
     }
 
@@ -983,14 +1021,14 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
         guestConfirmBtn.disabled = false
       } catch (err) {
         console.error('Error al procesar pedido invitado:', err)
-        showErrorModal(err.message)
+        showErrorModal(err instanceof Error ? err.message : 'Error al procesar el pedido')
         guestConfirmBtn.textContent = 'Confirmar Pedido'
         guestConfirmBtn.disabled = false
       }
     }
 
-    let paymentInfoCache = null
-    const getPaymentInfo = async () => {
+    let paymentInfoCache: PaymentInfo | null = null
+    const getPaymentInfo = async (): Promise<PaymentInfo | null> => {
       if (paymentInfoCache) return paymentInfoCache
       try {
         const res = await fetch('/api/payment/info')
@@ -1000,7 +1038,7 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
       } catch { return null }
     }
 
-    const showPaymentModal = async (order, redirectUrl) => {
+    const showPaymentModal = async (order: Order, redirectUrl?: string | null) => {
       pendingPaymentOrder = order
       pendingPaymentRedirect = redirectUrl || null
 
@@ -1055,12 +1093,12 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
       paymentModal.classList.remove('opacity-100')
     }
 
-    let selectedMetodo = null
+    let selectedMetodo: string | null = null
 
     document.querySelectorAll('.pay-option').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const metodo = btn.dataset.metodo
-        selectedMetodo = metodo
+        const metodo = (btn as HTMLElement).dataset.metodo
+        selectedMetodo = metodo || null
 
         document.querySelectorAll('.pay-option').forEach((b) => {
           b.classList.remove('border-brand-red', 'bg-red-50/30')
@@ -1093,7 +1131,7 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
 
     if (payCashInput) {
       payCashInput.addEventListener('input', () => {
-        const total = parseFloat(pendingPaymentOrder?.total || 0)
+        const total = parseFloat(pendingPaymentOrder?.total || '0')
         const pagaCon = parseFloat(payCashInput.value || '0')
         if (pagaCon >= total && pagaCon > 0) {
           const cambio = pagaCon - total
@@ -1139,7 +1177,7 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
           return
         }
 
-        const updatedOrder = json.data
+        const updatedOrder = json.data as Order | null
         const waPhone = paymentInfoCache?.whatsappPhone || ''
         if (guestWhatsappBtn && updatedOrder) {
           const message = formatWhatsAppMessage(updatedOrder, selectedMetodo)
@@ -1232,12 +1270,14 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
     window.addEventListener('cart-updated', () => renderCart())
 
     document.addEventListener('click', (e) => {
-      const toggleBtn = e.target.closest('.toggle-details')
-      if (toggleBtn && !e.target.closest('.qty-btn')) {
+      const target = e.target as HTMLElement | null
+      if (!target) return
+      const toggleBtn = target.closest('.toggle-details')
+      if (toggleBtn && !target.closest('.qty-btn')) {
         const item = toggleBtn.closest('.cart-item')
         if (!item) return
         const content = item.querySelector('.details-content')
-        const chevron = item.querySelector('.chevron')
+        const chevron = item.querySelector('.chevron') as HTMLElement | null
         if (content) {
           content.classList.toggle('hidden')
           if (chevron) chevron.style.transform = content.classList.contains('hidden') ? '' : 'rotate(180deg)'
@@ -1245,11 +1285,11 @@ import XMarkIcon from 'heroicons/16/solid/x-mark.svg'
         return
       }
 
-      if (!e.target.closest('.qty-btn')) return
-      const btn = e.target.closest('.qty-btn')
-      const itemEl = btn.closest('.cart-item')
+      if (!target.closest('.qty-btn')) return
+      const btn = target.closest('.qty-btn') as HTMLElement
+      const itemEl = btn.closest('.cart-item') as HTMLElement | null
       if (!itemEl) return
-      const index = parseInt(itemEl.dataset.index)
+      const index = parseInt(itemEl.dataset.index || '')
 
       const cart = getCart()
 
