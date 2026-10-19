@@ -9,11 +9,7 @@ export const createAddressSchema = z.object({
 
   calle: z.string().trim().min(1, "La calle es obligatoria.").max(150),
 
-  numeroExterior: z
-    .string()
-    .trim()
-    .min(1, "El número exterior es obligatorio.")
-    .max(20),
+  numeroExterior: z.string().trim().max(20).optional(),
 
   numeroInterior: z.string().trim().max(20).optional(),
 

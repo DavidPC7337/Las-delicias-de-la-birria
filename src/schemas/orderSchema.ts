@@ -2,6 +2,12 @@ import { z } from "zod";
 
 const tipoEntregaSchema = z.enum(["Domicilio", "Para Llevar", "Comensal Mesa"]);
 
+const numeroComensalesSchema = z
+  .number({ error: "Indica cuántos comensales son." })
+  .int("El número de comensales debe ser un número entero.")
+  .min(1, "Debe haber al menos 1 comensal.")
+  .max(20, "El máximo es de 20 comensales.");
+
 const estadoOrdenSchema = z.enum([
   "Recibida",
   "En Preparacion",
@@ -34,7 +40,7 @@ export const createOrderSchema = z.object({
   idRepartidor: z.number().int().positive().optional().nullable(),
   idPromocion: z.number().int().positive().optional().nullable(),
   tipoEntrega: tipoEntregaSchema,
-  numeroComensales: z.number().int().positive().default(1),
+  numeroComensales: numeroComensalesSchema,
   detalles: z.array(detalleItemSchema).min(1, "Debe agregar al menos un detalle"),
 });
 
@@ -47,7 +53,7 @@ export const updateOrderSchema = z.object({
   descuento: z.string().or(z.number()).optional(),
   total: z.string().or(z.number()).optional(),
   tipoEntrega: tipoEntregaSchema.optional(),
-  numeroComensales: z.number().int().positive().optional(),
+  numeroComensales: numeroComensalesSchema.optional(),
 });
 
 const metodoPagoEnum = z.enum(["efectivo", "transferencia", "tarjeta"]);
@@ -100,5 +106,6 @@ export const guestOrderSchema = z.object({
   idSucursal: z.number().int().positive().default(1),
   nombre: z.string().min(1, "El nombre es requerido").max(100),
   telefono: z.string().min(10, "El teléfono debe tener al menos 10 dígitos").max(15),
+  numeroComensales: numeroComensalesSchema,
   direccion: guestDireccionSchema,
 });

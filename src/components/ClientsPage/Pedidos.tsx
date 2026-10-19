@@ -34,6 +34,9 @@ type Order = {
   tipoEntrega: string;
   estadoOrden: string;
   numeroComensales: number;
+  entregaEstimada: string | null;
+  entregaMinutosMin: number | null;
+  entregaMinutosMax: number | null;
   detalles: OrderDetail[];
   createDate: string;
   idDireccion: number | null;
@@ -70,6 +73,9 @@ const tipoEntregaLabels: Record<string, string> = {
   "Para Llevar": "Para Llevar",
   "Comensal Mesa": "Comensal en Mesa",
 };
+
+const formatHora = (iso: string) =>
+  new Date(iso).toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
 
 const tipoEntregaIcons: Record<string, string> = {
   Domicilio: "M15 10.5a3 3 0 11-6 0 3 3 0 016 0zM19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z",
@@ -197,6 +203,11 @@ export default function Pedidos() {
                 <span className="text-[10px] font-bold text-gray-500 bg-gray-100 px-2.5 py-1 rounded-full">
                   {order.detalles.length} artículo{order.detalles.length !== 1 ? "s" : ""}
                 </span>
+                {order.entregaEstimada && (
+                  <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full">
+                    🕒 Llega a las {formatHora(order.entregaEstimada)}
+                  </span>
+                )}
                 {order.tipoEntrega === "Domicilio" && order.direccionCalle && (
                   <span className="text-[10px] font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full inline-flex items-center gap-1">
                     <svg className="w-3 h-3" fill="none" viewBox="0 0 24 24" stroke-width={2.5} stroke="currentColor">
@@ -302,7 +313,22 @@ export default function Pedidos() {
                   <span className="text-[10px] font-bold text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
                     {selectedOrder.detalles.length} artículo{selectedOrder.detalles.length !== 1 ? "s" : ""}
                   </span>
+                  <span className="text-[10px] font-bold text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
+                    {selectedOrder.numeroComensales} comensal{selectedOrder.numeroComensales !== 1 ? "es" : ""}
+                  </span>
                 </div>
+
+                {selectedOrder.entregaEstimada && selectedOrder.entregaMinutosMax !== null && (
+                  <div className="mt-4 p-3 rounded-xl bg-amber-50/80 border border-amber-100">
+                    <p className="text-[10px] font-bold text-amber-600 uppercase tracking-wider mb-1">Entrega estimada</p>
+                    <p className="text-sm font-bold text-gray-800">
+                      Llega entre {selectedOrder.entregaMinutosMin} y {selectedOrder.entregaMinutosMax} min
+                    </p>
+                    <p className="text-xs font-semibold text-gray-500">
+                      A más tardar a las {formatHora(selectedOrder.entregaEstimada)}
+                    </p>
+                  </div>
+                )}
 
                 {/* Address section */}
                 {selectedOrder.tipoEntrega === "Domicilio" && selectedOrder.direccionCalle && (

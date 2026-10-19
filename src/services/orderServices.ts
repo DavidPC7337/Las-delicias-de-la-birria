@@ -13,6 +13,7 @@ import type { ServiceResponse } from "../types/serviceResponsesTypes";
 import type { OrderDTO } from "../dtos/order.dto";
 import { toOrderDTO } from "../mappers/order.mapper";
 import { logger } from "./loggerService";
+import { estimateDelivery } from "./deliveryEstimateService";
 import { getWhatsAppService } from "./whatsappService";
 
 const enrichWithRelations = async <T extends { idOrden: number; idSucursal: number; idCliente: number; idDireccion?: number | null; idPromocion?: number | null }>(order: T) => {
@@ -195,6 +196,9 @@ export const createOrder = async (
   const subtotalStr = subtotalValue.toFixed(2);
   const totalStr = (subtotalValue - totalDescuento).toFixed(2);
 
+  // Se calcula antes de insertar para que el pedido nuevo no se cuente a sí mismo.
+  const { entregaEstimada } = await estimateDelivery(data.idSucursal);
+
   const order = await insertOrder({
     idSucursal: data.idSucursal,
     idCliente: data.idCliente,
@@ -207,6 +211,7 @@ export const createOrder = async (
     total: totalStr,
     tipoEntrega: data.tipoEntrega,
     numeroComensales: data.numeroComensales ?? 1,
+    entregaEstimada,
     createUserId: userId,
     updateUserId: userId,
   });

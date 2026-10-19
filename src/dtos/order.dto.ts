@@ -53,6 +53,10 @@ export type OrderDTO = {
   cambio: string | null;
   pagoVerificado: boolean;
   numeroComensales: number;
+  // ISO; null en pedidos creados antes de existir el estimado.
+  entregaEstimada: string | null;
+  entregaMinutosMin: number | null;
+  entregaMinutosMax: number | null;
   detalles: OrderDetailDTO[];
   createDate: string;
   fechaEstado: string;

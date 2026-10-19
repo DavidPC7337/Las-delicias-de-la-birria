@@ -9,6 +9,8 @@ import {
 import { createAddressSchema } from "../../../../schemas/addressSchema";
 import { errorResponse, successResponse } from "../../../../lib/safeResponse";
 
+const SYSTEM_USER_ID = 1;
+
 export const POST: APIRoute = async ({ request, params }) => {
   const auth = authMiddleware(request);
 
@@ -45,11 +47,16 @@ export const POST: APIRoute = async ({ request, params }) => {
     );
   }
 
-  const result = await createAddress(idCliente, parsed.data, auth.payload.id);
+  // create_user_id / update_user_id apuntan a usuarios.id_usuario; un cliente
+  // no es un usuario, así que se usa el usuario de sistema (igual que en el registro).
+  const auditUserId =
+    auth.payload.accountType === "client" ? SYSTEM_USER_ID : auth.payload.id;
+
+  const result = await createAddress(idCliente, parsed.data, auditUserId);
 
   if (!result.success) {
-    return new Response(JSON.stringify(errorResponse("UNKNOWN_ERROR")), {
-      status: 400,
+    return new Response(JSON.stringify(errorResponse(result.error!)), {
+      status: result.error === "CLIENT_NOT_FOUND" ? 404 : 500,
     });
   }
 

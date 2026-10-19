@@ -11,5 +11,7 @@ export type SucursalDTO = {
   codigoPostal: string;
   urlMaps: string | null;
   estaActiva: boolean;
+  tiempoPreparacionMin: number;
+  minutosPorPedidoEnCola: number;
   multimedia: SucursalMultimediaDTO[];
 };

@@ -1,4 +1,5 @@
 import type { OrderDTO, OrderDetailDTO, OrderDetailToppingDTO } from "../dtos/order.dto";
+import { MARGEN_ENTREGA_MIN } from "../lib/deliveryEstimate";
 
 type OrderDetailToppingRow = {
   idDetalle: number;
@@ -39,6 +40,7 @@ type OrderRow = {
   tipoEntrega: string;
   estadoOrden: string;
   numeroComensales: number;
+  entregaEstimada?: Date | string | null;
   metodoPago?: string | null;
   pagaCon?: string | null;
   pagoVerificado?: boolean;
@@ -92,6 +94,25 @@ const toDetalleDTO = (det: OrderDetailRow): OrderDetailDTO => {
   };
 };
 
+// El rango se reconstruye a partir de la hora de creación porque solo se
+// guarda el límite superior (entrega_estimada).
+const toEntregaEstimadaDTO = (
+  entregaEstimada: Date | string | null | undefined,
+  createDate: Date | string,
+): Pick<OrderDTO, "entregaEstimada" | "entregaMinutosMin" | "entregaMinutosMax"> => {
+  const entrega = entregaEstimada ? new Date(entregaEstimada) : null;
+  const creada = new Date(createDate);
+  if (!entrega || Number.isNaN(entrega.getTime()) || Number.isNaN(creada.getTime())) {
+    return { entregaEstimada: null, entregaMinutosMin: null, entregaMinutosMax: null };
+  }
+  const max = Math.round((entrega.getTime() - creada.getTime()) / 60_000);
+  return {
+    entregaEstimada: entrega.toISOString(),
+    entregaMinutosMin: Math.max(0, max - MARGEN_ENTREGA_MIN),
+    entregaMinutosMax: max,
+  };
+};
+
 export const toOrderDTO = (order: OrderRow): OrderDTO => {
   const detallesList = order.detalles ?? [];
   const dir = order.direccion;
@@ -125,6 +146,7 @@ export const toOrderDTO = (order: OrderRow): OrderDTO => {
     cambio: order.pagaCon && order.total ? (Number(order.pagaCon) - Number(order.total)).toFixed(2) : null,
     pagoVerificado: order.pagoVerificado ?? true,
     numeroComensales: Number(order.numeroComensales),
+    ...toEntregaEstimadaDTO(order.entregaEstimada, order.createDate),
     detalles: detallesList.map(toDetalleDTO),
     createDate: String(order.createDate),
     fechaEstado: String(order.fechaEstado ?? order.createDate),

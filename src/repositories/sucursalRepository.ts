@@ -31,6 +31,8 @@ export const insertSucursal = async (data: {
   codigoPostal: string;
   urlMaps?: string | null;
   estaActiva?: boolean;
+  tiempoPreparacionMin?: number;
+  minutosPorPedidoEnCola?: number;
   createUserId: number;
   updateUserId: number;
 }) => {

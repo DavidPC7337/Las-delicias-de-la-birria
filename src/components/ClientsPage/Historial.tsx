@@ -318,6 +318,9 @@ export default function Historial() {
                   <span className="text-[10px] font-bold text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
                     {selectedOrder.detalles.length} artículo{selectedOrder.detalles.length !== 1 ? "s" : ""}
                   </span>
+                  <span className="text-[10px] font-bold text-gray-500 bg-gray-100 px-3 py-1 rounded-full">
+                    {selectedOrder.numeroComensales} comensal{selectedOrder.numeroComensales !== 1 ? "es" : ""}
+                  </span>
                 </div>
 
                 {selectedOrder.tipoEntrega === "Domicilio" && selectedOrder.direccionCalle && (

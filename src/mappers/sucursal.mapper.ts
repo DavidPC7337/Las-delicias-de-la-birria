@@ -27,6 +27,8 @@ export type SucursalRow = {
   codigoPostal: string;
   urlMaps: string | null;
   estaActiva: boolean;
+  tiempoPreparacionMin: number;
+  minutosPorPedidoEnCola: number;
   createDate: Date;
   createUserId: number;
   updateDate: Date;
@@ -61,6 +63,8 @@ export const toSucursalDTO = (sucursal: SucursalRow): SucursalDTO => {
     codigoPostal: sucursal.codigoPostal,
     urlMaps: sucursal.urlMaps ?? null,
     estaActiva: sucursal.estaActiva,
+    tiempoPreparacionMin: Number(sucursal.tiempoPreparacionMin),
+    minutosPorPedidoEnCola: Number(sucursal.minutosPorPedidoEnCola),
     multimedia: multimediaList.map(toMultimediaDTO),
   };
 };

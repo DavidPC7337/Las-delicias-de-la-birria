@@ -48,7 +48,8 @@ export const POST: APIRoute = async ({ request }) => {
     return new Response(JSON.stringify(response), { status: 400 });
   }
 
-  const { items, tipoEntrega, idSucursal, nombre, telefono, direccion } = resultSchema.data;
+  const { items, tipoEntrega, idSucursal, nombre, telefono, numeroComensales, direccion } =
+    resultSchema.data;
 
   const guestNombre = nombre.trim();
   let guestTelefono = telefono.trim().replace(/[^0-9]/g, "");
@@ -195,7 +196,7 @@ export const POST: APIRoute = async ({ request }) => {
     idCliente: guestClient.idCliente,
     idDireccion,
     tipoEntrega,
-    numeroComensales: 1,
+    numeroComensales,
     detalles: guestOrderItems.map((item) => {
       if (item.isPromo) {
         idPromocion = Number(item.id);

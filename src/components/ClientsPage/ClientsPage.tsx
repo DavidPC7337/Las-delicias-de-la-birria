@@ -22,17 +22,17 @@ export const ClientsPage = () => {
   const renderSection = () => {
     switch (active) {
       case "perfil":
-        return <Perfil />;
+        return <Perfil onNavigate={setActive} />;
       case "pedidos":
         return <Pedidos />;
       case "historial":
         return <Historial />;
       case "agregar-direccion":
-        return <AddDirections />;
+        return <AddDirections onNavigate={setActive} />;
       case "direcciones":
         return <AdminDirections />;
       default:
-        return <Perfil />;
+        return <Perfil onNavigate={setActive} />;
     }
   };
 

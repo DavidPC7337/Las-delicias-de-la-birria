@@ -8,6 +8,18 @@ const multimediaSchema = z.array(z.object({
   esPrincipal: z.boolean().optional(),
 })).optional();
 
+const tiempoPreparacionMinSchema = z
+  .number({ error: "El tiempo de preparación debe ser un número." })
+  .int("El tiempo de preparación debe ser un número entero.")
+  .min(1, "El tiempo de preparación debe ser de al menos 1 minuto.")
+  .max(240, "El tiempo de preparación no puede exceder 240 minutos.");
+
+const minutosPorPedidoEnColaSchema = z
+  .number({ error: "Los minutos por pedido en cola deben ser un número." })
+  .int("Los minutos por pedido en cola deben ser un número entero.")
+  .min(0, "Los minutos por pedido en cola no pueden ser negativos.")
+  .max(60, "Los minutos por pedido en cola no pueden exceder 60.");
+
 export const createSucursalSchema = z.object({
   idEmpresa: z.number().int().positive("La empresa es requerida"),
   nombre: z
@@ -40,6 +52,8 @@ export const createSucursalSchema = z.object({
     .optional()
     .nullable(),
   estaActiva: z.boolean().optional(),
+  tiempoPreparacionMin: tiempoPreparacionMinSchema.optional(),
+  minutosPorPedidoEnCola: minutosPorPedidoEnColaSchema.optional(),
   multimedia: multimediaSchema,
 });
 
@@ -80,5 +94,7 @@ export const updateSucursalSchema = z.object({
     .optional()
     .nullable(),
   estaActiva: z.boolean().optional(),
+  tiempoPreparacionMin: tiempoPreparacionMinSchema.optional(),
+  minutosPorPedidoEnCola: minutosPorPedidoEnColaSchema.optional(),
   multimedia: multimediaSchema,
 });

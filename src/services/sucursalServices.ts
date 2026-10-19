@@ -65,6 +65,8 @@ export const createSucursal = async (
     codigoPostal: string;
     urlMaps?: string | null;
     estaActiva?: boolean;
+    tiempoPreparacionMin?: number;
+    minutosPorPedidoEnCola?: number;
     multimedia?: {
       urlRecurso: string;
       nombre: string;
@@ -86,6 +88,8 @@ export const createSucursal = async (
     codigoPostal: data.codigoPostal,
     urlMaps: data.urlMaps ?? null,
     estaActiva: data.estaActiva ?? true,
+    tiempoPreparacionMin: data.tiempoPreparacionMin,
+    minutosPorPedidoEnCola: data.minutosPorPedidoEnCola,
     createUserId: userId,
     updateUserId: userId,
   });

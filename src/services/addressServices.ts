@@ -16,17 +16,40 @@ export const createAddress = async (
   data: z.infer<typeof createAddressSchema>,
   userId: number,
 ) => {
-  const address = await insertAddress({
-    idCliente,
-    ...data,
-    createUserId: userId,
-    updateUserId: userId,
-  });
+  try {
+    const client = await findClientById(idCliente);
 
-  return {
-    success: true,
-    data: mapAddress(address),
-  };
+    if (!client) {
+      return {
+        success: false,
+        error: "CLIENT_NOT_FOUND",
+      };
+    }
+
+    if (data.esPrincipal) {
+      await removePrincipalAddress(idCliente);
+    }
+
+    const address = await insertAddress({
+      idCliente,
+      ...data,
+      // La columna es NOT NULL; sin número se guarda como "sin número".
+      numeroExterior: data.numeroExterior || "S/N",
+      createUserId: userId,
+      updateUserId: userId,
+    });
+
+    return {
+      success: true,
+      data: mapAddress(address),
+    };
+  } catch (error) {
+    console.error("Error al crear la dirección:", error);
+    return {
+      success: false,
+      error: "ADDRESS_CREATE_FAILED",
+    };
+  }
 };
 
 export const deleteAddress = async (clientId: number, addressId: number) => {

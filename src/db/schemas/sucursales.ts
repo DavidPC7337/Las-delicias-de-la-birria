@@ -20,6 +20,8 @@ export const sucursales = mysqlTable("sucursal", {
   codigoPostal: varchar("codigo_postal", { length: 10 }).notNull(),
   urlMaps: text("url_maps"),
   estaActiva: boolean("esta_activa").default(true).notNull(),
+  tiempoPreparacionMin: int("tiempo_preparacion_min").default(25).notNull(),
+  minutosPorPedidoEnCola: int("minutos_por_pedido_en_cola").default(5).notNull(),
   createDate: timestamp("create_date").defaultNow().notNull(),
   createUserId: int("create_user_id").references(() => usuarios.idUsuario).notNull(),
   updateDate: timestamp("update_date").defaultNow().notNull(),

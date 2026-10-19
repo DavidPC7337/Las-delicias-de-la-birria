@@ -4,6 +4,7 @@ import {
   varchar,
   decimal,
   timestamp,
+  datetime,
   bigint,
   boolean,
 } from "drizzle-orm/mysql-core";
@@ -31,6 +32,8 @@ export const ordenes = mysqlTable("ordenes", {
   pagaCon: decimal("paga_con", { precision: 10, scale: 2 }),
   pagoVerificado: boolean("pago_verificado").default(true).notNull(),
   numeroComensales: int("numero_comensales").default(1).notNull(),
+  // Límite superior del rango que se le muestra al cliente.
+  entregaEstimada: datetime("entrega_estimada"),
   createDate: timestamp("create_date").defaultNow().notNull(),
   createUserId: int("create_user_id").references(() => usuarios.idUsuario).notNull(),
   updateDate: timestamp("update_date").defaultNow().notNull(),

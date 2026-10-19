@@ -27,7 +27,11 @@ type ClientProfile = {
   direcciones: ClientAddress[];
 };
 
-export default function Perfil() {
+export default function Perfil({
+  onNavigate,
+}: {
+  onNavigate?: (section: string) => void;
+}) {
   const [client, setClient] = useState<ClientProfile | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -389,6 +393,21 @@ export default function Perfil() {
                   <p className="text-sm font-semibold text-gray-500">
                     Sin dirección principal registrada
                   </p>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onNavigate?.(
+                        client.direcciones.length > 0
+                          ? "direcciones"
+                          : "agregar-direccion",
+                      )
+                    }
+                    className="mt-4 px-5 py-2.5 text-xs font-bold text-white uppercase tracking-wider bg-brand-red rounded-xl hover:bg-red-700 transition-all shadow-md shadow-brand-red/20"
+                  >
+                    {client.direcciones.length > 0
+                      ? "Elegir dirección principal"
+                      : "Agregar dirección"}
+                  </button>
                 </div>
               )}
             </motion.div>

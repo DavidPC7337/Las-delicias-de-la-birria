@@ -1,6 +1,6 @@
 import { db } from "../db";
 import { ordenes } from "../db/schemas";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, and, inArray, count } from "drizzle-orm";
 
 export const findAllOrders = async () => {
   return db.select().from(ordenes).orderBy(desc(ordenes.idOrden));
@@ -35,6 +35,7 @@ export const insertOrder = async (data: {
   tipoEntrega: string;
   estadoOrden?: string;
   numeroComensales?: number;
+  entregaEstimada?: Date | null;
   createUserId: number;
   updateUserId: number;
 }) => {
@@ -50,6 +51,22 @@ export const updateOrderById = async (id: number, data: Record<string, unknown>)
     .where(eq(ordenes.idOrden, id));
   const [updated] = await db.select().from(ordenes).where(eq(ordenes.idOrden, id));
   return updated ?? null;
+};
+
+export const countOrdersBySucursalAndEstados = async (
+  idSucursal: number,
+  estados: string[],
+) => {
+  const [result] = await db
+    .select({ total: count() })
+    .from(ordenes)
+    .where(
+      and(
+        eq(ordenes.idSucursal, idSucursal),
+        inArray(ordenes.estadoOrden, estados),
+      ),
+    );
+  return Number(result?.total ?? 0);
 };
 
 export const deleteOrderById = async (id: number) => {

@@ -21,6 +21,8 @@ type Sucursal = {
   codigoPostal: string;
   urlMaps: string | null;
   estaActiva: boolean;
+  tiempoPreparacionMin: number;
+  minutosPorPedidoEnCola: number;
   multimedia?: SucursalMultimedia[];
 };
 
@@ -175,6 +177,8 @@ export default function Empresas() {
   const [sColonia, setSColonia] = useState("");
   const [sCp, setSCp] = useState("");
   const [sUrlMaps, setSUrlMaps] = useState("");
+  const [sTiempoPrep, setSTiempoPrep] = useState("25");
+  const [sMinPorPedido, setSMinPorPedido] = useState("5");
 
   const [submitting, setSubmitting] = useState(false);
   const [successModal, setSuccessModal] = useState({ open: false, message: "" });
@@ -236,6 +240,8 @@ export default function Empresas() {
     setSColonia("");
     setSCp("");
     setSUrlMaps("");
+    setSTiempoPrep("25");
+    setSMinPorPedido("5");
     setImagenFiles([]);
     setExistingMultimedia([]);
     setSucursalModal(true);
@@ -251,6 +257,8 @@ export default function Empresas() {
     setSColonia(s.colonia);
     setSCp(s.codigoPostal);
     setSUrlMaps(s.urlMaps ?? "");
+    setSTiempoPrep(String(s.tiempoPreparacionMin ?? 25));
+    setSMinPorPedido(String(s.minutosPorPedidoEnCola ?? 5));
     setImagenFiles([]);
     setExistingMultimedia(s.multimedia ?? []);
     setSucursalModal(true);
@@ -327,6 +335,9 @@ export default function Empresas() {
         calle: sCalle.trim(),
         colonia: sColonia.trim(),
         codigoPostal: sCp.trim(),
+        // Vacío se manda como null (no 0) para que Zod lo rechace con su mensaje.
+        tiempoPreparacionMin: sTiempoPrep.trim() === "" ? null : Number(sTiempoPrep),
+        minutosPorPedidoEnCola: sMinPorPedido.trim() === "" ? null : Number(sMinPorPedido),
       };
       if (sUrlMaps.trim()) body.urlMaps = sUrlMaps.trim();
       if (multimedia !== undefined) body.multimedia = multimedia;
@@ -574,6 +585,13 @@ export default function Empresas() {
           <Field label="Colonia" value={sColonia} onChange={setSColonia} required maxLength={100} />
           <Field label="Código Postal" value={sCp} onChange={setSCp} required maxLength={10} />
           <Field label="URL Maps" value={sUrlMaps} onChange={setSUrlMaps} placeholder="https://maps.google.com/..." />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Field label="Tiempo de preparación (min)" type="number" value={sTiempoPrep} onChange={setSTiempoPrep} required placeholder="25" />
+            <Field label="Minutos por pedido en cola" type="number" value={sMinPorPedido} onChange={setSMinPorPedido} required placeholder="5" />
+          </div>
+          <p className="text-xs font-semibold text-gray-500 -mt-2">
+            Estimado = preparación + (pedidos recibidos o en preparación × minutos por pedido). Al cliente se le muestra un rango de 10 min.
+          </p>
 
           <div className="space-y-1.5">
             <label className="text-[11px] font-black text-black uppercase tracking-wider">
@@ -783,6 +801,14 @@ export default function Empresas() {
                           <p className="font-black text-black">{selectedSucursal.codigoPostal}</p>
                         </div>
                       )}
+                      <div className="bg-gray-50 rounded-xl p-3">
+                        <p className="text-gray-400 font-bold uppercase tracking-wider mb-0.5">Preparación</p>
+                        <p className="font-black text-black">{selectedSucursal.tiempoPreparacionMin} min</p>
+                      </div>
+                      <div className="bg-gray-50 rounded-xl p-3">
+                        <p className="text-gray-400 font-bold uppercase tracking-wider mb-0.5">Por pedido en cola</p>
+                        <p className="font-black text-black">+{selectedSucursal.minutosPorPedidoEnCola} min</p>
+                      </div>
                       {selectedSucursal.urlMaps && (
                         <div className="bg-gray-50 rounded-xl p-3">
                           <p className="text-gray-400 font-bold uppercase tracking-wider mb-0.5">Ubicación</p>

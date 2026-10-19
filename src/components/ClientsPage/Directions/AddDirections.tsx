@@ -21,17 +21,20 @@ export default function AddDirections({
   const [coords, setCoords] = useState({ lat: 19.4326, lng: -99.1332 });
   const [loadingGeocode, setLoadingGeocode] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [geoError, setGeoError] = useState<string | null>(null);
 
   useEffect(() => {
     const url = `https://www.google.com/maps?q=${coords.lat},${coords.lng}`;
     setForm((prev) => ({ ...prev, urlMaps: url }));
   }, [coords]);
 
-  const handleReverseGeocode = async () => {
+  const handleReverseGeocode = async (lat = coords.lat, lng = coords.lng) => {
     setLoadingGeocode(true);
+    setGeoError(null);
     try {
       const res = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${coords.lat}&lon=${coords.lng}&addressdetails=1&accept-language=es`,
+        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&addressdetails=1&accept-language=es`,
         {
           headers: { "User-Agent": "LasDeliciasDeLaBirria/1.0" },
         },
@@ -55,19 +58,37 @@ export default function AddDirections({
         codigoPostal: a.postcode || "",
       }));
     } catch {
+      setGeoError("No se pudo obtener la dirección. Llena los campos manualmente.");
     } finally {
       setLoadingGeocode(false);
     }
   };
 
   const handleGetLocation = () => {
-    if (!navigator.geolocation) return;
+    setGeoError(null);
+
+    if (!navigator.geolocation || !window.isSecureContext) {
+      setGeoError(
+        "Tu navegador no permite obtener la ubicación aquí. Abre el sitio en localhost o con HTTPS.",
+      );
+      return;
+    }
+
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-        handleReverseGeocode();
+        const { latitude, longitude } = pos.coords;
+        setCoords({ lat: latitude, lng: longitude });
+        // Se pasan las coordenadas nuevas porque el estado aún no se actualiza.
+        handleReverseGeocode(latitude, longitude);
       },
-      () => {},
+      (err) => {
+        setGeoError(
+          err.code === err.PERMISSION_DENIED
+            ? "Bloqueaste el permiso de ubicación. Actívalo en el candado de la barra de direcciones."
+            : "No se pudo obtener tu ubicación. Intenta de nuevo o llena los campos manualmente.",
+        );
+      },
+      { enableHighAccuracy: true, timeout: 10000 },
     );
   };
 
@@ -92,11 +113,19 @@ export default function AddDirections({
   const handleSubmit = async (e: React.SubmitEvent) => {
     e.preventDefault();
 
-    if (!form.aliasDireccion.trim()) return;
-    if (!form.calle.trim()) return;
-    if (!form.numeroExterior.trim()) return;
-    if (!form.colonia.trim()) return;
-    if (!form.codigoPostal.trim()) return;
+    setError(null);
+
+    if (
+      !form.aliasDireccion.trim() ||
+      !form.calle.trim() ||
+      !form.colonia.trim() ||
+      !form.codigoPostal.trim()
+    ) {
+      setError(
+        "Completa alias, calle, colonia y código postal.",
+      );
+      return;
+    }
 
     setSubmitting(true);
 
@@ -107,24 +136,52 @@ export default function AddDirections({
 
       const me = await resMe.json();
       if (!me.success) {
-        setSubmitting(false);
+        setError("Tu sesión expiró. Inicia sesión de nuevo.");
+        return;
+      }
+
+      // Solo las cuentas de cliente traen "direcciones"; un usuario del
+      // personal (admin, mesero...) tiene otro id y no debe guardar aquí.
+      if (!Array.isArray(me.data?.direcciones)) {
+        setError(
+          "Esta sección es para clientes. Inicia sesión con una cuenta de cliente para agregar direcciones.",
+        );
         return;
       }
 
       const clientId = me.data.id;
 
-      await fetch(`/api/clients/${clientId}/address`, {
+      // Los campos opcionales vacíos se envían como undefined para guardarse como NULL.
+      const payload = {
+        ...form,
+        numeroExterior: form.numeroExterior.trim() || "S/N",
+        numeroInterior: form.numeroInterior.trim() || undefined,
+        referencias: form.referencias.trim() || undefined,
+        urlMaps: form.urlMaps || undefined,
+      };
+
+      const res = await fetch(`/api/clients/${clientId}/address`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         credentials: "include",
-        body: JSON.stringify(form),
+        body: JSON.stringify(payload),
       });
+
+      const result = await res.json().catch(() => null);
+
+      if (!res.ok || !result?.success) {
+        const firstIssue = result?.details?.[0]?.message;
+        setError(firstIssue ?? "No se pudo guardar la dirección. Intenta de nuevo.");
+        return;
+      }
     } catch (error) {
       console.error(error);
-      setSubmitting(false);
+      setError("No se pudo guardar la dirección. Intenta de nuevo.");
       return;
+    } finally {
+      setSubmitting(false);
     }
 
     onNavigate?.("direcciones");
@@ -228,7 +285,7 @@ export default function AddDirections({
           </button>
           <button
             type="button"
-            onClick={handleReverseGeocode}
+            onClick={() => handleReverseGeocode()}
             disabled={loadingGeocode}
             className="px-4 py-2.5 text-xs font-bold text-gray-600 bg-gray-100 border border-gray-200 rounded-xl hover:bg-gray-200 transition-all flex items-center gap-2 disabled:opacity-50"
           >
@@ -275,6 +332,15 @@ export default function AddDirections({
           </div>
         </div>
 
+        {geoError && (
+          <p
+            role="alert"
+            className="mb-4 px-4 py-3 text-sm font-semibold text-brand-red bg-brand-red/5 border border-brand-red/20 rounded-xl"
+          >
+            {geoError}
+          </p>
+        )}
+
         <form onSubmit={handleSubmit} className="space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
@@ -307,14 +373,17 @@ export default function AddDirections({
 
             <div>
               <label className="block text-xs font-bold text-gray-500 uppercase tracking-wider mb-2">
-                Número exterior
+                Número exterior{" "}
+                <span className="normal-case font-semibold text-gray-400">
+                  (opcional)
+                </span>
               </label>
               <input
                 type="text"
                 name="numeroExterior"
                 value={form.numeroExterior}
                 onChange={handleChange}
-                placeholder="Núm."
+                placeholder="S/N si no tiene"
                 className="w-full px-4 py-3 text-sm font-semibold text-black bg-gray-50 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-red/20 focus:border-brand-red transition-all placeholder:text-gray-300"
               />
             </div>
@@ -410,6 +479,15 @@ export default function AddDirections({
               Establecer como dirección principal
             </span>
           </label>
+
+          {error && (
+            <p
+              role="alert"
+              className="px-4 py-3 text-sm font-semibold text-brand-red bg-brand-red/5 border border-brand-red/20 rounded-xl"
+            >
+              {error}
+            </p>
+          )}
 
           <div className="pt-4 border-t border-gray-100">
             <button

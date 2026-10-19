@@ -16,6 +16,12 @@ export const clientes = mysqlTable("clientes", {
   telefono: varchar("telefono", { length: 20 }).notNull(),
   correo: varchar("correo", { length: 255 }).notNull().unique(),
   passwordHash: varchar("password_hash", { length: 255 }).notNull(),
+  // Apodo opcional; si es null se muestra `nombre`.
+  nombreVisible: varchar("nombre_visible", { length: 60 }),
+  fotoUrl: varchar("foto_url", { length: 500 }),
+  // Necesario para borrar la foto anterior de Cloudinary al reemplazarla.
+  fotoPublicId: varchar("foto_public_id", { length: 255 }),
+  preferencias: varchar("preferencias", { length: 200 }),
   estaActivo: boolean("esta_activo").default(true).notNull(),
   createDate: timestamp("create_date").defaultNow().notNull(),
   createUserId: int("create_user_id").references(() => usuarios.idUsuario).notNull(),
