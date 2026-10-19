@@ -135,6 +135,9 @@ export const getCurrentAccount = async (payload: AuthType) => {
       telefono: client.telefono,
       correo: client.correo,
       estaActivo: client.estaActivo,
+      nombreVisible: client.nombreVisible ?? null,
+      fotoUrl: client.fotoUrl ?? null,
+      preferencias: client.preferencias ?? null,
       direcciones: addresses.map(mapAddress),
     },
   };

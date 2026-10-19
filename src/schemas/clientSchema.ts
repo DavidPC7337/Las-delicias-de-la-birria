@@ -92,3 +92,40 @@ export const clientResponseSchema = z.object({
 export const clientDbSchema = clientResponseSchema.extend({
   passwordHash: z.string(),
 });
+
+// "" o solo espacios se guardan como null (el cliente borró el campo).
+const optionalText = (max: number, message: string) =>
+  z
+    .string()
+    .trim()
+    .max(max, message)
+    .transform((value) => (value === "" ? null : value))
+    .nullable()
+    .optional();
+
+// Perfil editable por el propio cliente. `.strict()` rechaza cualquier otro
+// campo (id, correo, estaActivo...), así el body no puede tocar nada más.
+export const updateOwnProfileSchema = z
+  .object({
+    nombreVisible: optionalText(60, "El nombre visible no puede exceder 60 caracteres"),
+    telefono: telefonoSchema
+      .regex(/^\+?[0-9\s-]+$/, "El teléfono solo puede tener números, espacios, guiones o +")
+      .optional(),
+    preferencias: optionalText(200, "Las preferencias no pueden exceder 200 caracteres"),
+  })
+  .strict();
+
+export const PROFILE_PHOTO_MAX_BYTES = 2 * 1024 * 1024;
+export const PROFILE_PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
+
+export const profilePhotoSchema = z
+  .instanceof(File, { message: "Selecciona una imagen." })
+  .refine((file) => file.size > 0, "La imagen está vacía.")
+  .refine(
+    (file) => file.size <= PROFILE_PHOTO_MAX_BYTES,
+    "La imagen no puede pesar más de 2 MB.",
+  )
+  .refine(
+    (file) => (PROFILE_PHOTO_TYPES as readonly string[]).includes(file.type),
+    "Solo se aceptan imágenes JPG, PNG o WEBP.",
+  );

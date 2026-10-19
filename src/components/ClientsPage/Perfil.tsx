@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import ChangePasswordModal from "../ChangePasswordModal";
+import ProfileEditor, { type EditableProfile } from "./ProfileEditor";
 
 type ClientAddress = {
   idDireccion: number;
@@ -21,8 +22,11 @@ type ClientProfile = {
   apellidoPaterno: string;
   apellidoMaterno: string | null;
   telefono: string;
-  correoElectronico: string;
+  correo: string;
   estaActivo: boolean;
+  nombreVisible: string | null;
+  fotoUrl: string | null;
+  preferencias: string | null;
   createDate?: string;
   direcciones: ClientAddress[];
 };
@@ -63,6 +67,10 @@ export default function Perfil({
   const direccionPrincipal = useMemo(() => {
     return client?.direcciones?.find((d) => d.esPrincipal);
   }, [client]);
+
+  const handleProfileSaved = (profile: EditableProfile) => {
+    setClient((prev) => (prev ? { ...prev, ...profile } : prev));
+  };
 
   if (loading) {
     return (
@@ -106,10 +114,20 @@ export default function Perfil({
         >
           <div className="relative h-28 bg-linear-to-r from-brand-red via-brand-red/80 to-transparent">
             <div className="absolute -bottom-12 left-8">
-              <div className="w-24 h-24 rounded-2xl bg-white shadow-lg border border-gray-100 flex items-center justify-center">
-                <span className="text-4xl font-black text-brand-red uppercase">
-                  {client.nombre.charAt(0)}
-                </span>
+              <div className="w-24 h-24 rounded-2xl bg-white shadow-lg border border-gray-100 flex items-center justify-center overflow-hidden">
+                {client.fotoUrl ? (
+                  <img
+                    src={client.fotoUrl}
+                    alt="Tu foto de perfil"
+                    className="w-full h-full object-cover"
+                    width={96}
+                    height={96}
+                  />
+                ) : (
+                  <span className="text-4xl font-black text-brand-red uppercase">
+                    {(client.nombreVisible || client.nombre).charAt(0)}
+                  </span>
+                )}
               </div>
             </div>
           </div>
@@ -118,10 +136,10 @@ export default function Perfil({
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <h2 className="text-xl sm:text-2xl font-black text-black uppercase tracking-tight truncate">
-                  {client.nombre} {client.apellidoPaterno}
+                  {client.nombreVisible || `${client.nombre} ${client.apellidoPaterno}`}
                 </h2>
                 <p className="text-sm font-semibold text-gray-500 mt-1 truncate">
-                  {client.correoElectronico}
+                  {client.correo}
                 </p>
               </div>
               <span
@@ -181,7 +199,14 @@ export default function Perfil({
                     {client.apellidoMaterno && ` ${client.apellidoMaterno}`}
                   </span>
                 </div>
-                <div className="p-4 bg-gray-50 rounded-xl border border-gray-100"></div>
+                <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
+                  <span className="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">
+                    Preferencias
+                  </span>
+                  <span className="text-sm font-bold text-black break-words">
+                    {client.preferencias || "Sin preferencias"}
+                  </span>
+                </div>
                 <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
                   <span className="block text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1">
                     Teléfono
@@ -200,6 +225,18 @@ export default function Perfil({
                 </div>
               </div>
             </motion.div>
+
+            <ProfileEditor
+              nombre={client.nombre}
+              initial={{
+                nombreVisible: client.nombreVisible,
+                telefono: client.telefono,
+                preferencias: client.preferencias,
+                fotoUrl: client.fotoUrl,
+              }}
+              onSaved={handleProfileSaved}
+              onNavigate={onNavigate}
+            />
 
             <motion.div
               initial={{ opacity: 0, y: 20 }}

@@ -30,6 +30,7 @@ export type OrderDTO = {
   idCliente: number;
   nombreCliente: string;
   telefonoCliente: string;
+  preferenciasCliente: string | null;
   idDireccion: number | null;
   direccionCalle: string | null;
   direccionNumeroExterior: string | null;

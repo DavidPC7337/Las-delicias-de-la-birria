@@ -21,7 +21,7 @@ const getConfig = () => {
   return { cloudName, apiKey, apiSecret };
 };
 
-export const uploadImage = async (file: File): Promise<string> => {
+const configure = () => {
   const { cloudName, apiKey, apiSecret } = getConfig();
 
   cloudinary.config({
@@ -29,6 +29,10 @@ export const uploadImage = async (file: File): Promise<string> => {
     api_key: apiKey,
     api_secret: apiSecret,
   });
+};
+
+export const uploadImage = async (file: File): Promise<string> => {
+  configure();
 
   const arrayBuffer = await file.arrayBuffer();
   const buffer = Buffer.from(arrayBuffer);
@@ -46,4 +50,30 @@ export const uploadImage = async (file: File): Promise<string> => {
     );
     stream.end(buffer);
   });
+};
+
+// Sube un buffer ya procesado y devuelve también el public_id, que es lo que
+// se necesita después para borrarlo.
+export const uploadImageBuffer = async (
+  buffer: Buffer,
+  folder: string,
+): Promise<{ url: string; publicId: string }> => {
+  configure();
+
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      { folder, resource_type: "image" },
+      (err, result) => {
+        if (err) reject(new Error(err.message));
+        else if (result) resolve({ url: result.secure_url, publicId: result.public_id });
+        else reject(new Error("Cloudinary no devolvió resultado"));
+      },
+    );
+    stream.end(buffer);
+  });
+};
+
+export const deleteImage = async (publicId: string): Promise<void> => {
+  configure();
+  await cloudinary.uploader.destroy(publicId, { resource_type: "image", invalidate: true });
 };

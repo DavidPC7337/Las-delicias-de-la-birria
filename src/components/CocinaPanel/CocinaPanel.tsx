@@ -31,6 +31,7 @@ type Order = {
   id: number;
   idCliente: number;
   nombreCliente: string;
+  preferenciasCliente: string | null;
   idSucursal: number;
   nombreSucursal: string;
   subtotal: string;
@@ -441,6 +442,12 @@ export default function CocinaPanel({ tipo }: { tipo: "comida" | "bebida" }) {
               </div>
 
               <div className="overflow-y-auto px-4 sm:px-6 py-4 flex-1 space-y-3">
+                {selectedOrder.preferenciasCliente && (
+                  <div className="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                    <p className="text-[10px] font-bold text-amber-700 uppercase tracking-wider mb-1">⚠️ Preferencias del cliente</p>
+                    <p className="text-sm font-bold text-gray-800 break-words">{selectedOrder.preferenciasCliente}</p>
+                  </div>
+                )}
                 {selectedOrder.detalles.filter((d) => !d.idTopping).map((det) => (
                   <div key={det.idDetalle} className="bg-gray-50 rounded-xl p-4 space-y-3">
                     <div className="flex items-start justify-between gap-3">

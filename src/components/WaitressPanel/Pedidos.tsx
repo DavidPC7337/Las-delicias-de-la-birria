@@ -32,6 +32,7 @@ export type Order = {
   id: number;
   idCliente: number;
   nombreCliente: string;
+  preferenciasCliente: string | null;
   telefonoCliente: string;
   idSucursal: number;
   nombreSucursal: string;
@@ -565,6 +566,13 @@ export default function Pedidos({
                     {selectedOrder.numeroComensales} comensal{selectedOrder.numeroComensales !== 1 ? "es" : ""}
                   </span>
                 </div>
+
+                {selectedOrder.preferenciasCliente && (
+                  <div className="mt-3 p-3 rounded-xl bg-amber-50 border border-amber-200">
+                    <p className="text-[10px] font-bold text-amber-700 uppercase tracking-wider mb-1">⚠️ Preferencias del cliente</p>
+                    <p className="text-sm font-bold text-gray-800 break-words">{selectedOrder.preferenciasCliente}</p>
+                  </div>
+                )}
 
                 {selectedOrder.metodoPago && (
                   <div className={`mt-3 p-3 rounded-xl border ${

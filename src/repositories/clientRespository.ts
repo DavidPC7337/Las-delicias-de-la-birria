@@ -74,3 +74,21 @@ export const updateClientPassword = async (
     })
     .where(eq(clientes.idCliente, id));
 };
+
+export const updateClientProfile = async (
+  idCliente: number,
+  data: {
+    nombreVisible?: string | null;
+    telefono?: string;
+    preferencias?: string | null;
+    fotoUrl?: string | null;
+    fotoPublicId?: string | null;
+  },
+) => {
+  await db
+    .update(clientes)
+    .set({ ...data, updateDate: new Date() })
+    .where(eq(clientes.idCliente, idCliente));
+
+  return findClientById(idCliente);
+};

@@ -177,6 +177,49 @@ document.addEventListener('astro:page-load', () => {
         }
     }
 
+    type ClientChip = { nombre: string; nombreVisible: string | null; fotoUrl: string | null }
+
+    // Reemplaza el texto "Perfil" por la foto y el nombre del cliente. Se arma
+    // con createElement/textContent para no interpretar el nombre como HTML.
+    const renderClientChip = (link: HTMLAnchorElement | null, client: ClientChip, avatarSize: string) => {
+        if (!link) return
+        const name = client.nombreVisible || client.nombre
+        link.replaceChildren()
+        link.classList.add("flex", "items-center", "gap-2", "normal-case", "tracking-normal")
+        link.classList.remove("block", "uppercase", "tracking-widest")
+        link.setAttribute("aria-label", `Mi perfil: ${name}`)
+
+        const avatar = document.createElement("span")
+        avatar.className = `${avatarSize} shrink-0 rounded-full overflow-hidden bg-brand-red/10 text-brand-red font-black flex items-center justify-center uppercase ring-2 ring-white shadow-sm`
+        if (client.fotoUrl && /^https:\/\/res\.cloudinary\.com\//.test(client.fotoUrl)) {
+            const img = document.createElement("img")
+            img.src = client.fotoUrl
+            img.alt = ""
+            img.width = 32
+            img.height = 32
+            img.className = "w-full h-full object-cover"
+            avatar.appendChild(img)
+        } else {
+            avatar.textContent = name.charAt(0)
+        }
+
+        const label = document.createElement("span")
+        label.className = "max-w-[10rem] truncate font-bold text-sm"
+        label.textContent = name
+
+        link.append(avatar, label)
+    }
+
+    const showClientChip = (client: ClientChip) => {
+        renderClientChip(profileLink as HTMLAnchorElement | null, client, "w-8 h-8 text-xs")
+        renderClientChip(profileLinkMobile as HTMLAnchorElement | null, client, "w-7 h-7 text-[11px]")
+    }
+
+    // El Perfil avisa cuando el cliente cambia su foto o nombre.
+    window.addEventListener("profile-updated", (e) => {
+        showClientChip((e as CustomEvent<ClientChip>).detail)
+    })
+
     ;(async () => {
         try {
             const res = await fetch("/api/auth/session", { credentials: "include" })
@@ -184,6 +227,7 @@ document.addEventListener('astro:page-load', () => {
             if (data.success && data.data.authenticated) {
                 localStorage.setItem("user", JSON.stringify(data.data.user))
                 updateUI(data.data.user)
+                if (data.data.accountType === "client") showClientChip(data.data.user)
             }
         } catch {}
     })()

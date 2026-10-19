@@ -51,7 +51,12 @@ type OrderRow = {
   fechaEstado?: Date | string;
   rowId: bigint | null;
   sucursal?: { nombre: string } | null;
-  cliente?: { nombre: string; nombreCompleto?: string; telefono?: string } | null;
+  cliente?: {
+    nombre: string;
+    nombreCompleto?: string;
+    telefono?: string;
+    preferencias?: string | null;
+  } | null;
   direccion?: {
     calle: string | null;
     numeroExterior: string | null;
@@ -123,6 +128,9 @@ export const toOrderDTO = (order: OrderRow): OrderDTO => {
     idCliente: Number(order.idCliente),
     nombreCliente: order.cliente?.nombre ?? order.cliente?.nombreCompleto ?? "",
     telefonoCliente: order.cliente?.telefono ?? "",
+    // Nota del cliente (alergias, "sin cebolla"). Es la vigente, no una copia
+    // de cuando se hizo el pedido.
+    preferenciasCliente: order.cliente?.preferencias ?? null,
     idDireccion: order.idDireccion ? Number(order.idDireccion) : null,
     direccionCalle: dir?.calle ?? null,
     direccionNumeroExterior: dir?.numeroExterior ?? null,
