@@ -23,3 +23,4 @@ export { productoSucursal } from "./productoSucursal";
 export { toppingSucursal } from "./toppingSucursal";
 export { comboSucursal } from "./comboSucursal";
 export { promocionSucursal } from "./promocionSucursal";
+export { reportes } from "./reportes";

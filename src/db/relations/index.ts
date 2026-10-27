@@ -17,3 +17,4 @@ export { promocionesRelaciones, promocionesDetallesRelaciones, promocionesMultim
 export { productoSucursalRelaciones } from "./producto-sucursal";
 export { toppingSucursalRelaciones } from "./topping-sucursal";
 export { comboSucursalRelaciones } from "./combo-sucursal";
+export { reportesRelaciones } from "./reportes";

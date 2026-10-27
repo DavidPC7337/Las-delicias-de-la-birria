@@ -6,6 +6,8 @@ import Pedidos from "./Pedidos";
 import Historial from "./Historial";
 import AddDirections from "./Directions/AddDirections";
 import AdminDirections from "./Directions/AdminDirections";
+import ReportarProblema from "./ReportarProblema";
+import MisReportes from "./MisReportes";
 
 export const ClientsPage = () => {
   const [active, setActive] = useState("perfil");
@@ -14,7 +16,7 @@ export const ClientsPage = () => {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const tab = params.get("tab");
-    if (tab && ["perfil", "pedidos", "historial"].includes(tab)) {
+    if (tab && ["perfil", "pedidos", "historial", "reportar", "mis-reportes"].includes(tab)) {
       setActive(tab);
     }
   }, []);
@@ -31,6 +33,10 @@ export const ClientsPage = () => {
         return <AddDirections onNavigate={setActive} />;
       case "direcciones":
         return <AdminDirections />;
+      case "reportar":
+        return <ReportarProblema onNavigate={setActive} />;
+      case "mis-reportes":
+        return <MisReportes onNavigate={setActive} />;
       default:
         return <Perfil onNavigate={setActive} />;
     }
@@ -50,6 +56,14 @@ export const ClientsPage = () => {
     direcciones: {
       title: "Administrar Direcciones",
       subtitle: "Gestiona tus direcciones de entrega registradas",
+    },
+    reportar: {
+      title: "Reportar un Problema",
+      subtitle: "Avísanos si algo salió mal con tu pedido o la web",
+    },
+    "mis-reportes": {
+      title: "Mis Reportes",
+      subtitle: "Estado y respuestas de tus reportes",
     },
   };
 

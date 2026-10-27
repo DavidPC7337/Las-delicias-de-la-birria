@@ -1,4 +1,4 @@
-import { useState, lazy, Suspense } from "react";
+import { useState, useEffect, useCallback, lazy, Suspense } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Sidebar from "./Sidebar";
 
@@ -12,6 +12,7 @@ const Graficas = lazy(() => import("./Graficas"));
 const Perfil = lazy(() => import("./Perfil"));
 const ToppingGroups = lazy(() => import("./ToppingGroups"));
 const Empresas = lazy(() => import("./Empresas"));
+const Reportes = lazy(() => import("./Reportes"));
 
 const SectionLoader = () => (
   <div className="flex items-center justify-center py-20">
@@ -22,6 +23,23 @@ const SectionLoader = () => (
 export const DashboardPage = () => {
   const [active, setActive] = useState("resumen");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [reportesPendientes, setReportesPendientes] = useState(0);
+
+  const fetchPendientes = useCallback(async () => {
+    try {
+      const res = await fetch("/api/admin/reportes/pendientes", { credentials: "include" });
+      const json = await res.json();
+      if (json.success) setReportesPendientes(json.data.total);
+    } catch {
+      // El contador es informativo; si falla se deja el último valor.
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchPendientes();
+    const interval = setInterval(fetchPendientes, 60_000);
+    return () => clearInterval(interval);
+  }, [fetchPendientes]);
 
   const renderSection = () => {
     switch (active) {
@@ -43,6 +61,8 @@ export const DashboardPage = () => {
         return <Empresas />;
       case "graficas":
         return <Graficas />;
+      case "reportes":
+        return <Reportes onChanged={fetchPendientes} />;
       case "perfil":
         return <Perfil />;
       default:
@@ -72,6 +92,10 @@ export const DashboardPage = () => {
       title: "Gráficas",
       subtitle: "Estadísticas y visualización de datos",
     },
+    reportes: {
+      title: "Reportes",
+      subtitle: "Problemas reportados por los clientes",
+    },
     perfil: {
       title: "Mi Perfil",
       subtitle: "Información de la cuenta",
@@ -90,6 +114,7 @@ export const DashboardPage = () => {
         }}
         mobileOpen={mobileOpen}
         onToggle={() => setMobileOpen(!mobileOpen)}
+        reportesPendientes={reportesPendientes}
       />
 
       <div className="flex-1 xl:ml-64 min-h-screen">
