@@ -34,7 +34,8 @@ const detalleItemSchema = z.object({
 
 export const createOrderSchema = z.object({
   idSucursal: z.number().int().positive("La sucursal es requerida"),
-  idCliente: z.number().int().positive("El cliente es requerido"),
+  // Opcional: para un cliente se toma del JWT; el personal debe indicarlo.
+  idCliente: z.number().int().positive("El cliente es requerido").optional(),
   idDireccion: z.number().int().positive().optional().nullable(),
   idMesa: z.number().int().positive().optional().nullable(),
   idRepartidor: z.number().int().positive().optional().nullable(),

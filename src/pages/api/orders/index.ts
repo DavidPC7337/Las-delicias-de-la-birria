@@ -2,7 +2,7 @@ export const prerender = false;
 import type { APIRoute } from "astro";
 import { createOrderSchema } from "../../../schemas/orderSchema";
 import { errorResponse, successResponse } from "../../../lib/safeResponse";
-import { getOrders, getOrdersByClientId, createOrder } from "../../../services/orderServices";
+import { getOrders, getOrdersByClientId, createOrder, resolveOrderAddress } from "../../../services/orderServices";
 import { safeSerialize } from "../../../lib/serialize";
 import { authMiddleware } from "../../../middlewares/authMiddleware";
 import { roleMiddleware } from "../../../middlewares/rolMiddleware";
@@ -90,11 +90,44 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   const data = resultSchema.data;
+  const reject = (status: number, error: string) => {
+    const response = errorResponse(error);
+    if (idempotencyKey) setIdempotencyKey(idempotencyKey, status, response);
+    return new Response(JSON.stringify(response), { status });
+  };
+
+  // Un cliente solo pide a su nombre: el id sale del JWT. El personal que toma
+  // pedidos para un cliente debe ser Administrador o Mesero e indicar el cliente.
+  let idCliente: number;
+  if (auth.payload.accountType === "client") {
+    if (data.idCliente !== undefined && data.idCliente !== auth.payload.id) {
+      logger.warn("Client tried to order for another client", { userId: auth.payload.id, idCliente: data.idCliente });
+      return reject(403, "FORBIDDEN");
+    }
+    idCliente = auth.payload.id;
+  } else {
+    if (!roleMiddleware(auth.payload, ["Administrador", "Mesero"])) {
+      logger.warn("Forbidden order creation", { userId: auth.payload.id, role: auth.payload.rol });
+      return reject(403, "FORBIDDEN");
+    }
+    if (data.idCliente === undefined) return reject(400, "CLIENT_REQUIRED");
+    idCliente = data.idCliente;
+  }
+
+  const address = await resolveOrderAddress(idCliente, data.tipoEntrega, data.idDireccion);
+  if (!address.ok) {
+    logger.warn("Order address rejected", { userId: auth.payload.id, idCliente, error: address.error });
+    return reject(400, address.error);
+  }
+
   const userId = auth.payload.accountType === "client" ? 1 : auth.payload.id;
 
   let order: Record<string, unknown>;
   try {
-    order = await createOrder(data, userId);
+    order = await createOrder(
+      { ...data, idCliente, idDireccion: address.idDireccion, direccion: address.snapshot },
+      userId,
+    );
   } catch (e: unknown) {
     const error = e as Error;
     logger.error("Order creation failed", { error: error.message, stack: error.stack, userId: auth.payload.id, ip: clientIp });

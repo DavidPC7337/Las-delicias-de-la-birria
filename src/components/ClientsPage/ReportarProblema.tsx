@@ -53,7 +53,7 @@ export default function ReportarProblema({ onNavigate }: { onNavigate: (s: strin
 
   const descripcionLength = descripcion.trim().length;
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.SubmitEvent) => {
     e.preventDefault();
     setError("");
 

@@ -82,7 +82,7 @@ export const PATCH: APIRoute = async ({ request, params }) => {
 
   if (!updated.success) {
     return new Response(JSON.stringify(errorResponse(updated.error)), {
-      status: 404,
+      status: updated.error === "ORDER_NOT_FOUND" ? 404 : 400,
     });
   }
 

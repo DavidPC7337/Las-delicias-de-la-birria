@@ -350,8 +350,34 @@ Para errores de validación Zod, el `error` puede contener un array de issues:
 
 ### Direcciones del cliente
 
+Máximo 10 direcciones por cliente y siempre una sola predeterminada (garantizado
+también en la BD con un índice único). El pedido guarda una copia de la dirección
+(`ordenes.direccion_*`), así que editar o borrar una dirección no cambia el historial.
+
+#### `GET /api/clients/me/addresses` | `POST /api/clients/me/addresses`
+- **Rol:** cliente autenticado. El id del cliente sale del JWT; la URL no lo lleva.
+- `GET`: sus direcciones, la predeterminada primero y luego por antigüedad.
+- `POST`: crea una dirección (`createAddressSchema`, `.strict()`). La primera queda
+  como predeterminada. Con 10 direcciones responde `409 LIMIT_REACHED`.
+
+**Body:**
+```json
+{ "aliasDireccion": "Casa", "calle": "...", "numeroExterior": "123", "numeroInterior": "Piso 3", "colonia": "...", "codigoPostal": "06600", "referencias": "...", "esPrincipal": false }
+```
+`codigoPostal` debe tener 5 dígitos. Campos opcionales vacíos se guardan como `null`
+(`numeroExterior` vacío → `"S/N"`).
+
+#### `PATCH /api/clients/me/addresses/[addressId]` | `DELETE /api/clients/me/addresses/[addressId]`
+- `PATCH`: edita los campos enviados (`updateAddressSchema`).
+- `DELETE`: borra la dirección. Las órdenes conservan su copia (`id_direccion` queda en
+  `null`). Si era la predeterminada, pasa a serlo la más antigua de las que quedan.
+- Una dirección de otro cliente responde `404`.
+
+#### `POST /api/clients/me/addresses/[addressId]/default`
+Marca la dirección como predeterminada (y desmarca la anterior en la misma transacción).
+
 #### `GET /api/clients/[id]/address`
-Lista direcciones (cliente ve las suyas; admin ve todas).
+Lista las direcciones de un cliente. **Solo rol `Administrador`** (panel de Clientes).
 
 #### `POST /api/clients/[id]/address`
 Crea una nueva dirección (cliente solo para sí mismo, admin para cualquiera).
@@ -541,7 +567,11 @@ Ambos requieren **rol `Administrador`**.
 
 #### POST
 - **Rate limit:** 10 / 60s. Soporta `Idempotency-Key`.
-- **Esquema (Zod):** `createOrderSchema` → `{ idSucursal, idCliente, idDireccion?, idMesa?, idRepartidor?, idPromocion?, tipoEntrega, numeroComensales, detalles[] }`
+- **Esquema (Zod):** `createOrderSchema` → `{ idSucursal, idCliente?, idDireccion?, idMesa?, idRepartidor?, idPromocion?, tipoEntrega, numeroComensales, detalles[] }`
+- **Cliente:** el pedido es siempre a su nombre (id del JWT); un `idCliente` distinto responde `403`.
+- **Personal:** solo `Administrador` y `Mesero`, y deben indicar `idCliente` (`400 CLIENT_REQUIRED`).
+- **`Domicilio`** exige `idDireccion` de ese cliente (`400 ADDRESS_REQUIRED` / `400 ADDRESS_NOT_FOUND`).
+  La dirección se copia en la orden; en otros tipos de entrega se ignora.
 
 **Body POST resumido:**
 ```json
@@ -693,7 +723,10 @@ Consulta en paralelo: ventas mensuales, ventas por categoría, pedidos por estad
 | `/api/clients/[id]/address/main` | PATCH | | X* | X | | | |
 | `/api/clients/[id]/address/[addressId]` | DELETE | | X* | X | | | |
 | `/api/orders` | GET | | X | X | X | X | X |
-| `/api/orders` | POST | | X | X | X | X | X |
+| `/api/clients/me/addresses` | GET/POST | | X | | | | |
+| `/api/clients/me/addresses/[addressId]` | PATCH/DELETE | | X | | | | |
+| `/api/clients/me/addresses/[addressId]/default` | POST | | X | | | | |
+| `/api/orders` | POST | | X | X | X | | |
 | `/api/orders/[id]` | GET/PATCH | | | X | X | X | X |
 | `/api/orders/[id]` | DELETE | | | X | | | |
 | `/api/orders/[id]/status` | PATCH | | | X | X | X | X |

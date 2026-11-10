@@ -1,6 +1,6 @@
 import { findAllOrders, findAllOrdersByClientId, findOrderById, insertOrder, updateOrderById, deleteOrderById } from "../repositories/orderRepository";
 import { findDetallesByOrderId, findDetalleById, insertDetalle, updateDetalleById, deleteDetallesByOrderId } from "../repositories/orderDetailRepository";
-import { findAddressById } from "../repositories/addressRepository";
+import { findClientAddress } from "../repositories/addressRepository";
 import { findClientById } from "../repositories/clientRespository";
 import { findSucursalById } from "../repositories/sucursalRepository";
 import { updateMesaEstado } from "../repositories/mesaRepository";
@@ -27,17 +27,78 @@ const enrichWithRelations = async <T extends { idOrden: number; idSucursal: numb
     hijos: hijos.filter((h) => h.idDetallePadre === padre.idDetalle),
   }));
 
-  const [direccion, promocion, cliente, sucursal] = await Promise.all([
-    order.idDireccion ? findAddressById(order.idDireccion) : null,
+  // La dirección no se consulta: el pedido lleva su propia copia (direccion_*).
+  const [promocion, cliente, sucursal] = await Promise.all([
     order.idPromocion ? (async () => { try { return await findPromocionById(Number(order.idPromocion)); } catch { return null; } })() : null,
     findClientById(order.idCliente),
     findSucursalById(order.idSucursal),
   ]);
 
-  return { ...order, detalles, direccion, promocion, cliente, sucursal };
+  return { ...order, detalles, promocion, cliente, sucursal };
 };
 
-const calculateTotals = (detallesInput: Array<{ precioUnitario: string | number; cantidad: number; toppings?: Array<{ precioUnitario?: string | number; cantidad?: number }> }>) => {
+export type AddressSnapshot = {
+  direccionAlias: string | null;
+  direccionCalle: string;
+  direccionNumeroExterior: string;
+  direccionNumeroInterior: string | null;
+  direccionColonia: string;
+  direccionCodigoPostal: string;
+  direccionReferencias: string | null;
+  direccionUrlMaps: string | null;
+};
+
+export const toAddressSnapshot = (addr: {
+  aliasDireccion: string | null;
+  calle: string;
+  numeroExterior: string;
+  numeroInterior: string | null;
+  colonia: string;
+  codigoPostal: string;
+  referencias: string | null;
+  urlMaps: string | null;
+}): AddressSnapshot => ({
+  direccionAlias: addr.aliasDireccion,
+  direccionCalle: addr.calle,
+  direccionNumeroExterior: addr.numeroExterior,
+  direccionNumeroInterior: addr.numeroInterior,
+  direccionColonia: addr.colonia,
+  direccionCodigoPostal: addr.codigoPostal,
+  direccionReferencias: addr.referencias,
+  direccionUrlMaps: addr.urlMaps,
+});
+
+const EMPTY_SNAPSHOT: Record<keyof AddressSnapshot, null> = {
+  direccionAlias: null,
+  direccionCalle: null,
+  direccionNumeroExterior: null,
+  direccionNumeroInterior: null,
+  direccionColonia: null,
+  direccionCodigoPostal: null,
+  direccionReferencias: null,
+  direccionUrlMaps: null,
+};
+
+// A domicilio exige una dirección DEL cliente del pedido; otros tipos no llevan
+// dirección. Una dirección ajena responde igual que una inexistente.
+export const resolveOrderAddress = async (
+  idCliente: number,
+  tipoEntrega: string,
+  idDireccion: number | null | undefined,
+): Promise<
+  | { ok: true; idDireccion: number | null; snapshot: AddressSnapshot | typeof EMPTY_SNAPSHOT }
+  | { ok: false; error: "ADDRESS_REQUIRED" | "ADDRESS_NOT_FOUND" }
+> => {
+  if (tipoEntrega !== "Domicilio") return { ok: true, idDireccion: null, snapshot: EMPTY_SNAPSHOT };
+  if (!idDireccion) return { ok: false, error: "ADDRESS_REQUIRED" };
+
+  const address = await findClientAddress(idCliente, idDireccion);
+  if (!address) return { ok: false, error: "ADDRESS_NOT_FOUND" };
+
+  return { ok: true, idDireccion: address.idDireccion, snapshot: toAddressSnapshot(address) };
+};
+
+const calculateTotals =(detallesInput: Array<{ precioUnitario: string | number; cantidad: number; toppings?: Array<{ precioUnitario?: string | number; cantidad?: number }> }>) => {
   let subtotal = 0;
   for (const det of detallesInput) {
     const unitPrice = typeof det.precioUnitario === "string" ? parseFloat(det.precioUnitario) : det.precioUnitario;
@@ -88,6 +149,8 @@ export const createOrder = async (
     idSucursal: number;
     idCliente: number;
     idDireccion?: number | null;
+    // Copia ya validada por resolveOrderAddress (o construida en el pedido de invitado).
+    direccion?: Partial<Record<keyof AddressSnapshot, string | null>>;
     idMesa?: number | null;
     idRepartidor?: number | null;
     idPromocion?: number | null;
@@ -203,6 +266,7 @@ export const createOrder = async (
     idSucursal: data.idSucursal,
     idCliente: data.idCliente,
     idDireccion: data.idDireccion ?? null,
+    ...data.direccion,
     idMesa: data.idMesa ?? null,
     idRepartidor: data.idRepartidor ?? null,
     idPromocion: data.idPromocion ?? null,
@@ -292,6 +356,19 @@ export const updateOrder = async (
   const { detalles: detallesInput, ...orderData } = data;
   if (orderData.estadoOrden && orderData.estadoOrden !== existing.estadoOrden) {
     orderData.fechaEstado = new Date();
+  }
+
+  // Cambiar la dirección o el tipo de entrega vuelve a validar que la dirección
+  // sea del cliente del pedido y renueva la copia.
+  const tipoCambia = orderData.tipoEntrega !== undefined && orderData.tipoEntrega !== existing.tipoEntrega;
+  if (orderData.idDireccion !== undefined || tipoCambia) {
+    const resolved = await resolveOrderAddress(
+      existing.idCliente,
+      String(orderData.tipoEntrega ?? existing.tipoEntrega),
+      orderData.idDireccion !== undefined ? (orderData.idDireccion as number | null) : existing.idDireccion,
+    );
+    if (!resolved.ok) return { success: false, error: resolved.error };
+    Object.assign(orderData, { idDireccion: resolved.idDireccion, ...resolved.snapshot });
   }
   const updated = await updateOrderById(id, orderData);
   if (!updated) {

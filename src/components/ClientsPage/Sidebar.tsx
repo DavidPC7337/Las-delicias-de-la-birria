@@ -1,6 +1,3 @@
-import { motion, AnimatePresence } from "framer-motion";
-import { useState } from "react";
-
 export default function Sidebar({
   active,
   onNavigate,
@@ -12,10 +9,6 @@ export default function Sidebar({
   mobileOpen: boolean;
   onToggle: () => void;
 }) {
-  const [direccionesOpen, setDireccionesOpen] = useState(
-    active === "direcciones" || active === "agregar-direccion",
-  );
-
   const links = [
     {
       id: "perfil",
@@ -31,6 +24,11 @@ export default function Sidebar({
       id: "historial",
       label: "Historial",
       icon: "M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z",
+    },
+    {
+      id: "direcciones",
+      label: "Mis Direcciones",
+      icon: "M15 10.5a3 3 0 11-6 0 3 3 0 016 0zM19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z",
     },
     {
       id: "reportar",
@@ -75,7 +73,7 @@ export default function Sidebar({
             key={link.id}
             onClick={() => onNavigate(link.id)}
             className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold uppercase tracking-wider transition-all duration-200 ${
-              active === link.id
+              active === link.id || (link.id === "direcciones" && active === "agregar-direccion")
                 ? "bg-brand-red text-white shadow-lg shadow-brand-red/20"
                 : "text-gray-500 hover:bg-gray-50 hover:text-gray-700"
             }`}
@@ -88,72 +86,6 @@ export default function Sidebar({
           </button>
         ))}
 
-        {/* Direcciones accordion */}
-        <div>
-          <button
-            onClick={() => setDireccionesOpen(!direccionesOpen)}
-            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold uppercase tracking-wider transition-all duration-200 ${
-              active === "direcciones" || active === "agregar-direccion"
-                ? "bg-brand-red text-white shadow-lg shadow-brand-red/20"
-                : "text-gray-500 hover:bg-gray-50 hover:text-gray-700"
-            }`}
-            aria-label="Mis Direcciones"
-            aria-expanded={direccionesOpen}
-          >
-            <svg className="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke-width={1.8} stroke="currentColor" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
-            </svg>
-            <span className="flex-1 text-left">Mis Direcciones</span>
-            <svg className={`w-4 h-4 shrink-0 transition-transform duration-200 ${direccionesOpen ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke-width={2} stroke="currentColor" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
-            </svg>
-          </button>
-          <AnimatePresence>
-            {direccionesOpen && (
-              <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: "auto", opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.2, ease: "easeInOut" }}
-                className="overflow-hidden"
-              >
-                <div className="py-1 pl-4 space-y-1">
-                  <button
-                    onClick={() => {
-                      onNavigate("agregar-direccion");
-                      setDireccionesOpen(true);
-                    }}
-                    className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-200 ${
-                      active === "agregar-direccion"
-                        ? "bg-brand-red text-white shadow-lg shadow-brand-red/20"
-                        : "text-gray-500 hover:bg-gray-50 hover:text-gray-700"
-                    }`}
-                    aria-label="Agregar Dirección"
-                  >
-                    <span className="w-1.5 h-1.5 rounded-full bg-current shrink-0" />
-                    Agregar Dirección
-                  </button>
-                  <button
-                    onClick={() => {
-                      onNavigate("direcciones");
-                      setDireccionesOpen(true);
-                    }}
-                    className={`w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all duration-200 ${
-                      active === "direcciones"
-                        ? "bg-brand-red text-white shadow-lg shadow-brand-red/20"
-                        : "text-gray-500 hover:bg-gray-50 hover:text-gray-700"
-                    }`}
-                    aria-label="Administrar Direcciones"
-                  >
-                    <span className="w-1.5 h-1.5 rounded-full bg-current shrink-0" />
-                    Administrar Direcciones
-                  </button>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </div>
       </nav>
 
       <div className="px-4 py-4 border-t border-gray-100">

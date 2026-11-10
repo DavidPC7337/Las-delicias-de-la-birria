@@ -3,7 +3,9 @@ import type { APIRoute } from "astro";
 
 import { authMiddleware } from "../../../../../middlewares/authMiddleware";
 import { changePrincipalAddress } from "../../../../../services/addressServices";
-import { changePrincipalAddressSchema } from "../../../../../schemas/addressSchema";
+import { z } from "zod";
+
+const changePrincipalAddressSchema = z.object({ addressId: z.number().int().positive() });
 
 import {
   errorResponse,

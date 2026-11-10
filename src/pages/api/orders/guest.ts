@@ -1,7 +1,7 @@
 export const prerender = false;
 import type { APIRoute } from "astro";
 import { errorResponse, successResponse } from "../../../lib/safeResponse";
-import { createOrder } from "../../../services/orderServices";
+import { createOrder, toAddressSnapshot, type AddressSnapshot } from "../../../services/orderServices";
 import { insertClient } from "../../../repositories/clientRespository";
 import { insertAddress } from "../../../repositories/addressRepository";
 import { safeSerialize } from "../../../lib/serialize";
@@ -73,6 +73,7 @@ export const POST: APIRoute = async ({ request }) => {
   });
 
   let idDireccion = null;
+  let direccionSnapshot: AddressSnapshot | undefined;
   if (direccion?.calle && direccion?.numeroExterior) {
     const addr = await insertAddress({
       idCliente: guestClient.idCliente,
@@ -86,7 +87,10 @@ export const POST: APIRoute = async ({ request }) => {
       createUserId: 1,
       updateUserId: 1,
     });
-    idDireccion = addr.idDireccion;
+    if (addr) {
+      idDireccion = addr.idDireccion;
+      direccionSnapshot = toAddressSnapshot(addr);
+    }
   }
 
   let idPromocion = null;
@@ -195,6 +199,7 @@ export const POST: APIRoute = async ({ request }) => {
     idSucursal,
     idCliente: guestClient.idCliente,
     idDireccion,
+    direccion: direccionSnapshot,
     tipoEntrega,
     numeroComensales,
     detalles: guestOrderItems.map((item) => {

@@ -57,14 +57,15 @@ type OrderRow = {
     telefono?: string;
     preferencias?: string | null;
   } | null;
-  direccion?: {
-    calle: string | null;
-    numeroExterior: string | null;
-    numeroInterior: string | null;
-    colonia: string | null;
-    codigoPostal: string | null;
-    aliasDireccion: string | null;
-  } | null;
+  // Copia de la dirección guardada en el pedido.
+  direccionAlias?: string | null;
+  direccionCalle?: string | null;
+  direccionNumeroExterior?: string | null;
+  direccionNumeroInterior?: string | null;
+  direccionColonia?: string | null;
+  direccionCodigoPostal?: string | null;
+  direccionReferencias?: string | null;
+  direccionUrlMaps?: string | null;
   mesa?: { numeroMesa: number | null } | null;
   repartidor?: { nombre: string | null } | null;
   promocion?: { nombre: string | null } | null;
@@ -120,7 +121,6 @@ const toEntregaEstimadaDTO = (
 
 export const toOrderDTO = (order: OrderRow): OrderDTO => {
   const detallesList = order.detalles ?? [];
-  const dir = order.direccion;
   return {
     id: Number(order.idOrden),
     idSucursal: Number(order.idSucursal),
@@ -132,12 +132,16 @@ export const toOrderDTO = (order: OrderRow): OrderDTO => {
     // de cuando se hizo el pedido.
     preferenciasCliente: order.cliente?.preferencias ?? null,
     idDireccion: order.idDireccion ? Number(order.idDireccion) : null,
-    direccionCalle: dir?.calle ?? null,
-    direccionNumeroExterior: dir?.numeroExterior ?? null,
-    direccionNumeroInterior: dir?.numeroInterior ?? null,
-    direccionColonia: dir?.colonia ?? null,
-    direccionCodigoPostal: dir?.codigoPostal ?? null,
-    direccionAlias: dir?.aliasDireccion ?? null,
+    // De la copia del pedido, no de la dirección actual del cliente: editarla o
+    // borrarla no cambia el historial.
+    direccionCalle: order.direccionCalle ?? null,
+    direccionNumeroExterior: order.direccionNumeroExterior ?? null,
+    direccionNumeroInterior: order.direccionNumeroInterior ?? null,
+    direccionColonia: order.direccionColonia ?? null,
+    direccionCodigoPostal: order.direccionCodigoPostal ?? null,
+    direccionAlias: order.direccionAlias ?? null,
+    direccionReferencias: order.direccionReferencias ?? null,
+    direccionUrlMaps: order.direccionUrlMaps ?? null,
     idMesa: order.idMesa ? Number(order.idMesa) : null,
     numeroMesa: order.mesa?.numeroMesa ?? null,
     idRepartidor: order.idRepartidor ? Number(order.idRepartidor) : null,

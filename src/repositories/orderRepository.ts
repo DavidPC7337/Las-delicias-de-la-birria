@@ -26,6 +26,14 @@ export const insertOrder = async (data: {
   idSucursal: number;
   idCliente: number;
   idDireccion?: number | null;
+  direccionAlias?: string | null;
+  direccionCalle?: string | null;
+  direccionNumeroExterior?: string | null;
+  direccionNumeroInterior?: string | null;
+  direccionColonia?: string | null;
+  direccionCodigoPostal?: string | null;
+  direccionReferencias?: string | null;
+  direccionUrlMaps?: string | null;
   idMesa?: number | null;
   idRepartidor?: number | null;
   idPromocion?: number | null;

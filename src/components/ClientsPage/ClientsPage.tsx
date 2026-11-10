@@ -4,8 +4,7 @@ import Sidebar from "./Sidebar";
 import Perfil from "./Perfil";
 import Pedidos from "./Pedidos";
 import Historial from "./Historial";
-import AddDirections from "./Directions/AddDirections";
-import AdminDirections from "./Directions/AdminDirections";
+import MisDirecciones from "./Directions/MisDirecciones";
 import ReportarProblema from "./ReportarProblema";
 import MisReportes from "./MisReportes";
 
@@ -16,7 +15,7 @@ export const ClientsPage = () => {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const tab = params.get("tab");
-    if (tab && ["perfil", "pedidos", "historial", "reportar", "mis-reportes"].includes(tab)) {
+    if (tab && ["perfil", "pedidos", "historial", "direcciones", "reportar", "mis-reportes"].includes(tab)) {
       setActive(tab);
     }
   }, []);
@@ -29,10 +28,11 @@ export const ClientsPage = () => {
         return <Pedidos />;
       case "historial":
         return <Historial />;
+      // "agregar-direccion" lo usa el perfil para abrir directo el formulario.
       case "agregar-direccion":
-        return <AddDirections onNavigate={setActive} />;
+        return <MisDirecciones startAdding />;
       case "direcciones":
-        return <AdminDirections />;
+        return <MisDirecciones />;
       case "reportar":
         return <ReportarProblema onNavigate={setActive} />;
       case "mis-reportes":
@@ -50,12 +50,12 @@ export const ClientsPage = () => {
     },
     historial: { title: "Historial", subtitle: "Todos tus pedidos anteriores" },
     "agregar-direccion": {
-      title: "Agregar Dirección",
-      subtitle: "Registra una nueva dirección de entrega",
+      title: "Mis Direcciones",
+      subtitle: "Agrega, edita o elige tu dirección predeterminada",
     },
     direcciones: {
-      title: "Administrar Direcciones",
-      subtitle: "Gestiona tus direcciones de entrega registradas",
+      title: "Mis Direcciones",
+      subtitle: "Agrega, edita o elige tu dirección predeterminada",
     },
     reportar: {
       title: "Reportar un Problema",

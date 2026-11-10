@@ -7,6 +7,7 @@ import {
   datetime,
   bigint,
   boolean,
+  text,
 } from "drizzle-orm/mysql-core";
 import { sucursales } from "./sucursales";
 import { clientes } from "./clientes";
@@ -19,7 +20,9 @@ export const ordenes = mysqlTable("ordenes", {
   idOrden: bigint("id_orden", { mode: "number" }).primaryKey().autoincrement(),
   idSucursal: int("id_sucursal").references(() => sucursales.idSucursal).notNull(),
   idCliente: int("id_cliente").references(() => clientes.idCliente).notNull(),
-  idDireccion: int("id_direccion").references(() => direccionesClientes.idDireccion),
+  // Referencia informativa; si el cliente borra la dirección queda en null y el
+  // pedido conserva la copia de abajo.
+  idDireccion: int("id_direccion").references(() => direccionesClientes.idDireccion, { onDelete: "set null" }),
   idMesa: int("id_mesa").references(() => mesas.idMesa),
   idRepartidor: int("id_repartidor").references(() => usuarios.idUsuario),
   idPromocion: int("id_promocion").references(() => promociones.idPromocion, { onDelete: "set null" }),
@@ -34,6 +37,16 @@ export const ordenes = mysqlTable("ordenes", {
   numeroComensales: int("numero_comensales").default(1).notNull(),
   // Límite superior del rango que se le muestra al cliente.
   entregaEstimada: datetime("entrega_estimada"),
+  // Copia de la dirección al momento del pedido: editar o borrar la dirección
+  // del cliente no cambia el historial.
+  direccionAlias: varchar("direccion_alias", { length: 50 }),
+  direccionCalle: varchar("direccion_calle", { length: 150 }),
+  direccionNumeroExterior: varchar("direccion_numero_exterior", { length: 20 }),
+  direccionNumeroInterior: varchar("direccion_numero_interior", { length: 20 }),
+  direccionColonia: varchar("direccion_colonia", { length: 100 }),
+  direccionCodigoPostal: varchar("direccion_codigo_postal", { length: 10 }),
+  direccionReferencias: text("direccion_referencias"),
+  direccionUrlMaps: text("direccion_url_maps"),
   createDate: timestamp("create_date").defaultNow().notNull(),
   createUserId: int("create_user_id").references(() => usuarios.idUsuario).notNull(),
   updateDate: timestamp("update_date").defaultNow().notNull(),

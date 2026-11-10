@@ -1,6 +1,7 @@
 export const prerender = false;
 import type { APIRoute } from "astro";
 import { authMiddleware } from "../../../../middlewares/authMiddleware";
+import { requireAdmin } from "../../../../middlewares/requireAuth";
 import {
   changePrincipalAddress,
   createAddress,
@@ -56,7 +57,7 @@ export const POST: APIRoute = async ({ request, params }) => {
 
   if (!result.success) {
     return new Response(JSON.stringify(errorResponse(result.error!)), {
-      status: result.error === "CLIENT_NOT_FOUND" ? 404 : 500,
+      status: 409,
     });
   }
 
@@ -65,26 +66,16 @@ export const POST: APIRoute = async ({ request, params }) => {
   });
 };
 
+// Solo administradores (panel de Clientes). El cliente usa /api/clients/me/addresses.
 export const GET: APIRoute = async ({ request, params }) => {
-  const auth = authMiddleware(request);
+  const auth = await requireAdmin(request);
+  if (auth instanceof Response) return auth;
 
   const idCliente = Number(params.id);
 
   if (isNaN(idCliente)) {
     return new Response(JSON.stringify(errorResponse("INVALID_CLIENT_ID")), {
       status: 400,
-    });
-  }
-
-  if (!auth.valid) {
-    return new Response(JSON.stringify(errorResponse(auth.error)), {
-      status: 400,
-    });
-  }
-
-  if (auth.payload.accountType === "client" && auth.payload.id !== idCliente) {
-    return new Response(JSON.stringify(errorResponse("FORBIDDEN")), {
-      status: 403,
     });
   }
 

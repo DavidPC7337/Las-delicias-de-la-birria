@@ -38,6 +38,8 @@ export type OrderDTO = {
   direccionColonia: string | null;
   direccionCodigoPostal: string | null;
   direccionAlias: string | null;
+  direccionReferencias: string | null;
+  direccionUrlMaps: string | null;
   idMesa: number | null;
   numeroMesa: number | null;
   idRepartidor: number | null;

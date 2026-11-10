@@ -6,7 +6,9 @@ import {
   boolean,
   timestamp,
   bigint,
+  uniqueIndex,
 } from "drizzle-orm/mysql-core";
+import { sql } from "drizzle-orm";
 import { clientes } from "./clientes";
 import { usuarios } from "./usuarios";
 
@@ -27,4 +29,12 @@ export const direccionesClientes = mysqlTable("direcciones_clientes", {
   updateDate: timestamp("update_date").defaultNow().notNull(),
   updateUserId: int("update_user_id").references(() => usuarios.idUsuario).notNull(),
   rowId: bigint("row_id", { mode: "bigint" }),
-});
+  // id_cliente solo cuando es la principal; el índice UNIQUE sobre esta columna
+  // impide en la BD dos principales por cliente (MySQL admite varios NULL).
+  principalCliente: int("principal_cliente").generatedAlwaysAs(
+    sql`IF(\`es_principal\`, \`id_cliente\`, NULL)`,
+    { mode: "stored" },
+  ),
+}, (t) => [
+  uniqueIndex("direcciones_clientes_principal_unique").on(t.principalCliente),
+]);
