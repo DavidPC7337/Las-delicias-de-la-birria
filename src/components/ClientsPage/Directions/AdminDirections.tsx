@@ -1,6 +1,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useEffect, useState } from "react";
 import type { AddressDTO } from "../../../dtos/address.dto";
+import AddDirections from "./AddDirections";
 
 export default function AdminDirections() {
   const [direcciones, setDirecciones] = useState<AddressDTO[]>([]);
@@ -9,6 +10,28 @@ export default function AdminDirections() {
   const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState(false);
+  const [showAdd, setShowAdd] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  // Abrir el formulario automáticamente si llegan con ?nueva=1 (p. ej. tras registrarse)
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("nueva") === "1") {
+      setShowAdd(true);
+      url.searchParams.delete("nueva");
+      window.history.replaceState(null, "", url.pathname + url.search);
+    }
+  }, []);
+
+  // Cerrar el formulario con Escape
+  useEffect(() => {
+    if (!showAdd) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowAdd(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [showAdd]);
 
   useEffect(() => {
     const load = async () => {
@@ -27,7 +50,7 @@ export default function AdminDirections() {
       }
     };
     load();
-  }, []);
+  }, [reloadKey]);
 
   const handleSetPrincipal = async (addressId: number) => {
     if (!clientId) return;
@@ -267,6 +290,41 @@ export default function AdminDirections() {
           </div>
         )}
       </motion.div>
+
+      {/* Botón flotante: agregar dirección (queda sobre el botón de WhatsApp) */}
+      <button
+        type="button"
+        onClick={() => setShowAdd(true)}
+        aria-label="Agregar dirección"
+        className="fixed bottom-24 right-5 z-20 flex items-center gap-2 rounded-full bg-brand-red text-white pl-4 pr-5 py-3.5 shadow-xl shadow-brand-red/30 hover:bg-red-700 hover:scale-105 active:scale-95 transition-all cursor-pointer"
+      >
+        <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" aria-hidden="true">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+        </svg>
+        <span className="text-xs font-black uppercase tracking-wider">Agregar</span>
+      </button>
+
+      {/* Formulario de nueva dirección */}
+      <AnimatePresence>
+        {showAdd && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-start justify-center p-4 bg-black/40 backdrop-blur-sm overflow-y-auto"
+          >
+            <div className="w-full max-w-2xl my-auto">
+              <AddDirections
+                onClose={() => setShowAdd(false)}
+                onSaved={() => {
+                  setShowAdd(false);
+                  setReloadKey((k) => k + 1);
+                }}
+              />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Modal de confirmación de eliminación */}
       <AnimatePresence>

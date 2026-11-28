@@ -4,7 +4,6 @@ import Sidebar from "./Sidebar";
 import Perfil from "./Perfil";
 import Pedidos from "./Pedidos";
 import Historial from "./Historial";
-import AddDirections from "./Directions/AddDirections";
 import AdminDirections from "./Directions/AdminDirections";
 
 export const ClientsPage = () => {
@@ -14,7 +13,7 @@ export const ClientsPage = () => {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const tab = params.get("tab");
-    if (tab && ["perfil", "pedidos", "historial"].includes(tab)) {
+    if (tab && ["perfil", "pedidos", "historial", "direcciones"].includes(tab)) {
       setActive(tab);
     }
   }, []);
@@ -27,8 +26,6 @@ export const ClientsPage = () => {
         return <Pedidos />;
       case "historial":
         return <Historial />;
-      case "agregar-direccion":
-        return <AddDirections />;
       case "direcciones":
         return <AdminDirections />;
       default:
@@ -43,12 +40,8 @@ export const ClientsPage = () => {
       subtitle: "Seguimiento de tus pedidos activos",
     },
     historial: { title: "Historial", subtitle: "Todos tus pedidos anteriores" },
-    "agregar-direccion": {
-      title: "Agregar Dirección",
-      subtitle: "Registra una nueva dirección de entrega",
-    },
     direcciones: {
-      title: "Administrar Direcciones",
+      title: "Mis Direcciones",
       subtitle: "Gestiona tus direcciones de entrega registradas",
     },
   };

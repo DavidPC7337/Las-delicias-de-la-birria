@@ -3,8 +3,14 @@ import { useEffect, useState } from "react";
 
 export default function AddDirections({
   onNavigate,
+  onSaved,
+  onClose,
 }: {
   onNavigate?: (section: string) => void;
+  /** Se llama al guardar con éxito (modo modal). */
+  onSaved?: () => void;
+  /** Si se pasa, muestra un botón para cerrar (modo modal). */
+  onClose?: () => void;
 }) {
   const [form, setForm] = useState({
     aliasDireccion: "",
@@ -21,6 +27,7 @@ export default function AddDirections({
   const [coords, setCoords] = useState({ lat: 19.4326, lng: -99.1332 });
   const [loadingGeocode, setLoadingGeocode] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   useEffect(() => {
     const url = `https://www.google.com/maps?q=${coords.lat},${coords.lng}`;
@@ -99,6 +106,7 @@ export default function AddDirections({
     if (!form.codigoPostal.trim()) return;
 
     setSubmitting(true);
+    setSubmitError("");
 
     try {
       const resMe = await fetch("/api/auth/me", {
@@ -113,7 +121,7 @@ export default function AddDirections({
 
       const clientId = me.data.id;
 
-      await fetch(`/api/clients/${clientId}/address`, {
+      const res = await fetch(`/api/clients/${clientId}/address`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -121,12 +129,23 @@ export default function AddDirections({
         credentials: "include",
         body: JSON.stringify(form),
       });
+
+      if (!res.ok) {
+        setSubmitError("No se pudo guardar la dirección. Revisa los datos e inténtalo de nuevo.");
+        setSubmitting(false);
+        return;
+      }
     } catch (error) {
       console.error(error);
+      setSubmitError("Ocurrió un error de conexión. Inténtalo de nuevo.");
       setSubmitting(false);
       return;
     }
 
+    if (onSaved) {
+      onSaved();
+      return;
+    }
     onNavigate?.("direcciones");
   };
 
@@ -156,6 +175,19 @@ export default function AddDirections({
         className="bg-white rounded-2xl shadow-xl border border-gray-200/60 p-8 relative max-w-2xl mx-auto"
       >
         <div className="absolute top-0 left-0 w-full h-1 bg-linear-to-r from-transparent via-brand-red to-transparent rounded-t-2xl" />
+
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Cerrar"
+            className="absolute top-4 right-4 w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-500 hover:text-black flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
+            </svg>
+          </button>
+        )}
 
         <div className="flex items-center gap-3 mb-8">
           <div className="w-10 h-10 rounded-xl bg-brand-red/10 flex items-center justify-center">
@@ -410,6 +442,12 @@ export default function AddDirections({
               Establecer como dirección principal
             </span>
           </label>
+
+          {submitError && (
+            <p role="alert" className="text-sm font-bold text-red-600">
+              {submitError}
+            </p>
+          )}
 
           <div className="pt-4 border-t border-gray-100">
             <button

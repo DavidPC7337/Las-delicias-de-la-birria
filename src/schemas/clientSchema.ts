@@ -10,8 +10,8 @@ export const nombreSchema = z
 export const apellidoSchema = z
   .string()
   .trim()
-  .min(3, "Debe tener al menos 3 caracteres")
-  .max(100, "No puede exceder 100 caracteres")
+  .min(3, "El apellido debe tener al menos 3 caracteres")
+  .max(100, "El apellido no puede exceder 100 caracteres")
   .regex(/^[A-Za-zÁÉÍÓÚáéíóúÑñ\s]+$/, "Solo se permiten letras y espacios");
 
 export const correoSchema = z
@@ -30,10 +30,10 @@ export const passwordSchema = z
   .string()
   .min(4, "La contraseña debe tener al menos 4 caracteres")
   .max(20, "La contraseña no puede exceder 20 caracteres")
-  .regex(/[A-Z]/, "Debe contener una mayúscula")
-  .regex(/[a-z]/, "Debe contener una minúscula")
-  .regex(/[0-9]/, "Debe contener un número")
-  .regex(/[!@#$%^&*(),.?\":{}|<>]/, "Debe contener un carácter especial");
+  .regex(/[A-Z]/, "La contraseña debe contener una mayúscula")
+  .regex(/[a-z]/, "La contraseña debe contener una minúscula")
+  .regex(/[0-9]/, "La contraseña debe contener un número")
+  .regex(/[!@#$%^&*(),.?\":{}|<>]/, "La contraseña debe contener un carácter especial");
 
 const estaActivoSchema = z.boolean().optional().default(true);
 

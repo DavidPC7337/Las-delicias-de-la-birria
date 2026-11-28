@@ -262,9 +262,7 @@ export default function PromosView() {
                         {bandText}
                       </div>
                       <div className="absolute bottom-3 left-3 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                        <span className="bg-white/90 backdrop-blur-sm text-black text-[10px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full shadow-lg">
-                          Ver detalle
-                        </span>
+                
                       </div>
                     </div>
 

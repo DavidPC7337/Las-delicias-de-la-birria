@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { useEffect, useMemo, useState } from "react";
 import ChangePasswordModal from "../ChangePasswordModal";
+import UltimoPedido from "./UltimoPedido";
 
 type ClientAddress = {
   idDireccion: number;
@@ -132,6 +133,8 @@ export default function Perfil() {
             </div>
           </div>
         </motion.div>
+
+<UltimoPedido />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-6">

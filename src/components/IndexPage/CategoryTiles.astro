@@ -1,0 +1,57 @@
+
+---
+const tiles = [
+  { title: "Menú", href: "/menu", img: "/3-Volcan.webp", alt: "Volcán de birria" },
+  { title: "Combos", href: "/combos", img: "/14-Birria x Kilo.webp", alt: "Birria por kilo" },
+  { title: "Promociones", href: "/promociones", img: "/7-BirriaGringa.webp", alt: "Birriagringa con queso" },
+  { title: "Nuestra historia", href: "/about", img: "/10-PlatoBirria.webp", alt: "Plato de birria" },
+];
+ 
+const company = [
+  { label: "Nuestra historia", href: "/about" },
+  { label: "Mi cuenta", href: "/client" },
+];
+---
+ 
+<section class="bg-white py-8 md:py-12" aria-label="Explora Las Delicias de la Birria">
+  <div class="max-w-6xl mx-auto px-4 grid lg:grid-cols-[12rem_1fr] gap-8">
+    <nav aria-label="Compañía" class="hidden lg:block pt-2">
+      <h2 class="font-black uppercase text-black text-lg tracking-tight">Compañía</h2>
+      <ul class="mt-3 space-y-2">
+        {company.map((link) => (
+          <li>
+            <a href={link.href} class="text-black font-semibold hover:text-brand-red transition-colors">
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+ 
+    <ul class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-5">
+      {tiles.map((tile) => (
+        <li>
+          <a
+            href={tile.href}
+            class="group block bg-brand-red hover:bg-black transition-colors"
+          >
+            <span class="block text-center text-white font-black uppercase tracking-tight py-3 text-sm sm:text-base">
+              {tile.title}
+            </span>
+            <div class="overflow-hidden">
+              <img
+                src={tile.img}
+                alt={tile.alt}
+                width="400"
+                height="400"
+                loading="lazy"
+                class="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-300"
+              />
+            </div>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+ 
