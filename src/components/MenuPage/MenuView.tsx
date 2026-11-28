@@ -67,6 +67,7 @@ export default function MenuView() {
   const [carouselIndex, setCarouselIndex] = useState(0);
   const [selectedToppings, setSelectedToppings] = useState<Record<number, { idTopping: number; nombre: string; precioExtra: number }[]>>({});
   const [addedFeedback, setAddedFeedback] = useState(false);
+  const [activeTab, setActiveTab] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchMenu = async () => {
@@ -173,6 +174,9 @@ export default function MenuView() {
   const basePrice = parseFloat(productDetail?.precio ?? "0") || 0;
   const itemTotal = (basePrice + toppingExtraTotal) * quantity;
 
+  // Pestaña activa: si la guardada ya no existe (p. ej. al cambiar de sucursal), usa la primera
+  const currentTab = categories.some((c) => c.name === activeTab) ? activeTab : categories[0]?.name;
+
   if (loading) {
     return (
       <section className="py-24 bg-white">
@@ -200,14 +204,51 @@ export default function MenuView() {
 
   return (
     <>
-      {categories.map((category, catIndex) => {
+      {categories.length > 1 && (
+        <div className="bg-white border-b border-gray-100">
+          <div className="max-w-6xl mx-auto px-4">
+            <div
+              role="tablist"
+              aria-label="Categorías del menú"
+              className="flex gap-2 overflow-x-auto py-4 md:justify-center [scrollbar-width:none]"
+            >
+              {categories.map((category) => {
+                const selected = category.name === currentTab;
+                return (
+                  <button
+                    key={category.name}
+                    role="tab"
+                    aria-selected={selected}
+                    onClick={() => setActiveTab(category.name)}
+                    className={`shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-black uppercase tracking-wider transition-colors cursor-pointer ${
+                      selected
+                        ? "bg-brand-red text-white shadow-lg shadow-brand-red/25"
+                        : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                    }`}
+                  >
+                    {category.name}
+                    <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${selected ? "bg-white/25" : "bg-white"}`}>
+                      {category.items.length}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {categories
+        .filter((category) => category.name === currentTab)
+        .map((category) => {
+        const catIndex = categories.indexOf(category);
         const isEven = catIndex % 2 === 0;
         const gradient = categoryGradients[category.name] ?? defaultGradient;
 
         return (
           <section
             key={category.name}
-            className={`relative py-24 overflow-hidden ${isEven ? "bg-white" : "bg-[#f1f1f1]"}`}
+            className={`relative py-12 md:py-16 overflow-hidden ${isEven ? "bg-white" : "bg-[#f1f1f1]"}`}
           >
             <div className={`absolute ${isEven ? "top-20 left-0 bg-brand-red/5" : "top-20 right-0 bg-brand-red/5"} w-40 h-40 rounded-full -translate-x-1/2`} />
             <div className={`absolute ${isEven ? "bottom-10 right-0 bg-brand-red/5" : "bottom-10 left-0 bg-brand-red/5"} w-56 h-56 rounded-full translate-x-1/3`} />
@@ -261,9 +302,7 @@ export default function MenuView() {
                           </span>
                         </div>
                         <div className="absolute bottom-3 left-3 z-20 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                          <span className="bg-white/90 backdrop-blur-sm text-black text-[10px] font-black uppercase tracking-wider px-3 py-1.5 rounded-full shadow-lg">
-                            Ver detalle
-                          </span>
+                        
                         </div>
                       </div>
 

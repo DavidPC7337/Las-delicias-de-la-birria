@@ -77,24 +77,24 @@ export default function Personal({ onNavigateResumen }: Props) {
   const validateForm = () => {
     const errors: Record<string, string> = {};
     if (!formData.nombre.trim() || formData.nombre.trim().length < 3)
-      errors.nombre = "Mínimo 3 caracteres";
+      errors.nombre = "El nombre debe contener mínimo 3 caracteres";
     else if (!/^[A-Za-zÁÉÍÓÚáéíóúÑñ0-9\s]+$/.test(formData.nombre.trim()))
       errors.nombre = "Solo se permiten letras, números y espacios";
     if (!formData.correo.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.correo))
       errors.correo = "Correo inválido";
     if (!editingUser) {
       if (!formData.password || formData.password.length < 4)
-        errors.password = "Mínimo 4 caracteres";
+        errors.password = "La contraseña debe contener mínimo 4 caracteres";
       else if (formData.password.length > 20)
-        errors.password = "Máximo 20 caracteres";
+        errors.password = "La contraseña debe contener máximo 20 caracteres";
       else if (!/[A-Z]/.test(formData.password))
-        errors.password = "Debe contener una mayúscula";
+        errors.password = "La contraseña debe contener una mayúscula";
       else if (!/[a-z]/.test(formData.password))
-        errors.password = "Debe contener una minúscula";
+        errors.password = "La contraseña debe contener una minúscula";
       else if (!/[0-9]/.test(formData.password))
-        errors.password = "Debe contener un número";
+        errors.password = "La contraseña debe contener un número";
       else if (!/[!@#$%^&*(),.?":{}|<>]/.test(formData.password))
-        errors.password = "Debe contener un carácter especial";
+        errors.password = "La contraseña debe contener un carácter especial";
     }
     setFormErrors(errors);
     return Object.keys(errors).length === 0;

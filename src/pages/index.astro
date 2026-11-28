@@ -1,20 +1,19 @@
 ---
 export const prerender = true;
-
+ 
 import BaseLayout from "../layouts/BaseLayout.astro"
 import Hero from "../components/IndexPage/Hero.astro";
-import AboutSection from "../components/IndexPage/AboutSection.astro";
-import MenuSection from "../components/IndexPage/MenuSection.astro";
-import GallerySection from "../components/IndexPage/GallerySection.astro"
+import CategoryTiles from "../components/IndexPage/CategoryTiles.astro";
+import FaqSection from "../components/IndexPage/FaqSection.astro";
 ---
-
+ 
 <BaseLayout 
 	title="Las Delicias de la Birria - Birria Auténtica desde 1985"
 	description="Las Delicias de la Birria: Tradición mexicana desde 1985. Birria, tacos, tortas, quesabirrias y más. Ordena en línea y disfruta el sabor auténtico."
-	preloadHero="/14-Birria x Kilo.webp"
+	preloadHero="/1-Taco de birria.webp"
 >
 	<Hero />
-	<AboutSection/>
-	<MenuSection/>
-	<GallerySection/>
+	<CategoryTiles />
+	<FaqSection />
+
 </BaseLayout>

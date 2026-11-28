@@ -1,56 +1,59 @@
 ---
 ---
-
-<section class="relative min-h-screen flex items-center justify-center bg-[#e8e8e3] overflow-hidden">
-  <div class="absolute inset-0">
-    <img
-      src="/14-Birria x Kilo.webp"
-      alt=""
-      class="w-full h-full object-cover"
-      fetchpriority="high"
-      loading="eager"
-      width="800"
-      height="450"
-    />
-  </div>
-
-  <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-black/35 to-black/10" />
-
-  <div class="absolute top-0 right-0 w-96 h-96 bg-brand-red/[0.06] rounded-full -translate-y-1/2 translate-x-1/4 hero-blob-1" />
-  <div class="absolute bottom-0 left-0 w-72 h-72 bg-brand-red/[0.06] rounded-full translate-y-1/2 -translate-x-1/4 hero-blob-2" />
-  <div class="absolute top-1/4 left-[10%] w-32 h-32 bg-brand-red/[0.04] rounded-full hero-blob-3" />
-  <div class="absolute bottom-1/3 right-[12%] w-24 h-24 bg-brand-red/[0.04] rounded-full hero-blob-4" />
-
-  <div class="relative z-10 text-center max-w-3xl px-6">
-    <div class="hero-fade-down">
-      <span class="inline-block bg-white/70 text-brand-red text-[0.65rem] font-black px-4 py-1.5 rounded-full tracking-[0.35em] uppercase shadow-sm border border-white/50">
-        Desde 1985
-      </span>
+ 
+<section aria-label="Pedidos en línea">
+  <!-- Barra superior: invitación a ordenar -->
+  <div class="bg-white border-b border-gray-100">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-center gap-4 sm:gap-8">
+      <p class="text-lg sm:text-2xl font-black uppercase tracking-tight text-black">
+        Inicia tu pedido
+      </p>
+      <a
+        href="/menu"
+        class="bg-brand-red text-white px-8 sm:px-14 py-3 text-sm sm:text-base font-black uppercase tracking-wide hover:bg-black transition-colors"
+      >
+        Ordenar
+      </a>
     </div>
-
-    <h1 class="text-[clamp(2.5rem,10vw,6rem)] font-black text-white leading-[0.85] tracking-tighter m-0 mt-8 hero-fade-up">
-      LAS DELICIAS
-    </h1>
-
-    <div class="text-[clamp(1.5rem,5vw,3.5rem)] font-black text-brand-red my-1 hero-spring-rotate">
-      DE
-    </div>
-
-    <h1 class="text-[clamp(2.5rem,10vw,6rem)] font-black text-white leading-[0.85] tracking-tighter m-0 hero-fade-up-late">
-      LA BIRRIA
-    </h1>
-
-    <p class="text-[0.75rem] text-white font-semibold my-8 tracking-[0.3em] hero-fade-in">
-      TRADICIÓN EN CADA BOCADO
-    </p>
-
-    <a
-      href="/menu"
-      class="inline-block bg-brand-red text-white px-8 py-3 text-xs font-bold uppercase tracking-widest rounded-full shadow-lg shadow-brand-red/25 cursor-pointer hero-fade-up-late hover:scale-105 hover:bg-black transition-all duration-200 active:scale-95"
-    >
-      ORDENA AHORA
-    </a>
   </div>
-
-  <div class="absolute bottom-0 left-0 right-0 h-48 bg-gradient-to-t from-white to-transparent pointer-events-none" />
+ 
+  <!-- Banner principal -->
+  <div class="bg-brand-red overflow-hidden">
+    <div class="max-w-6xl mx-auto px-6 py-10 md:py-14 grid md:grid-cols-2 items-center gap-8 md:gap-12">
+      <div class="flex justify-center hero-fade-down">
+        <img
+          src="/1-Taco de birria.webp"
+          alt="Tacos de birria con consomé"
+          width="736"
+          height="916"
+          fetchpriority="high"
+          loading="eager"
+          class="w-56 sm:w-72 md:w-80 aspect-[4/5] object-cover rounded-3xl border-8 border-white shadow-2xl -rotate-3"
+        />
+      </div>
+ 
+      <div class="text-center md:text-left">
+        <h1 class="text-[clamp(2.25rem,6vw,4.5rem)] font-black uppercase leading-[0.95] tracking-tight text-white hero-fade-up">
+          Pide tu <span class="text-black">birria</span><br />en línea.
+        </h1>
+        <p class="mt-3 text-white/90 font-semibold tracking-[0.25em] text-xs uppercase hero-fade-up-late">
+          Tradición desde 1985
+        </p>
+ 
+        <a
+          href="/menu"
+          class="mt-8 inline-flex items-stretch bg-white rounded-xl overflow-hidden shadow-lg hover:scale-[1.02] active:scale-95 transition-transform hero-fade-in"
+        >
+          <span class="bg-black text-white flex items-center px-5" aria-hidden="true">
+            <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007Z" />
+            </svg>
+          </span>
+          <span class="px-6 sm:px-8 py-4 text-sm sm:text-lg font-black uppercase tracking-tight text-black">
+            Ver nuestro menú
+          </span>
+        </a>
+      </div>
+    </div>
+  </div>
 </section>

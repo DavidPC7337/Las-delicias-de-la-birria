@@ -1,0 +1,162 @@
+<!-- Modal: ¿Cuántos comensales son? -->
+<div
+  id="comensales-modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="comensales-title"
+  class="fixed inset-0 z-[80] flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-200"
+  style="background: rgba(0,0,0,0.6)"
+>
+  <div class="bg-white rounded-3xl w-[90%] max-w-sm p-8 text-center shadow-2xl">
+    <h3 id="comensales-title" class="text-lg font-black text-gray-800 uppercase tracking-tight">
+      ¿Cuántos comensales son?
+    </h3>
+    <p class="text-sm text-gray-500 font-semibold mt-2">Indica el número de personas.</p>
+
+    <div class="flex items-center justify-center gap-4 mt-6">
+      <button
+        id="comensales-dec"
+        type="button"
+        aria-label="Quitar un comensal"
+        class="w-12 h-12 rounded-full border-2 border-gray-200 text-xl font-black text-gray-600 hover:bg-gray-50 transition-colors cursor-pointer"
+      >−</button>
+
+      <input
+        id="comensales-input"
+        type="text"
+        inputmode="numeric"
+        maxlength="2"
+        autocomplete="off"
+        aria-describedby="comensales-error"
+        class="w-20 py-3 rounded-xl bg-gray-50 border border-gray-200 text-center text-2xl font-black text-gray-800 focus:outline-none focus:ring-2 focus:ring-brand-red/30 focus:border-brand-red"
+      />
+
+      <button
+        id="comensales-inc"
+        type="button"
+        aria-label="Agregar un comensal"
+        class="w-12 h-12 rounded-full border-2 border-gray-200 text-xl font-black text-gray-600 hover:bg-gray-50 transition-colors cursor-pointer"
+      >+</button>
+    </div>
+
+    <p id="comensales-error" class="text-xs text-brand-red font-bold mt-3 min-h-4" role="alert"></p>
+
+    <div class="flex gap-3 mt-6">
+      <button
+        id="comensales-cancel"
+        type="button"
+        class="flex-1 py-3 rounded-xl border-2 border-gray-200 text-sm font-black uppercase text-gray-600 hover:bg-gray-50 transition-colors cursor-pointer"
+      >Cancelar</button>
+      <button
+        id="comensales-ok"
+        type="button"
+        class="flex-1 py-3 rounded-xl bg-brand-red text-sm font-black uppercase text-white hover:bg-red-700 transition-colors shadow-lg shadow-brand-red/20 cursor-pointer"
+      >Continuar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  export {}
+
+  declare global {
+    interface Window {
+      /** Abre el modal y devuelve el número de comensales, o null si se cancela. */
+      askComensales: (initial?: number) => Promise<number | null>
+    }
+  }
+
+  const MIN = 1
+  const MAX = 20
+
+  const modal = document.getElementById('comensales-modal') as HTMLElement
+  const input = document.getElementById('comensales-input') as HTMLInputElement
+  const errorEl = document.getElementById('comensales-error') as HTMLElement
+  const decBtn = document.getElementById('comensales-dec') as HTMLButtonElement
+  const incBtn = document.getElementById('comensales-inc') as HTMLButtonElement
+  const okBtn = document.getElementById('comensales-ok') as HTMLButtonElement
+  const cancelBtn = document.getElementById('comensales-cancel') as HTMLButtonElement
+
+  let resolver: ((value: number | null) => void) | null = null
+
+  // Devuelve el número si es un entero válido entre MIN y MAX, si no, null.
+  const parse = (raw: string): number | null => {
+    const clean = raw.trim()
+    if (!/^\d+$/.test(clean)) return null
+    const n = Number(clean)
+    return n >= MIN && n <= MAX ? n : null
+  }
+
+  const showError = (msg: string) => {
+    errorEl.textContent = msg
+    input.setAttribute('aria-invalid', 'true')
+  }
+
+  const clearError = () => {
+    errorEl.textContent = ''
+    input.removeAttribute('aria-invalid')
+  }
+
+  const finish = (value: number | null) => {
+    modal.classList.add('opacity-0', 'pointer-events-none')
+    modal.classList.remove('opacity-100')
+    const done = resolver
+    resolver = null
+    done?.(value)
+  }
+
+  const step = (delta: number) => {
+    const current = parse(input.value) ?? MIN
+    input.value = String(Math.min(MAX, Math.max(MIN, current + delta)))
+    clearError()
+  }
+
+  const submit = () => {
+    const value = parse(input.value)
+    if (value === null) {
+      showError(`Ingresa un número entero entre ${MIN} y ${MAX}.`)
+      input.focus()
+      return
+    }
+    finish(value)
+  }
+
+  // Solo permite dígitos mientras se escribe
+  input.addEventListener('input', () => {
+    input.value = input.value.replace(/\D/g, '')
+    clearError()
+  })
+
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      submit()
+    }
+  })
+
+  decBtn.addEventListener('click', () => step(-1))
+  incBtn.addEventListener('click', () => step(1))
+  okBtn.addEventListener('click', submit)
+  cancelBtn.addEventListener('click', () => finish(null))
+
+  // Clic fuera de la tarjeta cancela
+  modal.addEventListener('click', (e) => {
+    if (e.target === modal) finish(null)
+  })
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && resolver) finish(null)
+  })
+
+  window.askComensales = (initial = 1) =>
+    new Promise<number | null>((resolve) => {
+      resolver?.(null) // si había uno abierto, lo cierra como cancelado
+      resolver = resolve
+      input.value = String(parse(String(initial)) ?? MIN)
+      clearError()
+      modal.classList.remove('opacity-0', 'pointer-events-none')
+      modal.classList.add('opacity-100')
+      input.focus()
+      input.select()
+    })
+</script>

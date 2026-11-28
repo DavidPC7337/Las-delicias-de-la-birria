@@ -16,10 +16,10 @@ const passwordSchema = z
   .string()
   .min(4, "La contraseña debe tener al menos 4 caracteres")
   .max(20, "La contraseña no puede exceder 20 caracteres")
-  .regex(/[A-Z]/, "Debe contener una mayúscula")
-  .regex(/[a-z]/, "Debe contener una minúscula")
-  .regex(/[0-9]/, "Debe contener un número")
-  .regex(/[!@#$%^&*(),.?":{}|<>]/, "Debe contener un carácter especial");
+  .regex(/[A-Z]/, "La contraseña debe contener una mayúscula")
+  .regex(/[a-z]/, "La contraseña debe contener una minúscula")
+  .regex(/[0-9]/, "La contraseña debe contener un número")
+  .regex(/[!@#$%^&*(),.?":{}|<>]/, "La contraseña debe contener un carácter especial");
 
 const rolSchema = z.enum(["Administrador", "Mesero", "Cocinero Comida", "Cocinero Bebidas"]);
 

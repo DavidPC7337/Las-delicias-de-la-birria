@@ -16,7 +16,15 @@ export const ClientsPage = () => {
     const params = new URLSearchParams(window.location.search);
     const tab = params.get("tab");
     if (tab && ["perfil", "pedidos", "historial", "direcciones", "reportar", "mis-reportes"].includes(tab)) {
-      setActive(tab);
+      // ?nueva=1 (lo manda el registro) abre directo el formulario de dirección.
+      if (tab === "direcciones" && params.get("nueva") === "1") {
+        setActive("agregar-direccion");
+        const url = new URL(window.location.href);
+        url.searchParams.delete("nueva");
+        window.history.replaceState(null, "", url.pathname + url.search);
+      } else {
+        setActive(tab);
+      }
     }
   }, []);
 
